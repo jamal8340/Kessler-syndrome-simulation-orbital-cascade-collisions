@@ -39,6 +39,20 @@ By default, intact active satellites ideally compensate drag (constant orbital s
 
 See `docs/ATMOSPHERIC_DRAG.md` for assumptions, the Python API, and limitations.
 
+### F1 preview in Unity
+
+Start the separate playback server instead of the ordinary server:
+
+```bash
+uv run python -m kessler_sim.drag_preview --scenario reference --years 1
+uv run python -m kessler_sim.drag_preview --scenario catalogue --years 10
+uv run python -m kessler_sim.drag_preview --scenario catalogue --years 10 --no-stationkeeping
+```
+
+Each command is a separate run; stop the preceding server with Ctrl+C. The backend precomputes the history, and Unity replays it. Seeking is bounded by the computed horizon (up to 50 years). Playback is read-only: new collisions and screening are disabled. `reference` shows two fragments at 400 and 800 km; existing collision scenarios enable drag from the last scheduled breakup. The ordinary server still uses its original physics; both servers support optional orbital diagnostics.
+
+In F1-QA.2, select an object in either live server to see its mean ellipses, a propagated 1/3/6-orbit track, and sampled orbital history. Drag preview additionally provides long-term altitude forecasts and the geographic subpoint at model removal. This is not an impact prediction. See `docs/ATMOSPHERIC_DRAG.md`.
+
 ## Quick start with Unity
 
 ```bash

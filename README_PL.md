@@ -39,6 +39,20 @@ Domyślnie nieuszkodzone aktywne satelity idealnie kompensują opór (stała pó
 
 Założenia, API Pythona i ograniczenia opisano w `docs/ATMOSPHERIC_DRAG.md`.
 
+### Podgląd F1 w Unity
+
+Zamiast zwykłego serwera uruchom osobny tryb odtwarzania:
+
+```bash
+uv run python -m kessler_sim.drag_preview --scenario reference --years 1
+uv run python -m kessler_sim.drag_preview --scenario catalogue --years 10
+uv run python -m kessler_sim.drag_preview --scenario catalogue --years 10 --no-stationkeeping
+```
+
+Każde polecenie to osobny przebieg; zatrzymaj poprzedni serwer przez Ctrl+C. Backend oblicza historię z góry, a Unity ją odtwarza. Przewijanie jest bezpieczne w obrębie horyzontu (do 50 lat). Tryb jest tylko do odczytu: nowe zderzenia i screening są wyłączone. `reference` pokazuje dwa odłamki na 400 i 800 km; istniejące scenariusze z kolizjami włączają opór od ostatniego zaplanowanego zderzenia. Zwykły serwer nadal używa dotychczasowej fizyki; oba serwery obsługują opcjonalną diagnostykę orbitalną.
+
+W F1-QA.2 zaznacz obiekt w dowolnym serwerze na żywo, aby zobaczyć średnie elipsy, propagowany tor na 1/3/6 okresów orbitalnych i próbkowaną historię. Podgląd drag dodatkowo pokazuje długoterminową prognozę wysokości oraz punkt pod obiektem w chwili usunięcia przez model. Nie jest to prognoza upadku. Zobacz `docs/ATMOSPHERIC_DRAG.md`.
+
 ## Szybki start z Unity
 
 ```bash

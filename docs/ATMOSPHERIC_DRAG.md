@@ -50,3 +50,53 @@ uv run python -m kessler_sim.drag_demo --scenario catalogue --years 10 --no-stat
 ```
 
 Reference fragments: circular at 400 and 800 km, A/m=0.02 m²/kg, Cd=2.2. Nominal 400 km re-entry around 70 days; 800 km survives 50 years. Actual lifetimes depend strongly on solar/geomagnetic activity, altitude, attitude and A/m. This static atmosphere neglects those variations, winds, atmospheric rotation, actual station-keeping manoeuvres, mission lifetimes, launches, and solar radiation pressure. The catalogue estimates can cause substantial attrition when no station keeping or replacements are modelled; do not interpret drag-only population decline as a forecast. The quadrature and segment tolerances should be checked for sensitivity, especially very eccentric orbits and rapid decay near re-entry where orbit averaging is least reliable. Long-term orbital phase is approximate. No empirical drag validation or cascade collision-rate validation is claimed.
+
+## F1-QA.2: orbital tracking and prediction
+
+Both `server` and `drag_preview` accept `object_info` with optional `qa: true`
+and `qa_orbits` (1, 3 or 6, default 1). Clients that omit QA receive the original
+response. All trajectory calculations remain in Python; the binary state format
+is unchanged and diagnostics do not mutate the simulation.
+
+The `qa` object contains:
+
+- `t_s`, `earth_radius_km`, `orbit_points_km` and `initial_orbit_points_km`: a
+  timestamp, the spherical radius, and frozen mean ellipses (257 TEME km points)
+  at the requested time and at epoch/creation. An ellipse is omitted if absent
+  or intersecting the mean Earth.
+- `history`: up to 65 `[t_s, perigee_alt_km, apogee_alt_km]` samples since
+  epoch/creation, ending at the requested time or just before destruction.
+- `forecast_points_km`, `forecast_end_s`, `forecast_orbits`: a propagated track
+  starting at the requested time, sampled at up to 64 intervals per nominal
+  period (385 points maximum), clipped before known destruction and at the
+  committed drag horizon. This is a real propagation in the current model,
+  including J2 and the original ndot phase in the ordinary server, or prepared
+  drag segments in drag preview. It cannot predict unscheduled collisions.
+- `forecast_history`: up to 65 future altitude samples to the committed drag
+  horizon or just before destruction. Empty without prepared drag history.
+- `forecast_model`: `analytic_no_explicit_drag` or `drag_history`.
+- `reentry`: null unless the model has recorded a drag-removal time. Otherwise
+  includes `t_s`, `kind: perigee_threshold`, `threshold_km`, `altitude_km`,
+  `lat_deg`, `lon_deg` and `earth_fixed_unit`. The last valid TEME position
+  is rotated using GMST at removal, yielding a geocentric geographic subpoint
+  on the spherical Earth. For immediate removal without a valid prior state,
+  the geographic fields are null. This is not the actual point of crossing
+  150 km: an eccentric object may be above that altitude when its *perigee*
+  reaches the threshold. It is not an atmospheric breakup or impact prediction.
+
+The Unity panel shows the latest diagnostic timestamp (about one selected-object
+request per real second). Lines remain snapshots during fast playback. Pause to
+compare raw frame and rendered altitudes; exaggerated cloud view suppresses lines
+and altitude comparison. For very long decay experiments use the altitude chart
+rather than drawing thousands of under-sampled revolutions. Earth-centering,
+scale, arc interpolation and marker-size limits are rendering-only corrections.
+The ordinary live server does not integrate explicit atmospheric drag or predict
+new collisions; use `drag_preview` with a named scenario for long-term drag.
+
+Verification: `uv run pytest tests/test_orbit_qa.py tests/test_orbit_prediction.py -q`.
+Tests check analytic and drag propagation, original ndot phase, horizon and
+lifetime clipping, future history, model-removal rotation, read-only operation,
+and the optional JSON contract on both real WebSocket servers. This is internal
+consistency verification, not empirical re-entry validation or exact long-term
+orbital-phase certification. The Unity texture/longitude calibration should be
+checked in the scene before using the map marker geographically.
