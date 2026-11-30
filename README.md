@@ -161,3 +161,18 @@ uv run python -m kessler_sim.cascade --scenario catalogue --years 0.1 --seed 1 -
 ```
 
 The separate batch runner combines drag and real-radius probabilistic collisions. Defaults: 10 km cubes, one random time sample per simulated day, randomly shifted grid and a one-day same-event sibling cooldown. Progress is printed to stderr; the optional JSON report contains statistics, a time series and statistical event summaries. Use `--help` for sensitivity options and soft population limits. See [method, parameters and limitations](docs/CUBE_METHOD.md). Saving a complete replay and displaying it in Unity is F3/F5, not yet implemented.
+
+### Cascade playback (F3)
+
+`uv run python -m kessler_sim.cascade --years 0.1 --seed 1 --replay --pause-at-events`
+computes a run then serves it to Unity. Add `--initial-impact` for a controlled
+hypothetical initial collision. See [cascade replay](docs/CASCADE_REPLAY.md)
+for options, ancestry, performance limits and model caveats.
+
+### Interactive backend selection
+
+`uv run python -m kessler_sim.launcher` opens the terminal menu for cascade,
+initial impact, control, drag and existing scenarios. Stop any previous server
+first. Ctrl+C returns from playback to the menu. Cascade CLI defaults to 90%
+experimental active-pair hazard reduction; use `--active-pair-avoidance 0`
+for the old baseline.

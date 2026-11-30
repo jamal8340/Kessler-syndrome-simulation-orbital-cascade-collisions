@@ -12,6 +12,7 @@ from .breakup import BreakupParams, FRAGMENT_IDS_PER_EVENT
 
 DAY = 86400.
 YEAR = 365.25 * DAY
+DEFAULT_ACTIVE_PAIR_AVOIDANCE = 0.9
 
 
 @dataclass(frozen=True)
@@ -26,8 +27,11 @@ class CubeConfig:
     sibling_cooldown_s: float = DAY
     min_fragment_size_m: float | None = None
     max_fragments: int | None = None
+    active_pair_avoidance: float = 0.  # sensitivity only, not calibrated
 
     def __post_init__(self):
+        if not np.isfinite(self.active_pair_avoidance) or not 0 <= self.active_pair_avoidance <= 1:
+            raise ValueError("active pair avoidance must be in [0, 1]")
         if any(not np.isfinite(x) or x <= 0 for x in (self.cube_km, self.step_s)):
             raise ValueError('cube size and step must be finite and positive')
         if not isinstance(self.seed, (int, np.integer)) or self.seed < 0:
@@ -76,7 +80,7 @@ class CubeSample:
 
 
 def sample_pairs(ids, positions_km, velocities_kms, radii_m, parent_events, config, rng, *,
-                 dt_s=None, ages_s=None, grid_offset_km=None):
+                 dt_s=None, ages_s=None, grid_offset_km=None, intact_active=None):
     """One draw per unordered eligible pair. Ages are measured at the sample time.
 
     A shared parent_event is excluded only while either sibling is younger than
@@ -89,6 +93,11 @@ def sample_pairs(ids, positions_km, velocities_kms, radii_m, parent_events, conf
     r, v = np.asarray(positions_km, float), np.asarray(velocities_kms, float)
     radii, parents = np.asarray(radii_m, float), np.asarray(parent_events, np.int64)
     ages = np.zeros(n) if ages_s is None else np.asarray(ages_s, float)
+    active = np.zeros(n, dtype=bool) if intact_active is None else np.asarray(intact_active, bool)
+    if active.shape != (n,):
+        raise ValueError("invalid intact_active shape")
+    if config.active_pair_avoidance and intact_active is None:
+        raise ValueError("avoidance sensitivity requires intact-active flags")
     if ids.shape != (n,) or r.shape != (n, 3) or v.shape != (n, 3) or radii.shape != (n,) or parents.shape != (n,) or ages.shape != (n,):
         raise ValueError('invalid sample shapes')
     if len(np.unique(ids)) != n or not np.isfinite(r).all() or not np.isfinite(v).all() or not np.isfinite(radii).all() or (radii < 0).any() or np.isnan(ages).any() or (ages < 0).any():
@@ -125,6 +134,8 @@ def sample_pairs(ids, positions_km, velocities_kms, radii_m, parent_events, conf
             if not len(j):
                 continue
             lam = collision_intensity(np.linalg.norm(v[j]-v[i], axis=1), radii[i], radii[j], dt, config.cube_km)
+            if config.active_pair_avoidance and active[i]:
+                lam = lam * np.where(active[j], 1.-config.active_pair_avoidance, 1.)
             p = np.minimum(1., lam) if config.probability == 'linear' else -np.expm1(-lam)
             count += len(j)
             expected += float(p.sum())
@@ -185,7 +196,8 @@ class CascadeSampler:
         r, v = tb.states(at, rows)
         offset = self.grid_rng.uniform(0., cfg.cube_km, 3) if cfg.grid == 'random' else np.zeros(3)
         sample = sample_pairs(tb.ids[rows], r, v, tb.radius_m[rows], tb.parent_event[rows], cfg, self.rng,
-                              dt_s=dt, ages_s=at-tb.t_created[rows], grid_offset_km=offset)
+                              dt_s=dt, ages_s=at-tb.t_created[rows], grid_offset_km=offset,
+                              intact_active=(tb.category[rows] == "active") & (tb.parent_event[rows] == -1))
         events = []
         for a, b in sample.pairs:
             seed = int(self.breakup_rng.integers(0, 2**32, dtype=np.uint64))
@@ -275,7 +287,7 @@ def run_batch(sim, cfg, duration, *, start_s=0., max_objects=100_000, max_catalo
             next_progress = start_s + (np.floor((sampler.time-start_s)/(progress_every_days*DAY))+1)*progress_every_days*DAY
     if history[-1]['t'] != sampler.time:
         history.append(snapshot())
-    return dict(status=status, completed=(status == 'completed' and sampler.time >= end),
+    report = dict(status=status, completed=(status == 'completed' and sampler.time >= end),
                 start_s=start_s, end_s=sampler.time, requested_end_s=end, years=duration/YEAR,
                 simulated_years=(sampler.time-start_s)/YEAR, config=asdict(cfg),
                 seed=cfg.seed, step_s=cfg.step_s, cube_km=cfg.cube_km, exclude_siblings=cfg.exclude_siblings,
@@ -288,6 +300,8 @@ def run_batch(sim, cfg, duration, *, start_s=0., max_objects=100_000, max_catalo
                 expected_collisions=expected, expected_intensity=intensity, saturated_pairs=saturated,
                 drawn_collisions=drawn, conflict_rejections=conflicts, sibling_excluded_pairs=excluded,
                 elapsed_s=perf_counter()-began, history=history, events=events)
+    from .cascade_preview import annotate_report
+    return annotate_report(sim, report)
 
 
 def main(argv=None):
@@ -316,12 +330,31 @@ def main(argv=None):
     parser.add_argument('--max-catalogue', type=int, default=250_000, help='stop after tick at this total table size; 0 disables')
     parser.add_argument('--progress-every-days', type=float, default=30., help='stderr progress, 0 disables')
     parser.add_argument('--record-every-days', type=float, default=30., help='minimum requested history cadence (at tick boundaries)')
-    parser.add_argument('--output', type=Path, help='save report JSON (not a replay)')
+    parser.add_argument('--output', type=Path, help='save report JSON (not a replay archive)')
+    parser.add_argument('--active-pair-avoidance', type=float, default=DEFAULT_ACTIVE_PAIR_AVOIDANCE, help='experimental hazard reduction for two intact active satellites, 0..1; not calibrated')
+    parser.add_argument('--initial-impact', action='store_true', help='add controlled synthetic collision to fresh catalogue')
+    parser.add_argument('--impact-altitude-km', type=float, default=800.)
+    parser.add_argument('--impact-mass-a-kg', type=float, default=9000.)
+    parser.add_argument('--impact-mass-b-kg', type=float, default=1000.)
+    parser.add_argument('--impact-radius-a-m', type=float, default=2.5)
+    parser.add_argument('--impact-radius-b-m', type=float, default=1.5)
+    parser.add_argument('--impact-speed-kms', type=float, default=10.)
+    parser.add_argument('--impact-seed', type=int, default=42)
+    parser.add_argument('--replay', action='store_true', help='serve the computed history in Unity')
+    parser.add_argument('--rate', type=float, default=5., help='playback state frames per real second')
+    parser.add_argument('--speed', type=float, default=86400., help='playback simulated seconds per real second')
+    parser.add_argument('--port', type=int, default=8765)
+    parser.add_argument('--play', action='store_true', help='start playback immediately (default paused)')
+    parser.add_argument('--pause-at-events', action='store_true', help='pause forward playback at each recorded collision')
     args = parser.parse_args(argv)
     try:
         cfg = CubeConfig(args.cube_km, args.step_s, args.seed, not args.include_siblings,
                          args.sampling, args.grid, args.probability, args.sibling_cooldown_s,
-                         args.min_fragment_size_m, args.max_fragments)
+                         args.min_fragment_size_m, args.max_fragments, args.active_pair_avoidance)
+        if args.initial_impact and args.scenario != 'catalogue':
+            raise ValueError('--initial-impact is only supported with --scenario catalogue')
+        if args.impact_seed < 0 or not np.isfinite(args.rate) or args.rate <= 0 or not np.isfinite(args.speed) or not 0 <= args.port <= 65535:
+            raise ValueError('invalid impact seed or replay parameters')
         duration = args.years * YEAR
         if not np.isfinite(duration) or duration <= 0:
             raise ValueError('--years must be finite and positive')
@@ -330,6 +363,15 @@ def main(argv=None):
     except ValueError as exc:
         parser.error(str(exc))
     sim = Simulation.from_catalogue() if args.scenario == 'catalogue' else load_scenario(args.scenario)
+    if args.initial_impact:
+        from .cascade_preview import initial_impact
+        try:
+            initial_impact(sim, altitude_km=args.impact_altitude_km, mass_a_kg=args.impact_mass_a_kg,
+                           mass_b_kg=args.impact_mass_b_kg, radius_a_m=args.impact_radius_a_m,
+                           radius_b_m=args.impact_radius_b_m, speed_kms=args.impact_speed_kms,
+                           seed=args.impact_seed, l_min_m=cfg.min_fragment_size_m, max_fragments=cfg.max_fragments)
+        except ValueError as exc:
+            parser.error(str(exc))
     start = max(0., sim.events[-1].t if sim.events else 0.)
     sim.enable_drag(DragConfig(stationkeeping=not args.no_stationkeeping,
                               reentry_altitude_km=sim.config.reentry_altitude_km), t=start)
@@ -338,16 +380,34 @@ def main(argv=None):
     report = run_batch(sim, cfg, duration, start_s=start, max_objects=args.max_objects,
                        max_catalogue=args.max_catalogue, progress_every_days=args.progress_every_days,
                        record_every_days=args.record_every_days, progress=progress)
-    report['scenario'] = args.scenario
+    report['scenario'] = sim.name if args.initial_impact else args.scenario
+    report['initial_impact'] = (dict(altitude_km=args.impact_altitude_km, mass_a_kg=args.impact_mass_a_kg,
+                                    mass_b_kg=args.impact_mass_b_kg, radius_a_m=args.impact_radius_a_m,
+                                    radius_b_m=args.impact_radius_b_m, speed_kms=args.impact_speed_kms,
+                                    seed=args.impact_seed) if args.initial_impact else None)
     report['effective_min_fragment_size_m'] = cfg.min_fragment_size_m if cfg.min_fragment_size_m is not None else sim.config.l_min_m
     report['effective_max_fragments'] = cfg.max_fragments if cfg.max_fragments is not None else sim.config.max_fragments
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(report, indent=2, allow_nan=False)+'\n', encoding='utf-8')
     # Keep terminal output compact even for long experiments.
-    print(json.dumps({k:v for k,v in report.items() if k not in ('history','events')}, indent=2, allow_nan=False))
+    print(json.dumps({k:v for k,v in report.items() if k not in ('history','events','initial_event_details')}, indent=2, allow_nan=False))
     if not report['completed']:
         print(f"Run stopped at a tick boundary: {report['status']}. Results are partial.", file=sys.stderr)
+    if args.replay:
+        import asyncio
+        import logging
+        from .cascade_preview import CascadePreviewServer
+        logging.basicConfig(level=logging.INFO, format='%(asctime)s %(message)s', datefmt='%H:%M:%S')
+        server = CascadePreviewServer(sim, report, port=args.port, rate_hz=args.rate, pause_at_events=args.pause_at_events)
+        sim.clock.set_speed(args.speed)
+        if args.play:
+            sim.clock.play()
+        print('Replay ready; connect Unity. Stop with Ctrl+C.', file=sys.stderr, flush=True)
+        try:
+            asyncio.run(server.serve_forever())
+        except KeyboardInterrupt:
+            pass
     return 0 if report['completed'] else 2
 
 

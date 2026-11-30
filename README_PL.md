@@ -161,3 +161,19 @@ uv run python -m kessler_sim.cascade --scenario catalogue --years 0.1 --seed 1 -
 ```
 
 Osobny moduł batch łączy opór atmosferyczny i probabilistyczne kolizje z rzeczywistymi promieniami. Domyślnie: kostki 10 km, jedna losowa próbka na dobę symulacji, losowo przesuwana siatka i jednodniowe wykluczenie świeżych odłamków tego samego zdarzenia. Postęp trafia na stderr; opcjonalny raport JSON zawiera statystyki, szereg czasowy i podsumowania statystycznych zdarzeń. `--help` opisuje opcje badania wrażliwości i miękkie limity populacji. Zobacz [metodę, parametry i ograniczenia](docs/CUBE_METHOD.md). Zapis kompletnego przebiegu do odtworzenia i jego wizualizacja w Unity to F3/F5 — jeszcze niezaimplementowane.
+
+### Odtwarzanie kaskady (F3)
+
+`uv run python -m kessler_sim.cascade --years 0.1 --seed 1 --replay --pause-at-events`
+oblicza przebieg, a następnie udostępnia go w Unity. Dodaj `--initial-impact`,
+aby rozpocząć od kontrolowanego hipotetycznego zderzenia. Zobacz
+[opis odtwarzania kaskady](docs/CASCADE_REPLAY.md): parametry, generacje,
+limity wydajności i ograniczenia modelu.
+
+### Interaktywny wybór trybu
+
+`uv run python -m kessler_sim.launcher` uruchamia menu kaskady, kolizji
+początkowej, próby kontrolnej, oporu i istniejących scenariuszy. Zatrzymaj
+poprzedni serwer; Ctrl+C podczas odtwarzania wraca do menu. Domyślna redukcja
+ryzyka aktywnych par w CLI kaskady wynosi eksperymentalne 90%; parametr
+`--active-pair-avoidance 0` odtwarza wcześniejsze ustawienia.
