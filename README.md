@@ -129,7 +129,7 @@ One test is marked as an expected failure: it documents a known limitation of th
 ## Accuracy and limitations
 
 - Positions agree with the SGP4 model to about 10 km in low Earth orbit over several days (much worse for a few very elongated deep-space orbits, which are out of scope).
-- Collisions only happen when triggered (by you, by a scenario, or from the close-approach list); nothing collides by itself yet. A long-term cascade with statistically sampled collisions at real sizes is planned.
+- In the interactive server, collisions happen only when triggered. The separate F2 batch runner samples statistical collisions at real sizes; persistent cascade replay is not implemented yet.
 - Masses and sizes of catalogue objects are estimates by object type.
 - Compared with the real 2009 and 2007 debris: orbital planes match, but fragment kicks are too strong (clouds spread wider than in reality), fragments have no atmospheric drag, and the Fengyun‑1C test produces too few fragments. Details in `docs/VALIDATION.md`.
 
@@ -153,3 +153,11 @@ These scripts from earlier project stages still work; the first two are supersed
 | `docs/UNITY_AUDIT_EN.md.old`, `docs/UNITY_AUDIT_PL.md.old` | Outdated: review of the old Unity prototype, before it was connected to this backend |
 
 A Polish version of this file is `README_PL.md`.
+
+### Experimental F2 cube-method sampling
+
+```sh
+uv run python -m kessler_sim.cascade --scenario catalogue --years 0.1 --seed 1 --output results/f2-smoke.json
+```
+
+The separate batch runner combines drag and real-radius probabilistic collisions. Defaults: 10 km cubes, one random time sample per simulated day, randomly shifted grid and a one-day same-event sibling cooldown. Progress is printed to stderr; the optional JSON report contains statistics, a time series and statistical event summaries. Use `--help` for sensitivity options and soft population limits. See [method, parameters and limitations](docs/CUBE_METHOD.md). Saving a complete replay and displaying it in Unity is F3/F5, not yet implemented.

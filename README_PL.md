@@ -129,7 +129,7 @@ Jeden test jest oznaczony jako oczekiwana porażka: dokumentuje znane ograniczen
 ## Dokładność i ograniczenia
 
 - Pozycje zgadzają się z modelem SGP4 z dokładnością ok. 10 km na niskiej orbicie przez kilka dni (znacznie gorzej dla kilku bardzo wydłużonych orbit dalekiego kosmosu, które są poza zakresem projektu).
-- Zderzenia zachodzą tylko na żądanie (Twoje, scenariusza albo z listy bliskich przelotów); nic nie zderza się samo. Planowana jest długoterminowa kaskada ze statystycznie losowanymi zderzeniami przy prawdziwych rozmiarach obiektów.
+- W interaktywnym serwerze zderzenia zachodzą tylko na żądanie. Osobny moduł batch F2 losuje statystyczne zderzenia przy rzeczywistych rozmiarach; zapis pełnej historii kaskady do odtworzenia nie jest jeszcze zaimplementowany.
 - Masy i rozmiary obiektów katalogu są szacunkami zależnymi od typu obiektu.
 - W porównaniu z prawdziwymi odłamkami z 2009 i 2007 r.: płaszczyzny orbit się zgadzają, ale odrzuty fragmentów są za silne (chmury rozchodzą się szerzej niż w rzeczywistości), fragmenty nie podlegają oporowi atmosfery, a test na Fengyun‑1C daje za mało fragmentów. Szczegóły w `docs/VALIDATION.md`.
 
@@ -153,3 +153,11 @@ Te skrypty z wcześniejszych etapów projektu nadal działają; dwa pierwsze zas
 | `docs/UNITY_AUDIT_EN.md.old`, `docs/UNITY_AUDIT_PL.md.old` | Nieaktualne: przegląd starego prototypu Unity sprzed podłączenia do tego backendu |
 
 Wersja angielska tego pliku to `README.md`.
+
+### Eksperymentalne próbkowanie kolizji F2 (Cube Method)
+
+```sh
+uv run python -m kessler_sim.cascade --scenario catalogue --years 0.1 --seed 1 --output results/f2-smoke.json
+```
+
+Osobny moduł batch łączy opór atmosferyczny i probabilistyczne kolizje z rzeczywistymi promieniami. Domyślnie: kostki 10 km, jedna losowa próbka na dobę symulacji, losowo przesuwana siatka i jednodniowe wykluczenie świeżych odłamków tego samego zdarzenia. Postęp trafia na stderr; opcjonalny raport JSON zawiera statystyki, szereg czasowy i podsumowania statystycznych zdarzeń. `--help` opisuje opcje badania wrażliwości i miękkie limity populacji. Zobacz [metodę, parametry i ograniczenia](docs/CUBE_METHOD.md). Zapis kompletnego przebiegu do odtworzenia i jego wizualizacja w Unity to F3/F5 — jeszcze niezaimplementowane.
