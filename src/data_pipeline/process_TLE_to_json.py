@@ -41,11 +41,21 @@ def mean_motion_decay(satellite, jd_full):
     return a, e, (later[1] - n0) / (DECAY_FIT_DAYS * 86400.0)
 
 
-def fitted_area_to_mass(objects):
-    """A/M [m^2/kg] that reproduces each object's SGP4 decay in the simulation's drag model.
+def fit_atmosphere(epoch_jd):
+    """Drag model of the A/M fit: NRLMSIS 2.1 at the NASA MSFC nominal F10.7 of the epoch.
+
+    This is the density the decay was observed in (116 sfu for 2026-11-12; observed F10.7
+    on 16 Nov 2026: 123, 90-day mean: 112), not the static table, which matches ~150 sfu.
+    """
+    from kessler_sim import drag
+    return drag.DragConfig(solar_cycle="nominal", epoch_jd=epoch_jd)
+
+
+def fitted_area_to_mass(objects, epoch_jd):
+    """A/M [m^2/kg] that reproduces each object's SGP4 decay at the epoch in the drag model.
 
     da/dt observed = -(2/3) (a/n) ndot; the orbit-averaged drag model gives da/dt for
-    A/M = 1 m^2/kg (Cd = 2.2, nominal static atmosphere), so A/M = observed / unit rate.
+    A/M = 1 m^2/kg (Cd = 2.2, fit_atmosphere), so A/M = observed / unit rate.
     NaN where no decay estimate is available.
     """
     from kessler_sim import drag, orbits
@@ -56,13 +66,13 @@ def fitted_area_to_mass(objects):
     a, e, ndot = np.array([objects[k]["_decay"] for k in rows]).T
     n = np.sqrt(orbits.MU / a ** 3)
     observed = -(2.0 / 3.0) * a / n * ndot
-    unit, _ = drag.decay_rates(a, np.clip(e, 0.0, 0.99), np.ones_like(a), drag.DragConfig())
+    unit, _ = drag.decay_rates(a, np.clip(e, 0.0, 0.99), np.ones_like(a), fit_atmosphere(epoch_jd), t=0.0)
     with np.errstate(divide="ignore", invalid="ignore"):
         fit[rows] = np.where(unit < 0, observed / unit, np.nan)
     return fit
 
 
-def assign_physical_parameters(objects):
+def assign_physical_parameters(objects, epoch_jd):
     """Fill mass, size and A/M of every object (object_parameters.py); merge station complexes.
 
     Returns (objects kept, {primary NORAD ID: [merged NORAD IDs]},
@@ -72,7 +82,7 @@ def assign_physical_parameters(objects):
     for o in objects:
         if o["name"].upper().startswith("STARLINK") and o["_launch"] is not None:
             batch[o["_launch"]] = batch.get(o["_launch"], 0) + 1
-    am_fit = fitted_area_to_mass(objects)
+    am_fit = fitted_area_to_mass(objects, epoch_jd)
     for o, fit in zip(objects, am_fit):
         o.update(object_parameters(
             o["name"], o["source_group"], o["norad_id"], launch=o["_launch"],
@@ -252,7 +262,7 @@ def process_tle_to_json(epoch=None, project_root=None):
         )
         return
 
-    all_satellites, merged_stations, mass_caps = assign_physical_parameters(all_satellites)
+    all_satellites, merged_stations, mass_caps = assign_physical_parameters(all_satellites, jd + fr)
 
     with output_file.open("w", encoding="utf-8") as f:
         json.dump(all_satellites, f, indent=4, ensure_ascii=False)

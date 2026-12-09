@@ -11,6 +11,8 @@ For a spherical, non-rotating atmosphere, define B = Cd A/m and drag acceleratio
 
 The secular rates are time-averaged using 48-point Gauss-Legendre quadrature over eccentric anomaly E in [0, pi], exploiting symmetry and weighting by dM/dE = 1 - e cos E. Circular orbits stay circular. A constant nominal density profile is log-linearly interpolated between tabulated heights from 150–1000 km, clamped below 150 km, extrapolated above 1000 km with the final interval slope. The tabulated densities follow Vallado, *Fundamentals of Astrodynamics and Applications*, 4th ed. (2013); independently accessible numerical reference: https://github.com/lcx366/ATMOS/blob/master/pyatmos/standardatmos/expo.py . The interpolation is our own continuous approximation. The `density_scale` parameter allows sensitivity analysis, not fitting to historical results.
 
+Solar activity (optional): `DragConfig(f107=...)` replaces the static profile with NRLMSIS 2.1 global-mean densities at the same heights for a constant F10.7 of 70–250 sfu (log-density interpolated linearly in F10.7). `DragConfig(solar_cycle="low" | "nominal" | "high")` takes F10.7 at each segment's start and midpoint time from NASA MSFC's prediction (5th/50th/95th percentile, `data/raw/solar/`), anchored in calendar time by the simulation epoch, which `enable_drag` stores in `DragConfig.epoch_jd`. The static table matches roughly 150 sfu; over the next 10 years the nominal cycle is about half as dense at 400–600 km. Comparison with NRLMSIS, sources and lifetimes: [ORBIT_VALIDATION.md](ORBIT_VALIDATION.md). CLI: `--f107` and `--solar-cycle` in `cascade`, `drag_demo` and `drag_preview`; `--density-scale` in `cascade` and `drag_demo`.
+
 Only bound orbits with perigee <= 2000 km are subject to the new model (including eccentric LEO-crossing orbits). Orbits already at or below the re-entry threshold are marked destroyed at activation/birth. Above the scope, passive objects retain the original orbital model. Intact active objects are handled separately by station keeping. Managed objects replace the legacy catalogue `ndot` at activation, preserving their initial phase. The initial elements and t_ref are never overwritten.
 
 ## Ideal station keeping (default)
@@ -42,14 +44,15 @@ The server is not yet wired to advance drag or constrain its clock to a computed
 ## Verification and limitations
 
 ```bash
-uv run pytest tests/test_drag.py tests/test_stationkeeping.py -q
+uv run pytest tests/test_drag.py tests/test_stationkeeping.py tests/test_orbit_validation.py -q
 uv run pytest
 uv run python -m kessler_sim.drag_demo --years 50
+uv run python -m kessler_sim.drag_demo --years 50 --solar-cycle nominal
 uv run python -m kessler_sim.drag_demo --scenario catalogue --years 10
 uv run python -m kessler_sim.drag_demo --scenario catalogue --years 10 --no-stationkeeping
 ```
 
-Reference fragments: circular at 400 and 800 km, A/m=0.02 m²/kg, Cd=2.2. Nominal 400 km re-entry around 70 days; 800 km survives 50 years. Actual lifetimes depend strongly on solar/geomagnetic activity, altitude, attitude and A/m. This static atmosphere neglects those variations, winds, atmospheric rotation, actual station-keeping manoeuvres, mission lifetimes, launches, and solar radiation pressure. The catalogue estimates can cause substantial attrition when no station keeping or replacements are modelled; do not interpret drag-only population decline as a forecast. The quadrature and segment tolerances should be checked for sensitivity, especially very eccentric orbits and rapid decay near re-entry where orbit averaging is least reliable. Long-term orbital phase is approximate. No empirical drag validation or cascade collision-rate validation is claimed.
+Reference fragments: circular at 400 and 800 km, A/m=0.02 m²/kg, Cd=2.2. Nominal 400 km re-entry around 70 days; 800 km survives 50 years. Actual lifetimes depend strongly on solar/geomagnetic activity, altitude, attitude and A/m. The default static atmosphere neglects solar activity (use the optional F10.7 or solar-cycle atmosphere above); all modes neglect the day-night and latitude structure of the atmosphere, storms, winds, atmospheric rotation, actual station-keeping manoeuvres, mission lifetimes, launches, and solar radiation pressure. The catalogue estimates can cause substantial attrition when no station keeping or replacements are modelled; do not interpret drag-only population decline as a forecast. The quadrature and segment tolerances should be checked for sensitivity, especially very eccentric orbits and rapid decay near re-entry where orbit averaging is least reliable. Long-term orbital phase is approximate. The decay of five objects with known mass and area is reproduced within 0.87–1.61× (ISS and Hubble within 6 %) with the solar-activity atmosphere ([ORBIT_VALIDATION.md](ORBIT_VALIDATION.md)); no hindcast of debris lifetimes or cascade collision-rate validation is claimed yet.
 
 ## F1-QA.2: orbital tracking and prediction
 

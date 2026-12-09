@@ -19,7 +19,7 @@ r = 1.5 m, debris piece 1.5 kg / r = 0.15 m, rocket body 1500 kg / r = 2.5 m.
 | `radius_m` | Collision radius: `sqrt(area_m2 / pi)` for intact objects, Lc / 2 for debris (as for simulated fragments) |
 | `am_m2_per_kg` | A/M used by the drag model (`kessler_sim.drag`); loaded by `kessler_sim.catalogue` |
 | `maneuverable` | Has propulsion (can keep its orbit). Stored only: station keeping still applies to every intact `active` object |
-| `param_source` | `type+type`, `type+decay_fit`, `sbm_size+decay_fit`, `sbm_size+sbm_distribution`, `default`; `+cloud_mass_cap` when scaled (below) |
+| `param_source` | `type+type`, `type+decay_fit`, `sbm_size+decay_fit`, `sbm_size+sbm_distribution`, `default`, `default+decay_fit`; `+cloud_mass_cap` when scaled (below) |
 
 `category` keeps its meaning (`active`, `debris`, `rocket_body`).
 
@@ -96,11 +96,12 @@ For the 2,679 objects of the four debris groups:
 3. **Mass** = area / (A/M).
 4. **Mass budget**: the tracked pieces of one cloud cannot weigh more than their parent
    (Iridium 33: 560 kg, Cosmos 2251: 900 kg, Fengyun‑1C: 880 kg, as in the historical
-   scenarios; Cosmos 1408: 1,750 kg). Fengyun‑1C exceeded it (1,228 kg), so its masses
-   are scaled by 0.72, keeping A/M (area and size shrink with the mass).
+   scenarios; Cosmos 1408: 1,750 kg). A cloud above it would be scaled down, keeping A/M
+   (area and size shrink with the mass). With the present fit no cloud exceeds its parent
+   (Fengyun‑1C comes closest, 860 kg), so nothing is scaled.
 
-Result: median mass 0.13–0.27 kg per cloud (previously 1.5 kg for every piece), total
-tracked mass 880 kg (Fengyun‑1C), 576 kg (Cosmos 2251), 121 kg (Iridium 33). With the
+Result: median mass 0.13–0.17 kg per cloud (previously 1.5 kg for every piece), total
+tracked mass 860 kg (Fengyun‑1C), 380 kg (Cosmos 2251), 81 kg (Iridium 33). With the
 old values the Fengyun‑1C pieces weighed 2,981 kg in total, more than three times the
 satellite.
 
@@ -108,31 +109,37 @@ satellite.
 
 SGP4 is evaluated at the epoch and one day later (as in `kessler_sim.catalogue`); the
 change of the mean motion gives the observed da/dt. The simulation's drag model gives
-da/dt for A/M = 1 m²/kg in the same orbit (Cd = 2.2, nominal static atmosphere), so
+da/dt for A/M = 1 m²/kg in the same orbit (Cd = 2.2) in the atmosphere the decay was
+observed in: NRLMSIS 2.1 at the NASA MSFC nominal F10.7 of the epoch, 116 sfu (observed
+on 16 Nov 2026: 123 sfu, 90-day mean 112 sfu; see `ORBIT_VALIDATION.md`). So
 
 ```latex
 (A/M)_{fit} = \frac{(da/dt)_{observed}}{(da/dt)_{model}(A/M = 1\,\mathrm{m^2/kg})}
 ```
 
-This is the A/M with which our drag model reproduces the object's present decay rate.
+This is the A/M with which our drag model reproduces the object's present decay rate
+(exactly with `--solar-cycle nominal` at the epoch; the default static table, which
+matches ~150 sfu, makes these objects decay 1.4–1.8× faster than observed at the epoch).
 `tests/test_object_parameters.py` checks that the fit recovers a known A/M exactly.
 
-**Check against objects of known geometry** (a first check of the drag model, part of its
-validation): the fitted A/M is 0.5–0.9 of the physical estimate, i.e. the nominal
-atmosphere at 390–560 km is not far off at the dataset epoch (November 2026).
+**Check against objects of known geometry** (part of the drag validation): the fitted A/M
+is 0.87–1.61 of the physical estimate, and within 6 % for ISS and HST. Fitted with the
+static table instead, it was 0.49–0.89 (systematically low), because the static table is
+denser than the atmosphere at the epoch's solar activity.
 
-| Object | Perigee [km] | A/M fitted | A/M physical | Ratio |
-|---|---|---|---|---|
-| ISS | 421 | 0.0022 | 0.0036 | 0.60 |
-| CSS | 389 | 0.0026 | 0.0030 | 0.86 |
-| HST | 479 | 0.0037 | 0.0062 | 0.59 |
-| Flock (median of 92) | 470 | 0.0069 | 0.0078 | 0.88 |
-| LEMUR‑2 (median of 92) | 558 | 0.013 | 0.027 | 0.48 |
+| Object | Perigee [km] | A/M fitted | A/M physical | Ratio | Ratio, static table |
+|---|---|---|---|---|---|
+| ISS | 421 | 0.0037 | 0.0036 | 1.05 | 0.60 |
+| CSS | 389 | 0.0044 | 0.0030 | 1.46 | 0.86 |
+| HST | 479 | 0.0066 | 0.0062 | 1.06 | 0.59 |
+| Flock (median of 92) | 470 | 0.0126 | 0.0078 | 1.61 | 0.89 |
+| LEMUR‑2 (median of 92) | 558 | 0.0232 | 0.0267 | 0.87 | 0.49 |
 
-Fitted A/M of the debris clouds (median): Fengyun‑1C 0.088, Cosmos 2251 0.051,
-Iridium 33 0.059 m²/kg, consistent with the breakup model's A/M for 10 cm–1 m fragments.
-For maneuvering satellites the fit is meaningless (station keeping, low-drag attitude)
-and is not used.
+The Flock satellites can change their drag area on purpose (differential-drag attitude
+control), which may explain their higher fitted value. Fitted A/M of the debris clouds
+(median): Fengyun‑1C 0.125, Cosmos 2251 0.078, Iridium 33 0.093 m²/kg, close to the
+breakup model's median A/M for 10 cm–1 m fragments (0.09–0.14 m²/kg). For maneuvering
+satellites the fit is meaningless (station keeping, low-drag attitude) and is not used.
 
 ## Known gaps
 

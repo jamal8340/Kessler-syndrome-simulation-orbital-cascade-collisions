@@ -37,7 +37,13 @@ uv run pytest tests/test_drag.py tests/test_stationkeeping.py -q
 
 Domyślnie nieuszkodzone aktywne satelity idealnie kompensują opór (stała półoś wielka i mimośród); odłamki, śmieci i pozostałości po kolizjach pozostają pasywne. Użyj `--no-stationkeeping` do porównania z pierwotnym modelem pasywnym. To założenie bezterminowego działania, a nie model rzeczywistych czasów misji.
 
-Założenia, API Pythona i ograniczenia opisano w `docs/ATMOSPHERIC_DRAG.md`.
+Domyślna atmosfera to statyczna tabela dla umiarkowanej aktywności Słońca. Między minimum a maksimum aktywności gęstość na 500–800 km zmienia się 30–45 razy, dlatego w przebiegach wieloletnich dodaj `--solar-cycle nominal` (prognoza cyklu słonecznego NASA z atmosferą NRLMSIS 2.1; `low` / `high` dla przedziału niepewności) albo stałe `--f107 70…250`. Te same flagi działają w `kessler_sim.cascade` i `kessler_sim.drag_preview`:
+
+```bash
+uv run python -m kessler_sim.drag_demo --years 50 --solar-cycle nominal
+```
+
+Założenia, API Pythona i ograniczenia opisano w `docs/ATMOSPHERIC_DRAG.md`, a porównanie z SGP4, NRLMSIS 2.1 i obserwowanym hamowaniem orbit w `docs/ORBIT_VALIDATION.md`.
 
 ### Podgląd F1 w Unity
 
@@ -122,13 +128,14 @@ Następnie uruchom serwer ponownie. Ponowne wykonanie kroku 3 z tym samym `--epo
 ## Testy
 
 ```bash
-uv run pytest        # ok. 145 testów, ok. 12 s
+uv run pytest        # ok. 270 testów, ok. 30 s
 ```
 Jeden test jest oznaczony jako oczekiwana porażka: dokumentuje znane ograniczenie modelu rozpadu (rzadkie słabe zderzenia).
 
 ## Dokładność i ograniczenia
 
-- Pozycje zgadzają się z modelem SGP4 z dokładnością ok. 10 km na niskiej orbicie przez kilka dni (znacznie gorzej dla kilku bardzo wydłużonych orbit dalekiego kosmosu, które są poza zakresem projektu).
+- Pozycje zgadzają się z modelem SGP4 z dokładnością ok. 10 km na niskiej orbicie przez kilka dni i ok. 12 km po 30 dniach powyżej 600 km (znacznie gorzej dla kilku bardzo wydłużonych orbit dalekiego kosmosu, które są poza zakresem projektu). Niższe orbity rozchodzą się szybciej przez opór atmosfery; długie przebiegi używają modelu oporu. Szczegóły w `docs/ORBIT_VALIDATION.md`.
+- Opór: domyślna statyczna atmosfera odpowiada umiarkowanej aktywności Słońca; z `--solar-cycle nominal` (prognoza NASA, NRLMSIS 2.1) model odtwarza obserwowane hamowanie ISS i teleskopu Hubble'a z dokładnością 6 %. Szczegóły w `docs/ORBIT_VALIDATION.md`.
 - W interaktywnym serwerze zderzenia zachodzą tylko na żądanie. Osobny moduł batch F2 losuje statystyczne zderzenia przy rzeczywistych rozmiarach; zapis pełnej historii kaskady do odtworzenia nie jest jeszcze zaimplementowany.
 - Masy, rozmiary i stosunek powierzchni do masy (A/M) obiektów katalogu pochodzą z tabeli typów obiektów (generacje Starlinków, OneWeb, Kuiper, CubeSaty, stacje itd.), a dla odłamków z rozkładu rozmiarów modelu rozpadu i obserwowanego hamowania orbity każdego obiektu; ok. 3500 satelitów bez konkretnego typu ma ogólne oszacowanie. Katalog zawiera tylko aktywne satelity i cztery chmury odłamków: brak nieaktywnych satelitów, członów rakiet i pozostałych odłamków. Szczegóły w `docs/PHYSICAL_PARAMETERS.md`.
 - W porównaniu z prawdziwymi odłamkami z 2009 i 2007 r.: płaszczyzny orbit się zgadzają, ale odrzuty fragmentów są za silne (chmury rozchodzą się szerzej niż w rzeczywistości), fragmenty nie podlegają oporowi atmosfery, a test na Fengyun‑1C daje za mało fragmentów. Szczegóły w `docs/VALIDATION.md`.
@@ -150,6 +157,7 @@ Te skrypty z wcześniejszych etapów projektu nadal działają; dwa pierwsze zas
 | `docs/SIMULATION_ENGINE.md` | Jak działa silnik symulacji, jego model i dokładność |
 | `docs/VALIDATION.md` | Porównanie z prawdziwymi odłamkami zdarzeń z 2009 i 2007 r. |
 | `docs/PHYSICAL_PARAMETERS.md` | Masy, rozmiary i A/M obiektów katalogu: typy obiektów, źródła, odłamki, kontrole |
+| `docs/ORBIT_VALIDATION.md` | Propagacja orbit a SGP4, atmosfera a NRLMSIS 2.1, opcja aktywności Słońca, obserwowane hamowanie |
 | `../KesslerSimulation/README_PL.md` | Wizualizacja w Unity: sterowanie, panele, obserwacja zderzeń |
 | `docs/UNITY_AUDIT_EN.md.old`, `docs/UNITY_AUDIT_PL.md.old` | Nieaktualne: przegląd starego prototypu Unity sprzed podłączenia do tego backendu |
 

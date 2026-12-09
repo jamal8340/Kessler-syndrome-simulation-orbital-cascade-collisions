@@ -41,7 +41,7 @@
         "kuiper": 391
     },
     "mass_kg_by_category": {
-        "debris": 1583.0,
+        "debris": 1325.8,
         "active": 8493299.0,
         "rocket_body": 7500.0
     },
@@ -61,9 +61,7 @@
             69180
         ]
     },
-    "debris_cloud_mass_scale": {
-        "fengyun-1c-debris": 0.7165
-    },
+    "debris_cloud_mass_scale": {},
     "by_orbit_regime": {
         "LEO": 17743,
         "MEO": 187,

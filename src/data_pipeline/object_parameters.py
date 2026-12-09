@@ -237,10 +237,11 @@ def object_parameters(name: str, source_group: str, norad_id: int, launch=None,
     passive = not t.maneuverable
     if passive and am_fit is not None and np.isfinite(am_fit) and AM_FIT_RANGE[0] <= am_fit <= AM_FIT_RANGE[1]:
         am, am_source = float(am_fit), "decay_fit"
+    base = "default" if t.source == _LEGACY else "type"
     return {"category": t.category, "object_type": key, "mass_kg": t.mass_kg,
             "radius_m": round(t.radius_m, 4), "area_m2": round(t.area_m2, 4),
             "am_m2_per_kg": round(am, 6), "maneuverable": t.maneuverable,
-            "param_source": "default" if t.source == _LEGACY else f"type+{am_source}"}
+            "param_source": base if base == "default" and am_source == "type" else f"{base}+{am_source}"}
 
 
 def cap_cloud_masses(objects: list[dict]) -> dict[str, float]:

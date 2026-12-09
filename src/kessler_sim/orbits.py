@@ -7,9 +7,9 @@ The position at any time t is computed directly (no time-stepping):
     argp(t)  = argp0  + dargp/dt * (t - t_ref)
     M(t)     = M0     + dM/dt    * (t - t_ref) + 1/2 * ndot * (t - t_ref)^2
 
-with the classic first-order J2 secular rates. ``ndot`` is an optional per-object
+with the J2 (first and second order) and J4 secular rates of SGP4. ``ndot`` is an optional per-object
 mean-motion decay rate (taken from SGP4 for catalogue objects, zero for fragments): it
-is the only drag effect in the model. Short-period J2 terms, higher harmonics and
+is the only drag effect in the model. Short-period terms, other harmonics and
 lunar/solar perturbations are ignored (documented simplification).
 
 Units: km, s, rad. Constants are WGS-72, the same as SGP4, so mean elements taken
@@ -25,6 +25,7 @@ import numpy as np
 MU = 398600.8               # km^3/s^2 (WGS-72, as in SGP4)
 R_EQ = 6378.135             # km, equatorial radius (WGS-72)
 J2 = 0.001082616
+J4 = -0.00000165597         # WGS-72, as in SGP4
 R_MEAN = 6371.0             # km, mean radius used for reporting altitudes
 
 TWO_PI = 2.0 * np.pi
@@ -70,7 +71,11 @@ def _as2d(x):
 
 
 def secular_rates(el: Elements):
-    """First-order J2 secular rates (dRAAN/dt, dargp/dt, dM/dt) in rad/s.
+    """Secular rates (dRAAN/dt, dargp/dt, dM/dt) in rad/s: J2 to second order plus J4.
+
+    Same secular terms as SGP4 (Brouwer theory as in sgp4init): first-order J2, J2^2 and
+    J4. The second-order terms are ~1e-3 of the first-order ones; without them the RAAN
+    drifts from SGP4 by ~0.003 deg/day (~1 deg/year, see docs/ORBIT_VALIDATION.md).
 
     The secular theory only holds for orbits that stay above the Earth. For orbits whose
     perigee is inside the Earth (suborbital trajectories, e.g. an interceptor, which exist
@@ -79,12 +84,19 @@ def secular_rates(el: Elements):
     """
     n = np.sqrt(MU / el.a ** 3)
     p = el.a * (1.0 - el.e ** 2)
-    k = 1.5 * J2 * (R_EQ / p) ** 2 * n
-    k = np.where(el.a * (1.0 - el.e) < R_EQ, 0.0, k)
-    cos_i = np.cos(el.i)
-    raan_dot = -k * cos_i
-    argp_dot = 0.5 * k * (5.0 * cos_i ** 2 - 1.0)
-    m_dot = n + 0.5 * k * np.sqrt(1.0 - el.e ** 2) * (3.0 * cos_i ** 2 - 1.0)
+    eta = np.sqrt(1.0 - el.e ** 2)
+    rp2 = (R_EQ / p) ** 2
+    above = el.a * (1.0 - el.e) >= R_EQ
+    k = np.where(above, 1.5 * J2 * rp2 * n, 0.0)            # first-order J2
+    k2 = 0.5 * k * J2 * rp2                                  # J2^2
+    k4 = np.where(above, -0.46875 * J4 * rp2 ** 2 * n, 0.0)  # J4
+    c2 = np.cos(el.i) ** 2
+    c4 = c2 * c2
+    raan_dot = (-k + 0.5 * k2 * (4.0 - 19.0 * c2) + 2.0 * k4 * (3.0 - 7.0 * c2)) * np.cos(el.i)
+    argp_dot = (-0.5 * k * (1.0 - 5.0 * c2) + 0.0625 * k2 * (7.0 - 114.0 * c2 + 395.0 * c4)
+                + k4 * (3.0 - 36.0 * c2 + 49.0 * c4))
+    m_dot = (n + 0.5 * k * eta * (3.0 * c2 - 1.0)
+             + 0.0625 * k2 * eta * (13.0 - 78.0 * c2 + 137.0 * c4))
     return raan_dot, argp_dot, m_dot
 
 

@@ -309,8 +309,9 @@ def main(argv=None):
     import json
     import sys
     from pathlib import Path
+    from dataclasses import replace
     from . import Simulation, load_scenario
-    from .drag import DragConfig
+    from .drag import SOLAR_CYCLES, DragConfig
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--scenario', default='catalogue')
@@ -324,6 +325,9 @@ def main(argv=None):
     parser.add_argument('--sibling-cooldown-s', type=float, default=DAY)
     parser.add_argument('--include-siblings', action='store_true')
     parser.add_argument('--no-stationkeeping', action='store_true')
+    parser.add_argument('--density-scale', type=float, default=1., help='multiply atmospheric density (sensitivity runs), default 1')
+    parser.add_argument('--f107', type=float, default=None, help='constant solar flux F10.7 [70-250 sfu]: NRLMSIS 2.1 density table instead of the static one')
+    parser.add_argument('--solar-cycle', choices=sorted(SOLAR_CYCLES), default=None, help='time-varying F10.7 from the NASA MSFC prediction: low/nominal/high = 5th/50th/95th percentile')
     parser.add_argument('--min-fragment-size-m', type=float, default=None, help='override scenario minimum for sampled collisions')
     parser.add_argument('--max-fragments', type=int, default=None, help='override scenario expected fragment cap for sampled collisions')
     parser.add_argument('--max-objects', type=int, default=100_000, help='stop after tick at this live population; 0 disables')
@@ -351,6 +355,8 @@ def main(argv=None):
         cfg = CubeConfig(args.cube_km, args.step_s, args.seed, not args.include_siblings,
                          args.sampling, args.grid, args.probability, args.sibling_cooldown_s,
                          args.min_fragment_size_m, args.max_fragments, args.active_pair_avoidance)
+        drag_cfg = DragConfig(stationkeeping=not args.no_stationkeeping, density_scale=args.density_scale,
+                              f107=args.f107, solar_cycle=args.solar_cycle)
         if args.initial_impact and args.scenario != 'catalogue':
             raise ValueError('--initial-impact is only supported with --scenario catalogue')
         if args.impact_seed < 0 or not np.isfinite(args.rate) or args.rate <= 0 or not np.isfinite(args.speed) or not 0 <= args.port <= 65535:
@@ -373,8 +379,7 @@ def main(argv=None):
         except ValueError as exc:
             parser.error(str(exc))
     start = max(0., sim.events[-1].t if sim.events else 0.)
-    sim.enable_drag(DragConfig(stationkeeping=not args.no_stationkeeping,
-                              reentry_altitude_km=sim.config.reentry_altitude_km), t=start)
+    sim.enable_drag(replace(drag_cfg, reentry_altitude_km=sim.config.reentry_altitude_km), t=start)
     def progress(s):
         print(f"day {s['days']:.1f}: alive={s['alive']} collisions={s['collisions']} reentries={s['drag_reentries']} rows={s['catalogue_rows']}", file=sys.stderr, flush=True)
     report = run_batch(sim, cfg, duration, start_s=start, max_objects=args.max_objects,

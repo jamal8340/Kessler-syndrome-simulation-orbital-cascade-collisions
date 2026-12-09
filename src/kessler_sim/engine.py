@@ -10,7 +10,7 @@ happened after t (their fragments are removed and their parents come back).
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -166,6 +166,11 @@ class Simulation:
         config = config or drag.DragConfig(reentry_altitude_km=self.config.reentry_altitude_km)
         if config.reentry_altitude_km != self.config.reentry_altitude_km:
             raise ValueError("drag and breakup re-entry thresholds must match")
+        if config.epoch_jd is None and config.solar_cycle is not None:
+            # The solar cycle is anchored in calendar time; sim t = 0 is this epoch.
+            config = replace(config, epoch_jd=self.epoch_jd)
+        elif config.epoch_jd is not None and config.epoch_jd != self.epoch_jd:
+            raise ValueError("drag epoch_jd must match the simulation epoch")
         # Validate physical inputs before mutating the simulation.
         rows = self.table.alive_rows(t)
         drag.area_to_mass(self.table.am_m2_per_kg[rows], self.table.radius_m[rows], self.table.mass_kg[rows])

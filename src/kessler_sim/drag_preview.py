@@ -8,7 +8,7 @@ import math
 
 from . import orbits, protocol, orbit_qa
 from .clock import Clock
-from .drag import DragConfig, DAY
+from .drag import SOLAR_CYCLES, DragConfig, DAY
 from .drag_demo import YEAR, reference_fragments
 from .scenario import load_scenario
 from .server import CommandError, SimulationServer, DEFAULT_PORT, DEFAULT_RATE_HZ
@@ -40,12 +40,13 @@ class PreviewClock(Clock):
             super().play()
 
 
-def prepare_preview(sim, years: float, *, stationkeeping: bool = True):
+def prepare_preview(sim, years: float, *, stationkeeping: bool = True, f107: float | None = None,
+                    solar_cycle: str | None = None):
     """Build complete drag history, after the last preloaded collision if any."""
     if not math.isfinite(years) or not 0 < years <= 50:
         raise ValueError("years must be in (0, 50]")
     start = sim.events[-1].t if sim.events else 0.
-    sim.enable_drag(DragConfig(stationkeeping=stationkeeping,
+    sim.enable_drag(DragConfig(stationkeeping=stationkeeping, f107=f107, solar_cycle=solar_cycle,
                                reentry_altitude_km=sim.config.reentry_altitude_km), t=start)
     end = start + years * YEAR
     sim.advance_drag(end)
@@ -112,6 +113,10 @@ def main(argv=None):
     ap.add_argument("--scenario", default="catalogue", help="reference or an existing scenario name/path")
     ap.add_argument("--years", type=float, default=10.)
     ap.add_argument("--no-stationkeeping", action="store_true")
+    ap.add_argument("--f107", type=float, default=None,
+                    help="constant F10.7 [70-250 sfu] with the NRLMSIS 2.1 density table")
+    ap.add_argument("--solar-cycle", choices=sorted(SOLAR_CYCLES), default=None,
+                    help="NASA MSFC F10.7 prediction: low/nominal/high = 5th/50th/95th percentile")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=DEFAULT_PORT)
     ap.add_argument("--rate", type=float, default=DEFAULT_RATE_HZ)
@@ -122,12 +127,17 @@ def main(argv=None):
         ap.error("--years must be in (0, 50]")
     if not math.isfinite(args.rate) or args.rate <= 0 or not math.isfinite(args.speed):
         ap.error("rate must be positive and speed finite")
+    try:
+        DragConfig(f107=args.f107, solar_cycle=args.solar_cycle)
+    except ValueError as exc:
+        ap.error(str(exc))
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     log = logging.getLogger("kessler_sim.drag_preview")
     log.info("Preparing %g years of drag history for %s (station keeping: %s)",
              args.years, args.scenario, not args.no_stationkeeping)
     sim = reference_fragments() if args.scenario == "reference" else load_scenario(args.scenario)
-    prepare_preview(sim, args.years, stationkeeping=not args.no_stationkeeping)
+    prepare_preview(sim, args.years, stationkeeping=not args.no_stationkeeping, f107=args.f107,
+                    solar_cycle=args.solar_cycle)
     sim.clock.set_speed(args.speed)
     if args.play:
         sim.clock.play()

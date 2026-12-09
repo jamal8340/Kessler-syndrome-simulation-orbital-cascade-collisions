@@ -146,14 +146,17 @@ def test_station_complex_members():
 
 
 def test_fitted_area_to_mass_inverts_the_drag_model():
+    epoch_jd = 2461357.45    # 2026-11-12
     am_true = np.array([0.003, 0.02, 0.1])
     a = orbits.R_MEAN + np.array([420.0, 550.0, 800.0])
     e = np.array([0.0005, 0.001, 0.01])
-    dadt, _ = drag.decay_rates(a, e, am_true, drag.DragConfig())
+    atmosphere = pipeline.fit_atmosphere(epoch_jd)
+    assert atmosphere.solar_cycle == "nominal" and 110 < drag.solar_flux(atmosphere, 0.0) < 125
+    dadt, _ = drag.decay_rates(a, e, am_true, atmosphere, t=0.0)
     n = np.sqrt(orbits.MU / a ** 3)
     ndot = -1.5 * n / a * dadt
     objs = [{"_decay": (ak, ek, nk)} for ak, ek, nk in zip(a, e, ndot)] + [{"_decay": None}]
-    fit = pipeline.fitted_area_to_mass(objs)
+    fit = pipeline.fitted_area_to_mass(objs, epoch_jd)
     np.testing.assert_allclose(fit[:3], am_true, rtol=1e-9)
     assert np.isnan(fit[3])
 
