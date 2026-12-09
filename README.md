@@ -76,7 +76,7 @@ Then open the Unity project and press Play (see the Unity `README.md`). The serv
 
 | Scenario | What it shows |
 |---|---|
-| `catalogue` | All 18,558 catalogued objects at the dataset's moment (2026‑11‑12 22:50 UTC); no collisions – a playground for your own collisions |
+| `catalogue` | All 18,548 catalogued objects at the dataset's moment (2026‑11‑12 22:50 UTC); no collisions – a playground for your own collisions |
 | `closest_approach_breakup` | Full catalogue; the closest pair passing within the first 10 minutes collides (currently STARLINK‑6135 × SIGI, ~766 fragments) |
 | `iridium_cosmos_2009` | Replay of the 2009 collision of Iridium 33 and Cosmos 2251 (only these two satellites and their debris); collision at t = 600 s |
 | `fengyun_1c_2007` | Replay of the 2007 anti-satellite test: an interceptor rises from the ground and destroys the Fengyun‑1C weather satellite; collision at t = 600 s |
@@ -130,7 +130,7 @@ One test is marked as an expected failure: it documents a known limitation of th
 
 - Positions agree with the SGP4 model to about 10 km in low Earth orbit over several days (much worse for a few very elongated deep-space orbits, which are out of scope).
 - In the interactive server, collisions happen only when triggered. The separate F2 batch runner samples statistical collisions at real sizes; persistent cascade replay is not implemented yet.
-- Masses and sizes of catalogue objects are estimates by object type.
+- Masses, sizes and area-to-mass ratios of catalogue objects come from a table of object types (Starlink generations, OneWeb, Kuiper, CubeSats, stations, ...) and, for debris, from the breakup model's size distribution and each object's observed orbital decay; about 3,500 payloads without a specific type keep a generic estimate. The catalogue contains only active payloads and four debris clouds: no inactive payloads, rocket bodies or other debris. Details in `docs/PHYSICAL_PARAMETERS.md`.
 - Compared with the real 2009 and 2007 debris: orbital planes match, but fragment kicks are too strong (clouds spread wider than in reality), fragments have no atmospheric drag, and the Fengyun‑1C test produces too few fragments. Details in `docs/VALIDATION.md`.
 
 ## Older tools
@@ -149,6 +149,7 @@ These scripts from earlier project stages still work; the first two are supersed
 |---|---|
 | `docs/SIMULATION_ENGINE.md` | How the simulation engine works, its model and accuracy |
 | `docs/VALIDATION.md` | Comparison with the real debris of the 2009 and 2007 events |
+| `docs/PHYSICAL_PARAMETERS.md` | Masses, sizes and A/M of catalogue objects: object types, sources, debris, checks |
 | `../KesslerSimulation/README.md` | The Unity visualisation: controls, panels, watching collisions |
 | `docs/UNITY_AUDIT_EN.md.old`, `docs/UNITY_AUDIT_PL.md.old` | Outdated: review of the old Unity prototype, before it was connected to this backend |
 

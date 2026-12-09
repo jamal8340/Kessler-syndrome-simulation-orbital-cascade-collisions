@@ -59,7 +59,7 @@ The message protocol is described in `../TRANSPORT_ARCHITECTURE.md` (in the pare
 ```python
 from kessler_sim import load_scenario
 
-sim = load_scenario("catalogue")                  # 18,558 objects, t = 0 is the dataset epoch
+sim = load_scenario("catalogue")                  # 18,548 objects, t = 0 is the dataset epoch
 snap = sim.state(3600)                            # ids, positions [km], velocities [km/s] at t = 1 h
 found = sim.find_close_approaches(0, 600)         # encounters in the first 10 minutes
 event = sim.collide_approach(found[0])            # force the closest pair to collide at its TCA
@@ -112,7 +112,7 @@ See also the comparison with real debris in `VALIDATION.md` (fragment kicks too 
 
 - About 5% of fragments get kicks above ~1 km/s from the tail of the breakup model's velocity
   distribution and end up on very elongated orbits (apogee above 2,000 km).
-- Masses and sizes of catalogue objects are per-category estimates.
+- Masses, sizes and A/M of catalogue objects are per-type estimates (`PHYSICAL_PARAMETERS.md`).
 - No drag on fragments other than the re-entry cut-off; no Moon/Sun perturbations.
 - See also the known limitation recorded by the `xfail` test in `tests/test_fragmentation.py`.
 

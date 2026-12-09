@@ -1,9 +1,9 @@
 {
-    "timestamp_utc": "2026-11-12T22:50:04.917490+00:00",
+    "timestamp_utc": "2026-11-12T22:50:04+00:00",
     "reference_frame": "TEME",
     "propagation_epoch_jd": 2461357.45143519,
     "minimum_altitude_threshold_km": 80.0,
-    "total_objects": 18558,
+    "total_objects": 18548,
     "record_reconciliation": {
         "total_tle_records_read": 18559,
         "skipped_duplicate_norad": 0,
@@ -11,16 +11,61 @@
         "skipped_non_finite_state": 0,
         "skipped_below_min_altitude": 1,
         "skipped_parse_exception": 0,
+        "merged_into_station_complex": 10,
         "total_skipped": 1,
-        "total_exported": 18558
+        "total_exported": 18548
     },
     "by_category": {
         "debris": 2679,
-        "active": 15874,
+        "active": 15864,
         "rocket_body": 5
     },
+    "by_object_type": {
+        "debris_remnant": 3,
+        "debris": 2676,
+        "payload_unknown": 3505,
+        "hst": 1,
+        "rocket_body_unknown": 5,
+        "station_iss": 1,
+        "cubesat_lemur": 92,
+        "iridium_next": 80,
+        "oneweb": 651,
+        "starlink_v1_0": 559,
+        "station_css": 1,
+        "starlink_v1_5": 2551,
+        "starlink_v2_mini": 2675,
+        "guowang": 198,
+        "cubesat_flock": 92,
+        "qianfan": 238,
+        "starlink_v2_mini_opt": 4829,
+        "kuiper": 391
+    },
+    "mass_kg_by_category": {
+        "debris": 1583.0,
+        "active": 8493299.0,
+        "rocket_body": 7500.0
+    },
+    "station_complexes": {
+        "25544": [
+            25575,
+            26400,
+            26700,
+            36086,
+            49044,
+            68837
+        ],
+        "48274": [
+            53239,
+            54216,
+            69049,
+            69180
+        ]
+    },
+    "debris_cloud_mass_scale": {
+        "fengyun-1c-debris": 0.7165
+    },
     "by_orbit_regime": {
-        "LEO": 17753,
+        "LEO": 17743,
         "MEO": 187,
         "HEO": 39,
         "GEO": 579
@@ -30,11 +75,11 @@
         "iridium-33-debris": 109,
         "fengyun-1c-debris": 1987,
         "cosmos-1408-debris": 2,
-        "active": 15879
+        "active": 15869
     },
     "leo_altitude_shells_km": {
-        "200-400_km": 1104,
-        "400-600_km (Starlink_shell)": 11599,
+        "200-400_km": 1100,
+        "400-600_km (Starlink_shell)": 11593,
         "600-800_km": 2188,
         "800-1000_km (Kessler_critical_zone)": 1391,
         "1000-2000_km": 1462

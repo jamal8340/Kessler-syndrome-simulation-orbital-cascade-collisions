@@ -76,7 +76,7 @@ Następnie otwórz projekt Unity i naciśnij Play (patrz `README_PL.md` w Unity)
 
 | Scenariusz | Co pokazuje |
 |---|---|
-| `catalogue` | Wszystkie 18 558 obiektów katalogu w chwili z zestawu danych (2026‑11‑12 22:50 UTC); bez zderzeń – pole do własnych zderzeń |
+| `catalogue` | Wszystkie 18 548 obiektów katalogu w chwili z zestawu danych (2026‑11‑12 22:50 UTC); bez zderzeń – pole do własnych zderzeń |
 | `closest_approach_breakup` | Pełny katalog; najbliższa para przelatująca w ciągu pierwszych 10 minut zderza się (obecnie STARLINK‑6135 × SIGI, ok. 766 fragmentów) |
 | `iridium_cosmos_2009` | Odtworzenie zderzenia Iridium 33 i Cosmos 2251 z 2009 r. (tylko te dwa satelity i ich odłamki); zderzenie w t = 600 s |
 | `fengyun_1c_2007` | Odtworzenie testu broni antysatelitarnej z 2007 r.: pocisk przechwytujący wznosi się z Ziemi i niszczy satelitę meteorologicznego Fengyun‑1C; zderzenie w t = 600 s |
@@ -130,7 +130,7 @@ Jeden test jest oznaczony jako oczekiwana porażka: dokumentuje znane ograniczen
 
 - Pozycje zgadzają się z modelem SGP4 z dokładnością ok. 10 km na niskiej orbicie przez kilka dni (znacznie gorzej dla kilku bardzo wydłużonych orbit dalekiego kosmosu, które są poza zakresem projektu).
 - W interaktywnym serwerze zderzenia zachodzą tylko na żądanie. Osobny moduł batch F2 losuje statystyczne zderzenia przy rzeczywistych rozmiarach; zapis pełnej historii kaskady do odtworzenia nie jest jeszcze zaimplementowany.
-- Masy i rozmiary obiektów katalogu są szacunkami zależnymi od typu obiektu.
+- Masy, rozmiary i stosunek powierzchni do masy (A/M) obiektów katalogu pochodzą z tabeli typów obiektów (generacje Starlinków, OneWeb, Kuiper, CubeSaty, stacje itd.), a dla odłamków z rozkładu rozmiarów modelu rozpadu i obserwowanego hamowania orbity każdego obiektu; ok. 3500 satelitów bez konkretnego typu ma ogólne oszacowanie. Katalog zawiera tylko aktywne satelity i cztery chmury odłamków: brak nieaktywnych satelitów, członów rakiet i pozostałych odłamków. Szczegóły w `docs/PHYSICAL_PARAMETERS.md`.
 - W porównaniu z prawdziwymi odłamkami z 2009 i 2007 r.: płaszczyzny orbit się zgadzają, ale odrzuty fragmentów są za silne (chmury rozchodzą się szerzej niż w rzeczywistości), fragmenty nie podlegają oporowi atmosfery, a test na Fengyun‑1C daje za mało fragmentów. Szczegóły w `docs/VALIDATION.md`.
 
 ## Starsze narzędzia
@@ -149,6 +149,7 @@ Te skrypty z wcześniejszych etapów projektu nadal działają; dwa pierwsze zas
 |---|---|
 | `docs/SIMULATION_ENGINE.md` | Jak działa silnik symulacji, jego model i dokładność |
 | `docs/VALIDATION.md` | Porównanie z prawdziwymi odłamkami zdarzeń z 2009 i 2007 r. |
+| `docs/PHYSICAL_PARAMETERS.md` | Masy, rozmiary i A/M obiektów katalogu: typy obiektów, źródła, odłamki, kontrole |
 | `../KesslerSimulation/README_PL.md` | Wizualizacja w Unity: sterowanie, panele, obserwacja zderzeń |
 | `docs/UNITY_AUDIT_EN.md.old`, `docs/UNITY_AUDIT_PL.md.old` | Nieaktualne: przegląd starego prototypu Unity sprzed podłączenia do tego backendu |
 

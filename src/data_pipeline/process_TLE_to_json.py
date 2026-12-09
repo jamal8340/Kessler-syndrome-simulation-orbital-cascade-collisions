@@ -4,7 +4,14 @@ import math
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 from sgp4.api import Satrec, jday
+
+from object_parameters import (
+    cap_cloud_masses, cospar_launch, object_parameters, station_complex_members,
+)
+
+DECAY_FIT_DAYS = 1.0
 
 EARTH_RADIUS_KM = 6371.0
 MIN_ALTITUDE_KM = 80.0
@@ -19,13 +26,66 @@ GROUP_FILES_ORDER = [
 ]
 
 
-def classify_object(name: str, source_group: str):
-    upper_name = name.upper()
-    if "R/B" in upper_name or "ROCKET" in upper_name:
-        return "rocket_body", 2.5, 1500.0
-    if "DEB" in upper_name or "debris" in source_group:
-        return "debris", 0.15, 1.5
-    return "active", 1.5, 500.0
+def mean_motion_decay(satellite, jd_full):
+    """SGP4 mean semi-major axis [km], eccentricity and mean-motion decay [rad/s^2] at jd_full.
+
+    The decay over DECAY_FIT_DAYS is the same estimate as in kessler_sim.catalogue; it is
+    used to fit A/M of passive objects (see object_parameters.py).
+    """
+    from kessler_sim.catalogue import mean_elements_at
+    now = mean_elements_at(satellite, jd_full)
+    later = mean_elements_at(satellite, jd_full + DECAY_FIT_DAYS)
+    if now is None or later is None:
+        return None
+    (a, e, *_), n0 = now
+    return a, e, (later[1] - n0) / (DECAY_FIT_DAYS * 86400.0)
+
+
+def fitted_area_to_mass(objects):
+    """A/M [m^2/kg] that reproduces each object's SGP4 decay in the simulation's drag model.
+
+    da/dt observed = -(2/3) (a/n) ndot; the orbit-averaged drag model gives da/dt for
+    A/M = 1 m^2/kg (Cd = 2.2, nominal static atmosphere), so A/M = observed / unit rate.
+    NaN where no decay estimate is available.
+    """
+    from kessler_sim import drag, orbits
+    fit = np.full(len(objects), np.nan)
+    rows = [k for k, o in enumerate(objects) if o.get("_decay") is not None]
+    if not rows:
+        return fit
+    a, e, ndot = np.array([objects[k]["_decay"] for k in rows]).T
+    n = np.sqrt(orbits.MU / a ** 3)
+    observed = -(2.0 / 3.0) * a / n * ndot
+    unit, _ = drag.decay_rates(a, np.clip(e, 0.0, 0.99), np.ones_like(a), drag.DragConfig())
+    with np.errstate(divide="ignore", invalid="ignore"):
+        fit[rows] = np.where(unit < 0, observed / unit, np.nan)
+    return fit
+
+
+def assign_physical_parameters(objects):
+    """Fill mass, size and A/M of every object (object_parameters.py); merge station complexes.
+
+    Returns (objects kept, {primary NORAD ID: [merged NORAD IDs]},
+    {debris group: mass scale factor} for clouds scaled down to their parent's mass).
+    """
+    batch = {}
+    for o in objects:
+        if o["name"].upper().startswith("STARLINK") and o["_launch"] is not None:
+            batch[o["_launch"]] = batch.get(o["_launch"], 0) + 1
+    am_fit = fitted_area_to_mass(objects)
+    for o, fit in zip(objects, am_fit):
+        o.update(object_parameters(
+            o["name"], o["source_group"], o["norad_id"], launch=o["_launch"],
+            starlink_batch=batch.get(o["_launch"], 0),
+            am_fit=None if not np.isfinite(fit) else float(fit)))
+    mass_caps = cap_cloud_masses(objects)
+    merged = station_complex_members(objects)
+    drop = {i for ids in merged.values() for i in ids}
+    kept = [o for o in objects if o["norad_id"] not in drop]
+    for o in objects:
+        o.pop("_launch", None)
+        o.pop("_decay", None)
+    return kept, merged, mass_caps
 
 
 def classify_orbit_regime(altitude_km: float, eccentricity: float) -> str:
@@ -79,9 +139,6 @@ def parse_tle_lines(lines, source_group, jd, fr, seen_norad_ids, stats):
                 eccentricity = float(satellite.ecco)
                 bstar_drag = float(satellite.bstar)
 
-                category, est_radius_m, est_mass_kg = classify_object(
-                    name, source_group
-                )
                 orbit_regime = classify_orbit_regime(
                     altitude_km, eccentricity
                 )
@@ -101,7 +158,7 @@ def parse_tle_lines(lines, source_group, jd, fr, seen_norad_ids, stats):
                         "vz": round(v[2], 5),
                     },
                     "norad_id": norad_id,
-                    "category": category,
+                    "category": None,
                     "source_group": source_group,
                     "orbit_regime": orbit_regime,
                     "altitude_km": round(altitude_km, 2),
@@ -109,8 +166,8 @@ def parse_tle_lines(lines, source_group, jd, fr, seen_norad_ids, stats):
                     "inclination_deg": round(inclination_deg, 2),
                     "eccentricity": round(eccentricity, 6),
                     "bstar_drag": round(bstar_drag, 8),
-                    "radius_m": est_radius_m,
-                    "mass_kg": est_mass_kg,
+                    "_launch": cospar_launch(line1),
+                    "_decay": mean_motion_decay(satellite, jd + fr),
                 })
             except (ValueError, TypeError, OverflowError):
                 stats["skipped_parse_exception"] += 1
@@ -195,6 +252,8 @@ def process_tle_to_json(epoch=None, project_root=None):
         )
         return
 
+    all_satellites, merged_stations, mass_caps = assign_physical_parameters(all_satellites)
+
     with output_file.open("w", encoding="utf-8") as f:
         json.dump(all_satellites, f, indent=4, ensure_ascii=False)
 
@@ -205,6 +264,8 @@ def process_tle_to_json(epoch=None, project_root=None):
         + reconciliation_stats["skipped_below_min_altitude"]
         + reconciliation_stats["skipped_parse_exception"]
     )
+    merged_count = sum(len(ids) for ids in merged_stations.values())
+    reconciliation_stats["merged_into_station_complex"] = merged_count
     reconciliation_stats["total_skipped"] = total_skipped
     reconciliation_stats["total_exported"] = len(all_satellites)
 
@@ -216,6 +277,10 @@ def process_tle_to_json(epoch=None, project_root=None):
         "total_objects": len(all_satellites),
         "record_reconciliation": reconciliation_stats,
         "by_category": {},
+        "by_object_type": {},
+        "mass_kg_by_category": {},
+        "station_complexes": {str(k): v for k, v in merged_stations.items()},
+        "debris_cloud_mass_scale": {k: round(v, 4) for k, v in mass_caps.items()},
         "by_orbit_regime": {},
         "by_source_group": {},
         "leo_altitude_shells_km": {
@@ -235,6 +300,12 @@ def process_tle_to_json(epoch=None, project_root=None):
 
         summary["by_category"][category] = (
             summary["by_category"].get(category, 0) + 1
+        )
+        summary["by_object_type"][obj["object_type"]] = (
+            summary["by_object_type"].get(obj["object_type"], 0) + 1
+        )
+        summary["mass_kg_by_category"][category] = round(
+            summary["mass_kg_by_category"].get(category, 0.0) + obj["mass_kg"], 1
         )
         summary["by_orbit_regime"][regime] = (
             summary["by_orbit_regime"].get(regime, 0) + 1
@@ -267,7 +338,9 @@ def process_tle_to_json(epoch=None, project_root=None):
     print(f"Odrzucone łącznie:        {total_skipped} (błąd SGP4/deorbitacja: {reconciliation_stats['skipped_sgp4_error']}, wys. < 80 km: {reconciliation_stats['skipped_below_min_altitude']})")
     print(f"Zapisano stany w:         {output_file}")
     print(f"Podsumowanie zapisano w:  {summary_file}")
+    print(f"Połączone z kompleksami stacji: {merged_count} wpisów (moduły, zadokowane statki)")
     print("Rozkład kategorii:", summary["by_category"])
+    print("Rozkład typów obiektów:", summary["by_object_type"])
     print("Rozkład orbit:", summary["by_orbit_regime"])
 
 
