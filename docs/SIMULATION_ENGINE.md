@@ -59,7 +59,7 @@ The message protocol is described in `../TRANSPORT_ARCHITECTURE.md` (in the pare
 ```python
 from kessler_sim import load_scenario
 
-sim = load_scenario("catalogue")                  # 18,558 objects, t = 0 is the dataset epoch
+sim = load_scenario("catalogue")                  # 18,548 objects, t = 0 is the dataset epoch
 snap = sim.state(3600)                            # ids, positions [km], velocities [km/s] at t = 1 h
 found = sim.find_close_approaches(0, 600)         # encounters in the first 10 minutes
 event = sim.collide_approach(found[0])            # force the closest pair to collide at its TCA
@@ -69,9 +69,10 @@ sim.state(event.t - 1)                            # before the breakup: parents 
 
 ## Model and simplifications
 
-- **Orbits from a formula.** Two-body motion plus the secular (long-term) J2 drift, i.e. the slow
-  turning of the orbit caused by Earth's flattening. No time-stepping: any time can be computed
-  directly, so seeking is free and runs are reproducible.
+- **Orbits from a formula.** Two-body motion plus the secular (long-term) drift caused by Earth's
+  flattening, i.e. the slow turning of the orbit: J2 with the second-order J2² and the J4 terms,
+  as in SGP4. No time-stepping: any time can be computed directly, so seeking is free and runs
+  are reproducible.
 - **Catalogue orbits** are SGP4's mean elements at the dataset epoch, plus a per-object decay rate
   fitted from SGP4 over one day (the only drag effect).
 - **Fragment orbits** come from their position and velocity at the breakup.
@@ -100,11 +101,15 @@ sim.state(event.t - 1)                            # before the breakup: parents 
 | 0 | ~10 km | ~17 km |
 | 1 day | ~10 km | ~17 km |
 | 3 days | ~10 km | ~20 km |
-| 7 days | ~11 km | ~100 km |
+| 7 days | ~10 km | ~60 km |
+| 30 days, perigee above 600 km | ~12 km | ~16–23 km |
+| 30 days, perigee 400–600 km | ~40 km | ~490 km |
 
-The ~10 km comes from the short-period J2 terms we ignore. Accuracy is much worse (up to
-thousands of km) for 15 very elongated deep-space orbits (e.g. the MMS satellites), where SGP4
-adds Moon and Sun effects; they are outside the project's scope.
+The ~10 km comes from the short-period J2 terms we ignore. Below ~600 km the difference grows
+with drag (the catalogue decay rate is kept constant; long runs use the drag model). Accuracy is
+much worse (up to thousands of km) for 15 very elongated deep-space orbits (e.g. the MMS
+satellites), where SGP4 adds Moon and Sun effects; they are outside the project's scope.
+Details and the comparison per altitude band: [ORBIT_VALIDATION.md](ORBIT_VALIDATION.md).
 
 ## Known limitations
 
@@ -112,7 +117,7 @@ See also the comparison with real debris in `VALIDATION.md` (fragment kicks too 
 
 - About 5% of fragments get kicks above ~1 km/s from the tail of the breakup model's velocity
   distribution and end up on very elongated orbits (apogee above 2,000 km).
-- Masses and sizes of catalogue objects are per-category estimates.
+- Masses, sizes and A/M of catalogue objects are per-type estimates (`PHYSICAL_PARAMETERS.md`).
 - No drag on fragments other than the re-entry cut-off; no Moon/Sun perturbations.
 - See also the known limitation recorded by the `xfail` test in `tests/test_fragmentation.py`.
 
@@ -120,4 +125,6 @@ See also the comparison with real debris in `VALIDATION.md` (fragment kicks too 
 
 The original propagation and scenario defaults described above are unchanged. For the experimental opt-in orbit-averaged drag, adaptive history segments, and re-entry support used by the future cascade, see [ATMOSPHERIC_DRAG.md](ATMOSPHERIC_DRAG.md).
 
-The opt-in F1 model assumes ideal drag compensation for intact active satellites by default (`DragConfig.stationkeeping=True`). Disable this setting for the passive control experiment. Legacy scenarios and the live server remain unchanged.
+The opt-in F1 model assumes ideal drag compensation for controlled satellites (intact, active, with propulsion, until a failure drawn with `kessler_sim.failures`) by default (`DragConfig.stationkeeping=True`). Disable this setting for the passive control experiment. Legacy scenarios and the live server remain unchanged.
+
+The drag atmosphere is a static moderate-activity table by default; `DragConfig(solar_cycle="nominal")` (or a constant `f107`) uses NRLMSIS 2.1 densities with NASA's solar-cycle prediction. See [ORBIT_VALIDATION.md](ORBIT_VALIDATION.md).

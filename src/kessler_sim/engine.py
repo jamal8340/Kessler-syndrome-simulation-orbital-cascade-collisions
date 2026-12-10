@@ -10,7 +10,7 @@ happened after t (their fragments are removed and their parents come back).
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -59,6 +59,7 @@ class Simulation:
         self.clock = Clock()
         self.events: list[BreakupEvent] = []
         self.drag_config: drag.DragConfig | None = None
+        self.failure_config: dict | None = None   # failures.schedule_failures
         self.drag_start: float | None = None
         self.drag_time: float | None = None
         self.reentries: dict[int, float] = {}  # drag re-entries only, not immediate breakup losses
@@ -113,6 +114,10 @@ class Simulation:
             "t_destroyed": None if np.isinf(tb.t_destroyed[row]) else float(tb.t_destroyed[row]),
             "parent_event": None if tb.parent_event[row] < 0 else int(tb.parent_event[row]),
             "parent_ids": list(tb.parent_ids[row]),
+            # failures.py: control of the orbit and collision avoidance (fragments: never)
+            "maneuverable": bool(tb.maneuverable[row]),
+            "controlled": bool(tb.controlled(t, [row])[0]),
+            "failure_t": None if np.isinf(tb.t_failure[row]) else float(tb.t_failure[row]),
             # no position for an object that does not exist at t (before creation / after destruction)
             "position_km": r.tolist() if alive else None,
             "velocity_kms": v.tolist() if alive else None,
@@ -166,6 +171,11 @@ class Simulation:
         config = config or drag.DragConfig(reentry_altitude_km=self.config.reentry_altitude_km)
         if config.reentry_altitude_km != self.config.reentry_altitude_km:
             raise ValueError("drag and breakup re-entry thresholds must match")
+        if config.epoch_jd is None and config.solar_cycle is not None:
+            # The solar cycle is anchored in calendar time; sim t = 0 is this epoch.
+            config = replace(config, epoch_jd=self.epoch_jd)
+        elif config.epoch_jd is not None and config.epoch_jd != self.epoch_jd:
+            raise ValueError("drag epoch_jd must match the simulation epoch")
         # Validate physical inputs before mutating the simulation.
         rows = self.table.alive_rows(t)
         drag.area_to_mass(self.table.am_m2_per_kg[rows], self.table.radius_m[rows], self.table.mass_kg[rows])
@@ -210,13 +220,14 @@ class Simulation:
                 raise ValueError("drag requires bound, valid mean orbits")
             reentry = peri <= threshold
             self._record_reentries(born[reentry], start)
-            # Only intact active objects are assumed to maintain their orbit.
-            # A non-catastrophic remnant may retain category=active, but is passive.
-            maintained = (cfg.stationkeeping & ~reentry &
-                          (tb.category[born] == "active") & (tb.parent_event[born] == -1))
+            # Only controlled satellites (intact, active, with propulsion, not failed yet) keep
+            # their orbit, until their failure time. A remnant may retain category=active,
+            # but is passive.
+            maintained = cfg.stationkeeping & ~reentry & tb.controlled(start, born)
             if maintained.any():
-                tb.orbit_history.append(tb.ids, born[maintained],
-                                        drag.maintained_segments(el.take(maintained), start))
+                kept = born[maintained]
+                tb.orbit_history.append(tb.ids, kept, drag.maintained_segments(
+                    el.take(maintained), start, end=tb.t_failure[kept]))
             use = ~reentry & ~maintained & (peri <= orbits.R_MEAN + cfg.max_perigee_altitude_km)
             if use.any():
                 selected = born[use]
@@ -226,6 +237,7 @@ class Simulation:
                 tb.orbit_history.append(tb.ids, selected, segments)
         # Each iteration advances only objects whose own segment has expired.
         # Other objects retain their current segment even if collision ticks are frequent.
+        # Only the objects just re-planned can be due again in the next iteration.
         while True:
             latest = tb.orbit_history.latest
             due = rows[(latest[rows, drag.END] <= t) & (tb.t_destroyed[rows] > self.drag_time)]
@@ -235,14 +247,20 @@ class Simulation:
             el = drag.segment_elements(latest[due], ends)
             reentry = orbits.perigee_radius(el) <= threshold + 1e-8
             self._record_reentries(due[reentry], ends[reentry])
-            # Remove re-entered rows from the work list to avoid processing them again.
-            rows = rows[~np.isin(rows, due[reentry])] if reentry.any() else rows
             keep = ~reentry
+            rows = due[keep]
             if keep.any():
-                selected = due[keep]
-                am = drag.area_to_mass(tb.am_m2_per_kg[selected], tb.radius_m[selected], tb.mass_kg[selected])
-                segments = drag.plan_segments(el.take(keep), ends[keep], am, cfg)
-                tb.orbit_history.append(tb.ids, selected, segments)
+                el, ends, due = el.take(keep), ends[keep], due[keep]
+                # Above the drag model (e.g. a satellite that failed in GEO) the orbit stays.
+                high = orbits.perigee_radius(el) > orbits.R_MEAN + cfg.max_perigee_altitude_km
+                if high.any():
+                    tb.orbit_history.append(tb.ids, due[high],
+                                            drag.maintained_segments(el.take(high), ends[high]))
+                if (~high).any():
+                    selected = due[~high]
+                    am = drag.area_to_mass(tb.am_m2_per_kg[selected], tb.radius_m[selected], tb.mass_kg[selected])
+                    segments = drag.plan_segments(el.take(~high), ends[~high], am, cfg)
+                    tb.orbit_history.append(tb.ids, selected, segments)
         self.drag_time = t
         return sorted(((oid, time) for oid, time in self.reentries.items() if oid not in before),
                       key=lambda item: (item[1], item[0]))

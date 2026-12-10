@@ -1,7 +1,8 @@
 """Loading the shared catalogue dataset into an ObjectTable.
 
-The object list (IDs, names, categories, estimated masses and sizes) comes from the
-shared dataset ``data/processed/satellites_state.json``; the epoch from its summary.
+The object list (IDs, names, categories, masses, sizes and A/M per object type, see
+``data_pipeline/object_parameters.py``) comes from the shared dataset
+``data/processed/satellites_state.json``; the epoch from its summary.
 Orbits come from the raw TLE files: SGP4 is evaluated at the epoch and its *mean*
 elements at that moment are taken (they already include drag up to the epoch). SGP4 is
 evaluated once more one day later to estimate each object's mean-motion decay, which is
@@ -122,6 +123,11 @@ def load_catalogue(dataset: Path = DEFAULT_DATASET, summary: Path = DEFAULT_SUMM
             radius_m=[o.get("radius_m", 1.0) for o in rows],
             elements=orbits.Elements(*cols),
             t_ref=0.0,
+            # A/M for drag (data_pipeline/object_parameters.py); NaN = derive from radius/mass
+            am_m2_per_kg=[np.nan if o.get("am_m2_per_kg") is None else float(o["am_m2_per_kg"])
+                          for o in rows],
+            # propulsion: without it a satellite neither keeps its orbit nor avoids collisions
+            maneuverable=[bool(o.get("maneuverable", True)) for o in rows],
         )
     report.loaded = len(rows)
     return table, epoch_jd, report

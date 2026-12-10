@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 from bisect import bisect_right
+from collections import Counter
 import numpy as np
 
 from . import orbits, protocol
@@ -76,6 +77,11 @@ def annotate_report(sim, report):
     report['descendant_collisions'] = sum(bool(x['parent_event_ids']) for x in report['events'])
     report['initial_descendant_collisions'] = sum(x['descends_from_initial'] for x in report['events'])
     report['max_generation'] = max((x['generation'] for x in lineage.values()),default=0)
+    # Offspring: collisions that directly involve fragments of an earlier collision. Counted
+    # only within the run, so late collisions have had little time (lower bound of R).
+    children = Counter(p for x in lineage.values() for p in x['parent_event_ids'])
+    report['children_of_initial'] = sum(children[e] for e in range(report['initial_events']))
+    report['children_per_collision'] = sum(children.values()) / len(lineage) if lineage else None
     return report
 
 

@@ -82,9 +82,12 @@ def test_j2_sun_synchronous_precession():
 
 
 def test_j2_critical_inclination_freezes_perigee():
-    el = _elements(26600.0, 0.74, np.degrees(np.arccos(np.sqrt(1 / 5))))   # Molniya-like, 63.43 deg
+    # Molniya-like orbit at the first-order critical inclination (63.43 deg): only the small
+    # J2^2 and J4 terms remain, < 0.1 % of the first-order rate of an equatorial orbit
+    el = _elements(26600.0, 0.74, np.degrees(np.arccos(np.sqrt(1 / 5))))
     _, argp_dot, _ = ob.secular_rates(el)
-    assert abs(argp_dot[0]) < 1e-15
+    _, argp_dot_equatorial, _ = ob.secular_rates(_elements(26600.0, 0.74, 0.0))
+    assert abs(argp_dot[0]) < 1e-3 * abs(argp_dot_equatorial[0])
 
 
 def test_j2_iss_nodal_regression():

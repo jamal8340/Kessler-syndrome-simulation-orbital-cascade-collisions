@@ -11,6 +11,7 @@ This repository is the **backend**: all physics runs here. The 3D visualisation 
 - Collide any two objects; the resulting fragments become new objects on their own orbits (two debris clouds, one per parent); fragments that would re-enter immediately are removed.
 - Rewind and replay: before a collision the original objects are back; replaying gives the same fragments.
 - Replay two real events: the Iridium 33 × Cosmos 2251 collision (2009) and the Fengyun‑1C anti-satellite test (2007), and compare the simulated debris with the real debris.
+- Run long statistical collision cascades with atmospheric drag, and series of them over seeds and parameters (collision avoidance, satellite failures, solar activity, a synthetic collision) with result tables and plots.
 - Serve all of this live to the Unity visualisation.
 
 ## Requirements and setup
@@ -35,9 +36,15 @@ uv run python -m kessler_sim.drag_demo --scenario catalogue --years 10 --no-stat
 uv run pytest tests/test_drag.py tests/test_stationkeeping.py -q
 ```
 
-By default, intact active satellites ideally compensate drag (constant orbital size and eccentricity); fragments, debris and remnants remain passive. Use `--no-stationkeeping` for the original all-passive comparison. This assumes indefinite operation, not realistic mission lifetimes.
+By default, controlled satellites (intact, active, with propulsion) ideally compensate drag (constant orbital size and eccentricity); fragments, debris, remnants and satellites without propulsion remain passive. Use `--no-stationkeeping` for the original all-passive comparison. This assumes indefinite operation, not realistic mission lifetimes.
 
-See `docs/ATMOSPHERIC_DRAG.md` for assumptions, the Python API, and limitations.
+The default atmosphere is a static table for moderate solar activity. Solar activity changes the density at 500–800 km 30–45× between solar minimum and maximum, so for multi-year runs add `--solar-cycle nominal` (NASA's solar-cycle prediction with the NRLMSIS 2.1 atmosphere; `low` / `high` for the uncertainty band) or a constant `--f107 70…250`. The same flags work for `kessler_sim.cascade` and `kessler_sim.drag_preview`:
+
+```bash
+uv run python -m kessler_sim.drag_demo --years 50 --solar-cycle nominal
+```
+
+See `docs/ATMOSPHERIC_DRAG.md` for assumptions, the Python API, and limitations, and `docs/ORBIT_VALIDATION.md` for the comparison with SGP4, NRLMSIS 2.1 and observed decay.
 
 ### F1 preview in Unity
 
@@ -76,7 +83,7 @@ Then open the Unity project and press Play (see the Unity `README.md`). The serv
 
 | Scenario | What it shows |
 |---|---|
-| `catalogue` | All 18,558 catalogued objects at the dataset's moment (2026‑11‑12 22:50 UTC); no collisions – a playground for your own collisions |
+| `catalogue` | All 18,548 catalogued objects at the dataset's moment (2026‑11‑12 22:50 UTC); no collisions – a playground for your own collisions |
 | `closest_approach_breakup` | Full catalogue; the closest pair passing within the first 10 minutes collides (currently STARLINK‑6135 × SIGI, ~766 fragments) |
 | `iridium_cosmos_2009` | Replay of the 2009 collision of Iridium 33 and Cosmos 2251 (only these two satellites and their debris); collision at t = 600 s |
 | `fengyun_1c_2007` | Replay of the 2007 anti-satellite test: an interceptor rises from the ground and destroys the Fengyun‑1C weather satellite; collision at t = 600 s |
@@ -122,15 +129,16 @@ Afterwards restart the server. Rerunning step 3 with the same `--epoch` reproduc
 ## Tests
 
 ```bash
-uv run pytest        # ~145 tests, about 12 s
+uv run pytest        # ~280 tests, about 30 s
 ```
 One test is marked as an expected failure: it documents a known limitation of the breakup model (rare weak impacts).
 
 ## Accuracy and limitations
 
-- Positions agree with the SGP4 model to about 10 km in low Earth orbit over several days (much worse for a few very elongated deep-space orbits, which are out of scope).
+- Positions agree with the SGP4 model to about 10 km in low Earth orbit over several days, and to about 12 km after 30 days above 600 km (much worse for a few very elongated deep-space orbits, which are out of scope). Lower orbits drift apart sooner because of drag; long runs use the drag model. Details in `docs/ORBIT_VALIDATION.md`.
+- Drag: the default static atmosphere fits moderate solar activity; with `--solar-cycle nominal` (NASA prediction, NRLMSIS 2.1) the model reproduces the observed decay of the ISS and the Hubble telescope within 6 %. Details in `docs/ORBIT_VALIDATION.md`.
 - In the interactive server, collisions happen only when triggered. The separate F2 batch runner samples statistical collisions at real sizes; persistent cascade replay is not implemented yet.
-- Masses and sizes of catalogue objects are estimates by object type.
+- Masses, sizes and area-to-mass ratios of catalogue objects come from a table of object types (Starlink generations, OneWeb, Kuiper, CubeSats, stations, ...) and, for debris, from the breakup model's size distribution and each object's observed orbital decay; about 3,500 payloads without a specific type keep a generic estimate. The catalogue contains only active payloads and four debris clouds: no inactive payloads, rocket bodies or other debris. Details in `docs/PHYSICAL_PARAMETERS.md`.
 - Compared with the real 2009 and 2007 debris: orbital planes match, but fragment kicks are too strong (clouds spread wider than in reality), fragments have no atmospheric drag, and the Fengyun‑1C test produces too few fragments. Details in `docs/VALIDATION.md`.
 
 ## Older tools
@@ -149,6 +157,9 @@ These scripts from earlier project stages still work; the first two are supersed
 |---|---|
 | `docs/SIMULATION_ENGINE.md` | How the simulation engine works, its model and accuracy |
 | `docs/VALIDATION.md` | Comparison with the real debris of the 2009 and 2007 events |
+| `docs/PHYSICAL_PARAMETERS.md` | Masses, sizes and A/M of catalogue objects: object types, sources, debris, checks |
+| `docs/ORBIT_VALIDATION.md` | Orbit propagation vs SGP4, atmosphere vs NRLMSIS 2.1, solar-activity option, observed decay |
+| `docs/EXPERIMENTS.md` | Series of runs over seeds and parameters (presets E1–E5), satellite failures, result tables and plots |
 | `../KesslerSimulation/README.md` | The Unity visualisation: controls, panels, watching collisions |
 | `docs/UNITY_AUDIT_EN.md.old`, `docs/UNITY_AUDIT_PL.md.old` | Outdated: review of the old Unity prototype, before it was connected to this backend |
 
@@ -176,3 +187,14 @@ initial impact, control, drag and existing scenarios. Stop any previous server
 first. Ctrl+C returns from playback to the menu. Cascade CLI defaults to 90%
 experimental active-pair hazard reduction; use `--active-pair-avoidance 0`
 for the old baseline.
+
+### Series of experiments
+
+`uv run python -m kessler_sim.ensemble --experiment e3 --seeds 1-10 --workers 4`
+runs a series of cascade simulations (here: the satellite failure rate 0–100 % per
+year, 10 seeds each, 10 years) and writes `results/experiments/<name>/runs.csv`
+(one row per run), `summary.csv` (mean and 95 % confidence interval per setting) and
+plots. `--vary NAME=V1,V2` builds an own grid of any cascade option; `--failure-rate`
+sets the annual probability that a satellite loses control (no station keeping, no
+avoidance). See [experiments](docs/EXPERIMENTS.md) for the presets E1–E5, the metrics
+and the computing time.
