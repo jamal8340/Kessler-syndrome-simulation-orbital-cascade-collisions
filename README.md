@@ -11,6 +11,7 @@ This repository is the **backend**: all physics runs here. The 3D visualisation 
 - Collide any two objects; the resulting fragments become new objects on their own orbits (two debris clouds, one per parent); fragments that would re-enter immediately are removed.
 - Rewind and replay: before a collision the original objects are back; replaying gives the same fragments.
 - Replay two real events: the Iridium 33 × Cosmos 2251 collision (2009) and the Fengyun‑1C anti-satellite test (2007), and compare the simulated debris with the real debris.
+- Run long statistical collision cascades with atmospheric drag, and series of them over seeds and parameters (collision avoidance, satellite failures, solar activity, a synthetic collision) with result tables and plots.
 - Serve all of this live to the Unity visualisation.
 
 ## Requirements and setup
@@ -35,7 +36,7 @@ uv run python -m kessler_sim.drag_demo --scenario catalogue --years 10 --no-stat
 uv run pytest tests/test_drag.py tests/test_stationkeeping.py -q
 ```
 
-By default, intact active satellites ideally compensate drag (constant orbital size and eccentricity); fragments, debris and remnants remain passive. Use `--no-stationkeeping` for the original all-passive comparison. This assumes indefinite operation, not realistic mission lifetimes.
+By default, controlled satellites (intact, active, with propulsion) ideally compensate drag (constant orbital size and eccentricity); fragments, debris, remnants and satellites without propulsion remain passive. Use `--no-stationkeeping` for the original all-passive comparison. This assumes indefinite operation, not realistic mission lifetimes.
 
 The default atmosphere is a static table for moderate solar activity. Solar activity changes the density at 500–800 km 30–45× between solar minimum and maximum, so for multi-year runs add `--solar-cycle nominal` (NASA's solar-cycle prediction with the NRLMSIS 2.1 atmosphere; `low` / `high` for the uncertainty band) or a constant `--f107 70…250`. The same flags work for `kessler_sim.cascade` and `kessler_sim.drag_preview`:
 
@@ -128,7 +129,7 @@ Afterwards restart the server. Rerunning step 3 with the same `--epoch` reproduc
 ## Tests
 
 ```bash
-uv run pytest        # ~270 tests, about 30 s
+uv run pytest        # ~280 tests, about 30 s
 ```
 One test is marked as an expected failure: it documents a known limitation of the breakup model (rare weak impacts).
 
@@ -158,6 +159,7 @@ These scripts from earlier project stages still work; the first two are supersed
 | `docs/VALIDATION.md` | Comparison with the real debris of the 2009 and 2007 events |
 | `docs/PHYSICAL_PARAMETERS.md` | Masses, sizes and A/M of catalogue objects: object types, sources, debris, checks |
 | `docs/ORBIT_VALIDATION.md` | Orbit propagation vs SGP4, atmosphere vs NRLMSIS 2.1, solar-activity option, observed decay |
+| `docs/EXPERIMENTS.md` | Series of runs over seeds and parameters (presets E1–E5), satellite failures, result tables and plots |
 | `../KesslerSimulation/README.md` | The Unity visualisation: controls, panels, watching collisions |
 | `docs/UNITY_AUDIT_EN.md.old`, `docs/UNITY_AUDIT_PL.md.old` | Outdated: review of the old Unity prototype, before it was connected to this backend |
 
@@ -185,3 +187,14 @@ initial impact, control, drag and existing scenarios. Stop any previous server
 first. Ctrl+C returns from playback to the menu. Cascade CLI defaults to 90%
 experimental active-pair hazard reduction; use `--active-pair-avoidance 0`
 for the old baseline.
+
+### Series of experiments
+
+`uv run python -m kessler_sim.ensemble --experiment e3 --seeds 1-10 --workers 4`
+runs a series of cascade simulations (here: the satellite failure rate 0–100 % per
+year, 10 seeds each, 10 years) and writes `results/experiments/<name>/runs.csv`
+(one row per run), `summary.csv` (mean and 95 % confidence interval per setting) and
+plots. `--vary NAME=V1,V2` builds an own grid of any cascade option; `--failure-rate`
+sets the annual probability that a satellite loses control (no station keeping, no
+avoidance). See [experiments](docs/EXPERIMENTS.md) for the presets E1–E5, the metrics
+and the computing time.

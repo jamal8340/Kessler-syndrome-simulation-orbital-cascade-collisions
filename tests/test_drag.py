@@ -177,3 +177,23 @@ def test_future_creation_and_invalid_time():
         sim.advance_drag(0)
     with pytest.raises(ValueError):
         sim.trigger_breakup(1, 2, 21*DAY)
+
+
+def test_reentry_crossing_below_clock_resolution():
+    """Late in a long run a fragment just above the threshold can cross it within one ulp of t."""
+    cfg = DragConfig()
+    t = 3.0e8                                       # ~9.5 years: one ulp is ~6e-8 s
+    threshold = orbits.R_MEAN + cfg.reentry_altitude_km
+    z = np.zeros(1)
+    el = orbits.Elements(np.array([threshold + 1.1e-8]), z, z + .9, z, z, z)
+    # A/M 10 m^2/kg: the perigee falls ~2 km/s, it crosses the threshold after ~5e-9 s
+    seg = drag.plan_segments(el, t, np.array([10.0]), cfg)
+    assert seg[0, drag.END] == np.nextafter(t, np.inf)
+    end = drag.segment_elements(seg, seg[:, drag.END])
+    assert orbits.perigee_radius(end)[0] <= threshold
+    # in the engine the fragment re-enters right there
+    sim = Simulation()
+    sim.table.add([1], ['frag'], 'debris', 1., .1, el, t, t_created=t, am_m2_per_kg=10.)
+    sim.enable_drag(t=t)
+    sim.advance_drag(t + 1.)
+    assert sim.reentries[1] == pytest.approx(t, abs=1e-6)

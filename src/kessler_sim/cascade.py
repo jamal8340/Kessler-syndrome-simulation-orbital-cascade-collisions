@@ -8,11 +8,16 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 import numpy as np
 
+from . import orbits
 from .breakup import BreakupParams, FRAGMENT_IDS_PER_EVENT
+from .failures import failed_by, schedule_failures
 
 DAY = 86400.
 YEAR = 365.25 * DAY
 DEFAULT_ACTIVE_PAIR_AVOIDANCE = 0.9
+# Mean altitude (a - mean Earth radius) bins of the population histograms in the report [km];
+# objects above the last edge are counted separately.
+ALTITUDE_BINS_KM = tuple(float(x) for x in range(150, 2001, 50))
 
 
 @dataclass(frozen=True)
@@ -197,7 +202,7 @@ class CascadeSampler:
         offset = self.grid_rng.uniform(0., cfg.cube_km, 3) if cfg.grid == 'random' else np.zeros(3)
         sample = sample_pairs(tb.ids[rows], r, v, tb.radius_m[rows], tb.parent_event[rows], cfg, self.rng,
                               dt_s=dt, ages_s=at-tb.t_created[rows], grid_offset_km=offset,
-                              intact_active=(tb.category[rows] == "active") & (tb.parent_event[rows] == -1))
+                              intact_active=tb.controlled(at, rows))
         events = []
         for a, b in sample.pairs:
             seed = int(self.breakup_rng.integers(0, 2**32, dtype=np.uint64))
@@ -232,16 +237,27 @@ def run_batch(sim, cfg, duration, *, start_s=0., max_objects=100_000, max_catalo
     initial_alive = len(sim.table.alive_rows(start_s))
     peak_alive = initial_alive
     history, events = [], []
+    edges = np.asarray(ALTITUDE_BINS_KM)
     status = 'completed'
     next_record = start_s + record_every_days * DAY
     next_progress = start_s + progress_every_days * DAY if progress_every_days else np.inf
 
     def snapshot():
-        rows = sim.table.alive_rows(sampler.time)
-        categories, counts = np.unique(sim.table.category[rows], return_counts=True)
-        return dict(t=sampler.time, days=(sampler.time-start_s)/DAY, alive=len(rows),
-                    catalogue_rows=len(sim.table), by_category={str(k): int(v) for k,v in zip(categories,counts)},
-                    alive_mass_kg=float(sim.table.mass_kg[rows].sum()),
+        tb, t = sim.table, sampler.time
+        rows = tb.alive_rows(t)
+        categories, counts = np.unique(tb.category[rows], return_counts=True)
+        mean_alt = tb.elements_at(t, rows).a - orbits.R_MEAN
+        fragment = tb.parent_event[rows] >= 0
+        return dict(t=t, days=(t-start_s)/DAY, alive=len(rows),
+                    catalogue_rows=len(tb), by_category={str(k): int(v) for k,v in zip(categories,counts)},
+                    alive_mass_kg=float(tb.mass_kg[rows].sum()),
+                    # characteristic size Lc = 2 * radius (fragments: NASA SBM Lc)
+                    alive_10cm=int(np.count_nonzero(2. * tb.radius_m[rows] >= 0.1)),
+                    controlled=int(np.count_nonzero(tb.controlled(t, rows))),
+                    failed=failed_by(tb, t),
+                    alt_hist=np.histogram(mean_alt, edges)[0].tolist(),
+                    alt_hist_fragments=np.histogram(mean_alt[fragment], edges)[0].tolist(),
+                    alt_above=int(np.count_nonzero(mean_alt > edges[-1])),
                     collisions=len(events), drag_reentries=len(sim.reentries))
 
     def limit_reason(alive):
@@ -294,6 +310,9 @@ def run_batch(sim, cfg, duration, *, start_s=0., max_objects=100_000, max_catalo
                 max_objects=max_objects, max_catalogue=max_catalogue, record_every_days=record_every_days,
                 stationkeeping=sim.drag_config.stationkeeping if sim.drag_config is not None else None,
                 epoch_jd=sim.epoch_jd, drag_config=asdict(sim.drag_config) if sim.drag_config is not None else None,
+                failures=sim.failure_config, controlled_initial=history[0]['controlled'],
+                controlled_final=history[-1]['controlled'], failed_by_end=history[-1]['failed'],
+                altitude_bins_km=list(ALTITUDE_BINS_KM),
                 initial_events=initial_events, initial_alive=initial_alive, final_alive=history[-1]['alive'],
                 peak_alive_at_tick=peak_alive, catalogue_rows=len(sim.table), ticks=ticks,
                 secondary_collisions=len(events), drag_reentries=len(sim.reentries), candidate_pairs=count,
@@ -304,14 +323,11 @@ def run_batch(sim, cfg, duration, *, start_s=0., max_objects=100_000, max_catalo
     return annotate_report(sim, report)
 
 
-def main(argv=None):
+def build_parser():
+    """Command-line options of one cascade run (also used by kessler_sim.ensemble)."""
     import argparse
-    import json
-    import sys
     from pathlib import Path
-    from dataclasses import replace
-    from . import Simulation, load_scenario
-    from .drag import SOLAR_CYCLES, DragConfig
+    from .drag import SOLAR_CYCLES
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--scenario', default='catalogue')
@@ -328,6 +344,7 @@ def main(argv=None):
     parser.add_argument('--density-scale', type=float, default=1., help='multiply atmospheric density (sensitivity runs), default 1')
     parser.add_argument('--f107', type=float, default=None, help='constant solar flux F10.7 [70-250 sfu]: NRLMSIS 2.1 density table instead of the static one')
     parser.add_argument('--solar-cycle', choices=sorted(SOLAR_CYCLES), default=None, help='time-varying F10.7 from the NASA MSFC prediction: low/nominal/high = 5th/50th/95th percentile')
+    parser.add_argument('--failure-rate', type=float, default=0., help='annual probability that a controlled satellite loses control (stops keeping its orbit and avoiding collisions), 0..1; 1 = global failure at the start')
     parser.add_argument('--min-fragment-size-m', type=float, default=None, help='override scenario minimum for sampled collisions')
     parser.add_argument('--max-fragments', type=int, default=None, help='override scenario expected fragment cap for sampled collisions')
     parser.add_argument('--max-objects', type=int, default=100_000, help='stop after tick at this live population; 0 disables')
@@ -335,7 +352,7 @@ def main(argv=None):
     parser.add_argument('--progress-every-days', type=float, default=30., help='stderr progress, 0 disables')
     parser.add_argument('--record-every-days', type=float, default=30., help='minimum requested history cadence (at tick boundaries)')
     parser.add_argument('--output', type=Path, help='save report JSON (not a replay archive)')
-    parser.add_argument('--active-pair-avoidance', type=float, default=DEFAULT_ACTIVE_PAIR_AVOIDANCE, help='experimental hazard reduction for two intact active satellites, 0..1; not calibrated')
+    parser.add_argument('--active-pair-avoidance', type=float, default=DEFAULT_ACTIVE_PAIR_AVOIDANCE, help='experimental hazard reduction for two controlled satellites, 0..1; not calibrated')
     parser.add_argument('--initial-impact', action='store_true', help='add controlled synthetic collision to fresh catalogue')
     parser.add_argument('--impact-altitude-km', type=float, default=800.)
     parser.add_argument('--impact-mass-a-kg', type=float, default=9000.)
@@ -350,38 +367,57 @@ def main(argv=None):
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--play', action='store_true', help='start playback immediately (default paused)')
     parser.add_argument('--pause-at-events', action='store_true', help='pause forward playback at each recorded collision')
-    args = parser.parse_args(argv)
-    try:
-        cfg = CubeConfig(args.cube_km, args.step_s, args.seed, not args.include_siblings,
-                         args.sampling, args.grid, args.probability, args.sibling_cooldown_s,
-                         args.min_fragment_size_m, args.max_fragments, args.active_pair_avoidance)
-        drag_cfg = DragConfig(stationkeeping=not args.no_stationkeeping, density_scale=args.density_scale,
-                              f107=args.f107, solar_cycle=args.solar_cycle)
-        if args.initial_impact and args.scenario != 'catalogue':
-            raise ValueError('--initial-impact is only supported with --scenario catalogue')
-        if args.impact_seed < 0 or not np.isfinite(args.rate) or args.rate <= 0 or not np.isfinite(args.speed) or not 0 <= args.port <= 65535:
-            raise ValueError('invalid impact seed or replay parameters')
-        duration = args.years * YEAR
-        if not np.isfinite(duration) or duration <= 0:
-            raise ValueError('--years must be finite and positive')
-        if min(args.max_objects, args.max_catalogue) < 0 or not np.isfinite(args.progress_every_days) or args.progress_every_days < 0 or not np.isfinite(args.record_every_days) or args.record_every_days <= 0:
-            raise ValueError('invalid limit or reporting interval')
-    except ValueError as exc:
-        parser.error(str(exc))
+    return parser
+
+
+def check_args(args):
+    """Validated (CubeConfig, DragConfig, duration [s]); ValueError for invalid options."""
+    from .drag import DragConfig
+
+    cfg = CubeConfig(args.cube_km, args.step_s, args.seed, not args.include_siblings,
+                     args.sampling, args.grid, args.probability, args.sibling_cooldown_s,
+                     args.min_fragment_size_m, args.max_fragments, args.active_pair_avoidance)
+    drag_cfg = DragConfig(stationkeeping=not args.no_stationkeeping, density_scale=args.density_scale,
+                          f107=args.f107, solar_cycle=args.solar_cycle)
+    if not np.isfinite(args.failure_rate) or not 0 <= args.failure_rate <= 1:
+        raise ValueError('--failure-rate must be within 0-1 (annual probability)')
+    if args.initial_impact and args.scenario != 'catalogue':
+        raise ValueError('--initial-impact is only supported with --scenario catalogue')
+    if args.impact_seed < 0 or not np.isfinite(args.rate) or args.rate <= 0 or not np.isfinite(args.speed) or not 0 <= args.port <= 65535:
+        raise ValueError('invalid impact seed or replay parameters')
+    duration = args.years * YEAR
+    if not np.isfinite(duration) or duration <= 0:
+        raise ValueError('--years must be finite and positive')
+    if min(args.max_objects, args.max_catalogue) < 0 or not np.isfinite(args.progress_every_days) or args.progress_every_days < 0 or not np.isfinite(args.record_every_days) or args.record_every_days <= 0:
+        raise ValueError('invalid limit or reporting interval')
+    return cfg, drag_cfg, duration
+
+
+def build_simulation(args):
+    """Simulation ready to run: scenario, optional initial impact, failure times, drag.
+
+    Returns (sim, cfg, duration, start); ValueError for invalid options.
+    """
+    from dataclasses import replace
+    from . import Simulation, load_scenario
+
+    cfg, drag_cfg, duration = check_args(args)
     sim = Simulation.from_catalogue() if args.scenario == 'catalogue' else load_scenario(args.scenario)
     if args.initial_impact:
         from .cascade_preview import initial_impact
-        try:
-            initial_impact(sim, altitude_km=args.impact_altitude_km, mass_a_kg=args.impact_mass_a_kg,
-                           mass_b_kg=args.impact_mass_b_kg, radius_a_m=args.impact_radius_a_m,
-                           radius_b_m=args.impact_radius_b_m, speed_kms=args.impact_speed_kms,
-                           seed=args.impact_seed, l_min_m=cfg.min_fragment_size_m, max_fragments=cfg.max_fragments)
-        except ValueError as exc:
-            parser.error(str(exc))
+        initial_impact(sim, altitude_km=args.impact_altitude_km, mass_a_kg=args.impact_mass_a_kg,
+                       mass_b_kg=args.impact_mass_b_kg, radius_a_m=args.impact_radius_a_m,
+                       radius_b_m=args.impact_radius_b_m, speed_kms=args.impact_speed_kms,
+                       seed=args.impact_seed, l_min_m=cfg.min_fragment_size_m, max_fragments=cfg.max_fragments)
     start = max(0., sim.events[-1].t if sim.events else 0.)
+    # Failure times first: station keeping of each satellite ends at its failure.
+    schedule_failures(sim, args.failure_rate, seed=args.seed, start_s=start)
     sim.enable_drag(replace(drag_cfg, reentry_altitude_km=sim.config.reentry_altitude_km), t=start)
-    def progress(s):
-        print(f"day {s['days']:.1f}: alive={s['alive']} collisions={s['collisions']} reentries={s['drag_reentries']} rows={s['catalogue_rows']}", file=sys.stderr, flush=True)
+    return sim, cfg, duration, start
+
+
+def run_simulation(args, sim, cfg, duration, start, *, progress=None):
+    """Run a prepared simulation; the report also records the options it came from."""
     report = run_batch(sim, cfg, duration, start_s=start, max_objects=args.max_objects,
                        max_catalogue=args.max_catalogue, progress_every_days=args.progress_every_days,
                        record_every_days=args.record_every_days, progress=progress)
@@ -392,6 +428,28 @@ def main(argv=None):
                                     seed=args.impact_seed) if args.initial_impact else None)
     report['effective_min_fragment_size_m'] = cfg.min_fragment_size_m if cfg.min_fragment_size_m is not None else sim.config.l_min_m
     report['effective_max_fragments'] = cfg.max_fragments if cfg.max_fragments is not None else sim.config.max_fragments
+    return report
+
+
+def run_from_args(args, *, progress=None):
+    """Build and run one simulation from parsed options; returns (sim, report)."""
+    sim, cfg, duration, start = build_simulation(args)
+    return sim, run_simulation(args, sim, cfg, duration, start, progress=progress)
+
+
+def main(argv=None):
+    import json
+    import sys
+
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        sim, cfg, duration, start = build_simulation(args)
+    except ValueError as exc:
+        parser.error(str(exc))
+    def progress(s):
+        print(f"day {s['days']:.1f}: alive={s['alive']} collisions={s['collisions']} reentries={s['drag_reentries']} rows={s['catalogue_rows']}", file=sys.stderr, flush=True)
+    report = run_simulation(args, sim, cfg, duration, start, progress=progress)
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(report, indent=2, allow_nan=False)+'\n', encoding='utf-8')

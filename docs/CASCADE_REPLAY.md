@@ -58,14 +58,16 @@ places fragments at the heavier parent's position at the sample time. Separation
 is reported and the Unity patch labels this explicitly.
 
 `--active-pair-avoidance` (default 0.9 for CLI, range 0..1) is an **uncalibrated sensitivity
-parameter**: multiplies the Cube intensity of a pair of two intact active
-satellites by (1 - value). It neither models actual maneuvers nor changes the
+parameter**: multiplies the Cube intensity of a pair of two controlled
+satellites (intact, active, with propulsion, not failed: `ObjectTable.controlled`)
+by (1 - value). It neither models actual maneuvers nor changes the
 orbits; active/debris and passive pairs are unchanged. At 0 the F2 collision
 model is unchanged. The reported expected intensity/probability is after the
 factor. Do not interpret 0.9 as a measured operational avoidance rate. Use a
 baseline and a sweep of assumptions, and validate by category and altitude.
-Station keeping is separate. No new launches, failures or mission ends are
-simulated. The initial catalogue masses/radii remain estimates.
+Station keeping is separate. Satellites can lose control with `--failure-rate`
+(annual probability, [EXPERIMENTS.md](EXPERIMENTS.md)); no new launches or
+mission ends are simulated. The initial catalogue masses/radii remain estimates.
 
 ## Performance and limits
 

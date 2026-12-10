@@ -113,13 +113,38 @@ def rebase(el: Elements, dt) -> Elements:
 
 
 def solve_kepler(m, e, iterations=12):
-    """Eccentric anomaly E from mean anomaly M (vectorised Newton iteration)."""
-    m = np.mod(m, TWO_PI)
+    """Eccentric anomaly E from mean anomaly M (vectorised Newton iteration).
+
+    An element whose Newton update no longer changes E (a floating-point fixed point) keeps
+    that value in all later iterations, so it is left out of them: same result as running
+    every iteration on every element, with a fraction of the work.
+    """
+    m, e = np.broadcast_arrays(np.mod(m, TWO_PI), np.asarray(e, dtype=float))
     ecc_anom = np.where(e < 0.8, m, np.pi)
-    for _ in range(iterations):
-        f = ecc_anom - e * np.sin(ecc_anom) - m
-        ecc_anom = ecc_anom - f / (1.0 - e * np.cos(ecc_anom))
-    return ecc_anom
+    if ecc_anom.ndim == 0:
+        ecc_anom = ecc_anom[()]
+        for _ in range(iterations):
+            ecc_anom = ecc_anom - (ecc_anom - e * np.sin(ecc_anom) - m) / (1.0 - e * np.cos(ecc_anom))
+        return ecc_anom
+    flat_e, flat_m = e.ravel(), m.ravel()
+    result = ecc_anom.ravel().copy()
+    idx = np.arange(result.size)
+    cur, ee, mm = result, flat_e, flat_m
+    for k in range(iterations):
+        new = cur - (cur - ee * np.sin(cur) - mm) / (1.0 - ee * np.cos(cur))
+        if k < 2:                       # nearly every element still moves
+            cur = new
+            continue
+        moving = new != cur             # NaN != NaN: invalid orbits keep iterating
+        result[idx] = new
+        idx, cur, ee, mm = idx[moving], new[moving], ee[moving], mm[moving]
+        if not len(idx):
+            break
+    if iterations <= 2:
+        result = cur
+    elif len(idx):
+        result[idx] = cur
+    return result.reshape(ecc_anom.shape)
 
 
 def _perifocal_to_inertial(raan, i, argp):
@@ -134,15 +159,19 @@ def _perifocal_to_inertial(raan, i, argp):
 
 def elements_to_state(el: Elements, dt, with_j2=True):
     """Position and velocity (n, 3) after time ``dt`` [s] (scalar or (n,)) from t_ref."""
-    dt = np.broadcast_to(np.asarray(dt, dtype=float), el.a.shape)
-    if with_j2:
-        raan_dot, argp_dot, m_dot = secular_rates(el)
+    if np.ndim(dt) == 0 and dt == 0:
+        # Elements already at the requested time (e.g. TableState.states): no rates needed.
+        raan, argp, m = el.raan, el.argp, el.m + 0.0
     else:
-        raan_dot = argp_dot = 0.0
-        m_dot = np.sqrt(MU / el.a ** 3)
-    raan = el.raan + raan_dot * dt
-    argp = el.argp + argp_dot * dt
-    m = el.m + m_dot * dt + 0.5 * el.ndot * dt ** 2
+        dt = np.broadcast_to(np.asarray(dt, dtype=float), el.a.shape)
+        if with_j2:
+            raan_dot, argp_dot, m_dot = secular_rates(el)
+        else:
+            raan_dot = argp_dot = 0.0
+            m_dot = np.sqrt(MU / el.a ** 3)
+        raan = el.raan + raan_dot * dt
+        argp = el.argp + argp_dot * dt
+        m = el.m + m_dot * dt + 0.5 * el.ndot * dt ** 2
 
     ecc_anom = solve_kepler(m, el.e)
     cos_e, sin_e = np.cos(ecc_anom), np.sin(ecc_anom)

@@ -18,7 +18,7 @@ r = 1.5 m, debris piece 1.5 kg / r = 0.15 m, rocket body 1500 kg / r = 2.5 m.
 | `area_m2` | Average projected area over random orientations |
 | `radius_m` | Collision radius: `sqrt(area_m2 / pi)` for intact objects, Lc / 2 for debris (as for simulated fragments) |
 | `am_m2_per_kg` | A/M used by the drag model (`kessler_sim.drag`); loaded by `kessler_sim.catalogue` |
-| `maneuverable` | Has propulsion (can keep its orbit). Stored only: station keeping still applies to every intact `active` object |
+| `maneuverable` | Has propulsion. Without it an `active` satellite neither keeps its orbit nor avoids collisions (`kessler_sim.failures`, `EXPERIMENTS.md`) |
 | `param_source` | `type+type`, `type+decay_fit`, `sbm_size+decay_fit`, `sbm_size+sbm_distribution`, `default`, `default+decay_fit`; `+cloud_mass_cap` when scaled (below) |
 
 `category` keeps its meaning (`active`, `debris`, `rocket_body`).
@@ -154,8 +154,9 @@ satellites the fit is meaningless (station keeping, low-drag attitude) and is no
 - Areas of Kuiper, Qianfan, Guowang, Iridium NEXT, ISS and CSS are estimates.
 - The average projected area assumes random orientation; operational satellites fly in a
   controlled attitude.
-- `maneuverable` is not used yet: station keeping (`kessler_sim.drag`) still applies to
-  every intact `active` object, including CubeSats without propulsion.
+- `maneuverable` is a property of the type: CubeSats without propulsion (Flock, LEMUR) and
+  the Hubble telescope are passive (drag, no avoidance); every other `active` payload,
+  including the ~3,500 without a specific type, is assumed to have propulsion.
 
 ## Regenerating
 

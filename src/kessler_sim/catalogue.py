@@ -126,6 +126,8 @@ def load_catalogue(dataset: Path = DEFAULT_DATASET, summary: Path = DEFAULT_SUMM
             # A/M for drag (data_pipeline/object_parameters.py); NaN = derive from radius/mass
             am_m2_per_kg=[np.nan if o.get("am_m2_per_kg") is None else float(o["am_m2_per_kg"])
                           for o in rows],
+            # propulsion: without it a satellite neither keeps its orbit nor avoids collisions
+            maneuverable=[bool(o.get("maneuverable", True)) for o in rows],
         )
     report.loaded = len(rows)
     return table, epoch_jd, report

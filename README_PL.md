@@ -11,6 +11,7 @@ To repozytorium to **backend**: cała fizyka działa tutaj. Wizualizacja 3D to p
 - Zderza dowolne dwa obiekty; powstałe fragmenty stają się nowymi obiektami na własnych orbitach (dwie chmury odłamków, po jednej na rodzica); fragmenty, które od razu wpadłyby w atmosferę, są usuwane.
 - Cofanie i odtwarzanie: przed zderzeniem pierwotne obiekty wracają; ponowne odtworzenie daje te same fragmenty.
 - Odtwarza dwa prawdziwe zdarzenia: zderzenie Iridium 33 × Cosmos 2251 (2009) i test broni antysatelitarnej na Fengyun‑1C (2007), oraz porównuje symulowane odłamki z prawdziwymi.
+- Liczy długie statystyczne kaskady zderzeń z oporem atmosfery oraz ich serie dla wielu seedów i parametrów (unikanie kolizji, awarie satelitów, aktywność Słońca, syntetyczne zderzenie) z tabelami wyników i wykresami.
 - Udostępnia to wszystko na żywo wizualizacji w Unity.
 
 ## Wymagania i instalacja
@@ -35,7 +36,7 @@ uv run python -m kessler_sim.drag_demo --scenario catalogue --years 10 --no-stat
 uv run pytest tests/test_drag.py tests/test_stationkeeping.py -q
 ```
 
-Domyślnie nieuszkodzone aktywne satelity idealnie kompensują opór (stała półoś wielka i mimośród); odłamki, śmieci i pozostałości po kolizjach pozostają pasywne. Użyj `--no-stationkeeping` do porównania z pierwotnym modelem pasywnym. To założenie bezterminowego działania, a nie model rzeczywistych czasów misji.
+Domyślnie sterowane satelity (nieuszkodzone, aktywne, z napędem) idealnie kompensują opór (stała półoś wielka i mimośród); odłamki, śmieci, pozostałości po kolizjach i satelity bez napędu pozostają pasywne. Użyj `--no-stationkeeping` do porównania z pierwotnym modelem pasywnym. To założenie bezterminowego działania, a nie model rzeczywistych czasów misji.
 
 Domyślna atmosfera to statyczna tabela dla umiarkowanej aktywności Słońca. Między minimum a maksimum aktywności gęstość na 500–800 km zmienia się 30–45 razy, dlatego w przebiegach wieloletnich dodaj `--solar-cycle nominal` (prognoza cyklu słonecznego NASA z atmosferą NRLMSIS 2.1; `low` / `high` dla przedziału niepewności) albo stałe `--f107 70…250`. Te same flagi działają w `kessler_sim.cascade` i `kessler_sim.drag_preview`:
 
@@ -128,7 +129,7 @@ Następnie uruchom serwer ponownie. Ponowne wykonanie kroku 3 z tym samym `--epo
 ## Testy
 
 ```bash
-uv run pytest        # ok. 270 testów, ok. 30 s
+uv run pytest        # ok. 280 testów, ok. 30 s
 ```
 Jeden test jest oznaczony jako oczekiwana porażka: dokumentuje znane ograniczenie modelu rozpadu (rzadkie słabe zderzenia).
 
@@ -158,6 +159,7 @@ Te skrypty z wcześniejszych etapów projektu nadal działają; dwa pierwsze zas
 | `docs/VALIDATION.md` | Porównanie z prawdziwymi odłamkami zdarzeń z 2009 i 2007 r. |
 | `docs/PHYSICAL_PARAMETERS.md` | Masy, rozmiary i A/M obiektów katalogu: typy obiektów, źródła, odłamki, kontrole |
 | `docs/ORBIT_VALIDATION.md` | Propagacja orbit a SGP4, atmosfera a NRLMSIS 2.1, opcja aktywności Słońca, obserwowane hamowanie |
+| `docs/EXPERIMENTS.md` | Serie przebiegów dla wielu seedów i parametrów (presety E1–E5), awarie satelitów, tabele wyników i wykresy |
 | `../KesslerSimulation/README_PL.md` | Wizualizacja w Unity: sterowanie, panele, obserwacja zderzeń |
 | `docs/UNITY_AUDIT_EN.md.old`, `docs/UNITY_AUDIT_PL.md.old` | Nieaktualne: przegląd starego prototypu Unity sprzed podłączenia do tego backendu |
 
@@ -186,3 +188,14 @@ początkowej, próby kontrolnej, oporu i istniejących scenariuszy. Zatrzymaj
 poprzedni serwer; Ctrl+C podczas odtwarzania wraca do menu. Domyślna redukcja
 ryzyka aktywnych par w CLI kaskady wynosi eksperymentalne 90%; parametr
 `--active-pair-avoidance 0` odtwarza wcześniejsze ustawienia.
+
+### Serie eksperymentów
+
+`uv run python -m kessler_sim.ensemble --experiment e3 --seeds 1-10 --workers 4`
+uruchamia serię symulacji kaskady (tu: awaryjność satelitów 0–100% rocznie, po 10
+seedów, 10 lat) i zapisuje `results/experiments/<nazwa>/runs.csv` (wiersz na
+przebieg), `summary.csv` (średnia i 95% przedział ufności dla każdego ustawienia) oraz
+wykresy. `--vary NAZWA=W1,W2` buduje własną siatkę dowolnej opcji kaskady;
+`--failure-rate` to roczne prawdopodobieństwo, że satelita traci kontrolę (koniec
+utrzymywania orbity i unikania). Presety E1–E5, metryki i czas obliczeń:
+[eksperymenty](docs/EXPERIMENTS.md).

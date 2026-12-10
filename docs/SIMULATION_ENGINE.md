@@ -125,6 +125,6 @@ See also the comparison with real debris in `VALIDATION.md` (fragment kicks too 
 
 The original propagation and scenario defaults described above are unchanged. For the experimental opt-in orbit-averaged drag, adaptive history segments, and re-entry support used by the future cascade, see [ATMOSPHERIC_DRAG.md](ATMOSPHERIC_DRAG.md).
 
-The opt-in F1 model assumes ideal drag compensation for intact active satellites by default (`DragConfig.stationkeeping=True`). Disable this setting for the passive control experiment. Legacy scenarios and the live server remain unchanged.
+The opt-in F1 model assumes ideal drag compensation for controlled satellites (intact, active, with propulsion, until a failure drawn with `kessler_sim.failures`) by default (`DragConfig.stationkeeping=True`). Disable this setting for the passive control experiment. Legacy scenarios and the live server remain unchanged.
 
 The drag atmosphere is a static moderate-activity table by default; `DragConfig(solar_cycle="nominal")` (or a constant `f107`) uses NRLMSIS 2.1 densities with NASA's solar-cycle prediction. See [ORBIT_VALIDATION.md](ORBIT_VALIDATION.md).

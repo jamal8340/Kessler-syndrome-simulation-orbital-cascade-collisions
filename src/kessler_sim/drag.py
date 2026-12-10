@@ -135,9 +135,20 @@ def atmospheric_density(altitude_km, f107=None):
     h, f = np.broadcast_arrays(h, f)
     k = np.clip(np.searchsorted(_F107, f, side="right") - 1, 0, len(_F107) - 2)
     w = (f - _F107[k]) / (_F107[k + 1] - _F107[k])
-    rows = np.stack([_log_profile(h, row) for row in _MSIS_LOG_DENSITY])   # (levels, ...)
-    lo = np.take_along_axis(rows, k[None, ...], axis=0)[0]
-    hi = np.take_along_axis(rows, (k + 1)[None, ...], axis=0)[0]
+    if not k.size:
+        return np.empty(h.shape)
+    # Only the two tabulated activity levels around each F10.7 (usually the same pair for
+    # every object of a call), not all of them.
+    if k.min() == k.max():
+        level = int(k.flat[0])
+        lo = _log_profile(h, _MSIS_LOG_DENSITY[level])
+        hi = _log_profile(h, _MSIS_LOG_DENSITY[level + 1])
+    else:
+        lo, hi = np.empty(h.shape), np.empty(h.shape)
+        for level in np.unique(k):
+            sel = k == level
+            lo[sel] = _log_profile(h[sel], _MSIS_LOG_DENSITY[level])
+            hi[sel] = _log_profile(h[sel], _MSIS_LOG_DENSITY[level + 1])
     return np.exp(lo + w * (hi - lo))
 
 
@@ -205,11 +216,14 @@ def segment_elements(segments, t):
     return el
 
 
-def maintained_segments(el, t):
-    """Constant a/e, J2 propagation, no legacy ndot; one unbounded history segment."""
+def maintained_segments(el, t, end=np.inf):
+    """Constant a/e, J2 propagation, no legacy ndot; one history segment until end.
+
+    end: when the satellite stops keeping its orbit (failure); unbounded by default.
+    """
     t = np.broadcast_to(t, el.a.shape)
     zero = np.zeros_like(el.a)
-    return np.column_stack((t, np.full_like(el.a, np.inf), el.a, el.e, el.i,
+    return np.column_stack((t, np.broadcast_to(np.asarray(end, float), el.a.shape), el.a, el.e, el.i,
                             el.raan, el.argp, el.m, zero, zero, *orbits.secular_rates(el)))
 
 
@@ -238,6 +252,12 @@ def plan_segments(el, t, am, config: DragConfig):
             hi = np.where(below, mid, hi)
             lo = np.where(below, lo, mid)
         dt = np.where(hit, hi, dt)
+        # A fast-decaying fragment within ~1 cm of the threshold can cross it sooner than the
+        # resolution of the clock late in a long run (~6e-8 s at 10 years): end its segment at
+        # the next representable time, where it is then recorded as re-entered.
+        unresolved = hit & (t + dt <= t)
+        if unresolved.any():
+            dt = np.where(unresolved, np.nextafter(t, np.inf) - t, dt)
     midpoint = orbits.Elements(el.a + da * dt / 2, el.e + de * dt / 2, el.i,
                               el.raan, el.argp, el.m)
     rates = orbits.secular_rates(midpoint)

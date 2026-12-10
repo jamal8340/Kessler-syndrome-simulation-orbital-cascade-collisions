@@ -73,7 +73,8 @@ uv run pytest tests/test_cascade.py -v
 | --probability | linear | linear or poisson |
 | --sibling-cooldown-s | 86400 | Temporary same-event exclusion |
 | --include-siblings | off | Ignore sibling exclusion |
-| --no-stationkeeping | off | Disable ideal maintenance of intact active satellites |
+| --no-stationkeeping | off | Disable ideal maintenance of controlled satellites (intact, active, with propulsion) |
+| --failure-rate | 0 | Annual probability that a controlled satellite loses control (no station keeping, no avoidance from then on); 1 = global failure at the start ([EXPERIMENTS.md](EXPERIMENTS.md)) |
 | --solar-cycle | none (static table) | low, nominal or high: F10.7 over time from NASA's prediction with NRLMSIS 2.1 densities (ORBIT_VALIDATION.md); recommended `nominal` for multi-year runs |
 | --f107 | none (static table) | Constant F10.7, 70–250 sfu, with NRLMSIS 2.1 densities; not with --solar-cycle |
 | --density-scale | 1 | Multiply atmospheric density (sensitivity runs) |
