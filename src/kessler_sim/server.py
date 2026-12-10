@@ -24,7 +24,7 @@ from collections import deque
 from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
-from . import protocol
+from . import protocol, orbit_qa
 from .breakup import BreakupParams
 from .engine import Simulation
 from .scenario import available_scenarios, load_scenario
@@ -246,7 +246,11 @@ class SimulationServer:
 
     async def _cmd_object_info(self, client, msg, request_id):
         t = msg.get("t")
-        info = self.sim.object_info(int(msg["id"]), None if t is None else float(t))
+        t = self.sim.clock.t if t is None else float(t)
+        oid = int(msg["id"])
+        info = self.sim.object_info(oid, t)
+        if msg.get("qa") is True:
+            info["qa"] = orbit_qa.diagnostics(self.sim, oid, t, msg.get("qa_orbits", 1))
         client.send_json(protocol.message("object_info", request_id, **info))
 
     async def _cmd_list_close_approaches(self, client, msg, request_id):

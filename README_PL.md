@@ -24,6 +24,35 @@ uv sync          # opcjonalnie: instaluje wszystko z góry
 
 Wszystkie poniższe polecenia uruchamia się w folderze tego repozytorium.
 
+## Długoterminowy opór atmosferyczny (F1, eksperymentalny)
+
+Opcjonalny model oporu uśrednionego po orbicie zachowuje historię orbit i momenty re-entry. Nie jest włączony w istniejącym serwerze live; przeznaczono go dla przyszłego trybu wsadowego kaskady. Uruchom dwa fragmenty referencyjne lub pełny katalog bez kolizji:
+
+```bash
+uv run python -m kessler_sim.drag_demo --years 50
+uv run python -m kessler_sim.drag_demo --scenario catalogue --years 10
+uv run python -m kessler_sim.drag_demo --scenario catalogue --years 10 --no-stationkeeping
+uv run pytest tests/test_drag.py tests/test_stationkeeping.py -q
+```
+
+Domyślnie nieuszkodzone aktywne satelity idealnie kompensują opór (stała półoś wielka i mimośród); odłamki, śmieci i pozostałości po kolizjach pozostają pasywne. Użyj `--no-stationkeeping` do porównania z pierwotnym modelem pasywnym. To założenie bezterminowego działania, a nie model rzeczywistych czasów misji.
+
+Założenia, API Pythona i ograniczenia opisano w `docs/ATMOSPHERIC_DRAG.md`.
+
+### Podgląd F1 w Unity
+
+Zamiast zwykłego serwera uruchom osobny tryb odtwarzania:
+
+```bash
+uv run python -m kessler_sim.drag_preview --scenario reference --years 1
+uv run python -m kessler_sim.drag_preview --scenario catalogue --years 10
+uv run python -m kessler_sim.drag_preview --scenario catalogue --years 10 --no-stationkeeping
+```
+
+Każde polecenie to osobny przebieg; zatrzymaj poprzedni serwer przez Ctrl+C. Backend oblicza historię z góry, a Unity ją odtwarza. Przewijanie jest bezpieczne w obrębie horyzontu (do 50 lat). Tryb jest tylko do odczytu: nowe zderzenia i screening są wyłączone. `reference` pokazuje dwa odłamki na 400 i 800 km; istniejące scenariusze z kolizjami włączają opór od ostatniego zaplanowanego zderzenia. Zwykły serwer nadal używa dotychczasowej fizyki; oba serwery obsługują opcjonalną diagnostykę orbitalną.
+
+W F1-QA.2 zaznacz obiekt w dowolnym serwerze na żywo, aby zobaczyć średnie elipsy, propagowany tor na 1/3/6 okresów orbitalnych i próbkowaną historię. Podgląd drag dodatkowo pokazuje długoterminową prognozę wysokości oraz punkt pod obiektem w chwili usunięcia przez model. Nie jest to prognoza upadku. Zobacz `docs/ATMOSPHERIC_DRAG.md`.
+
 ## Szybki start z Unity
 
 ```bash
@@ -100,7 +129,7 @@ Jeden test jest oznaczony jako oczekiwana porażka: dokumentuje znane ograniczen
 ## Dokładność i ograniczenia
 
 - Pozycje zgadzają się z modelem SGP4 z dokładnością ok. 10 km na niskiej orbicie przez kilka dni (znacznie gorzej dla kilku bardzo wydłużonych orbit dalekiego kosmosu, które są poza zakresem projektu).
-- Zderzenia zachodzą tylko na żądanie (Twoje, scenariusza albo z listy bliskich przelotów); nic nie zderza się samo. Planowana jest długoterminowa kaskada ze statystycznie losowanymi zderzeniami przy prawdziwych rozmiarach obiektów.
+- W interaktywnym serwerze zderzenia zachodzą tylko na żądanie. Osobny moduł batch F2 losuje statystyczne zderzenia przy rzeczywistych rozmiarach; zapis pełnej historii kaskady do odtworzenia nie jest jeszcze zaimplementowany.
 - Masy i rozmiary obiektów katalogu są szacunkami zależnymi od typu obiektu.
 - W porównaniu z prawdziwymi odłamkami z 2009 i 2007 r.: płaszczyzny orbit się zgadzają, ale odrzuty fragmentów są za silne (chmury rozchodzą się szerzej niż w rzeczywistości), fragmenty nie podlegają oporowi atmosfery, a test na Fengyun‑1C daje za mało fragmentów. Szczegóły w `docs/VALIDATION.md`.
 
@@ -124,3 +153,27 @@ Te skrypty z wcześniejszych etapów projektu nadal działają; dwa pierwsze zas
 | `docs/UNITY_AUDIT_EN.md.old`, `docs/UNITY_AUDIT_PL.md.old` | Nieaktualne: przegląd starego prototypu Unity sprzed podłączenia do tego backendu |
 
 Wersja angielska tego pliku to `README.md`.
+
+### Eksperymentalne próbkowanie kolizji F2 (Cube Method)
+
+```sh
+uv run python -m kessler_sim.cascade --scenario catalogue --years 0.1 --seed 1 --output results/f2-smoke.json
+```
+
+Osobny moduł batch łączy opór atmosferyczny i probabilistyczne kolizje z rzeczywistymi promieniami. Domyślnie: kostki 10 km, jedna losowa próbka na dobę symulacji, losowo przesuwana siatka i jednodniowe wykluczenie świeżych odłamków tego samego zdarzenia. Postęp trafia na stderr; opcjonalny raport JSON zawiera statystyki, szereg czasowy i podsumowania statystycznych zdarzeń. `--help` opisuje opcje badania wrażliwości i miękkie limity populacji. Zobacz [metodę, parametry i ograniczenia](docs/CUBE_METHOD.md). Zapis kompletnego przebiegu do odtworzenia i jego wizualizacja w Unity to F3/F5 — jeszcze niezaimplementowane.
+
+### Odtwarzanie kaskady (F3)
+
+`uv run python -m kessler_sim.cascade --years 0.1 --seed 1 --replay --pause-at-events`
+oblicza przebieg, a następnie udostępnia go w Unity. Dodaj `--initial-impact`,
+aby rozpocząć od kontrolowanego hipotetycznego zderzenia. Zobacz
+[opis odtwarzania kaskady](docs/CASCADE_REPLAY.md): parametry, generacje,
+limity wydajności i ograniczenia modelu.
+
+### Interaktywny wybór trybu
+
+`uv run python -m kessler_sim.launcher` uruchamia menu kaskady, kolizji
+początkowej, próby kontrolnej, oporu i istniejących scenariuszy. Zatrzymaj
+poprzedni serwer; Ctrl+C podczas odtwarzania wraca do menu. Domyślna redukcja
+ryzyka aktywnych par w CLI kaskady wynosi eksperymentalne 90%; parametr
+`--active-pair-avoidance 0` odtwarza wcześniejsze ustawienia.

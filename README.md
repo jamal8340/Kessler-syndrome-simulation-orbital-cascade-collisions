@@ -24,6 +24,35 @@ uv sync          # optional: installs everything up front
 
 All commands below are run from this repository's folder.
 
+## Long-term drag (F1, experimental)
+
+The optional orbit-averaged drag model preserves orbital history and re-entry times. It is not enabled in the existing live server; it is intended for the future cascade batch runner. Run the two reference fragments or the full catalogue without collisions:
+
+```bash
+uv run python -m kessler_sim.drag_demo --years 50
+uv run python -m kessler_sim.drag_demo --scenario catalogue --years 10
+uv run python -m kessler_sim.drag_demo --scenario catalogue --years 10 --no-stationkeeping
+uv run pytest tests/test_drag.py tests/test_stationkeeping.py -q
+```
+
+By default, intact active satellites ideally compensate drag (constant orbital size and eccentricity); fragments, debris and remnants remain passive. Use `--no-stationkeeping` for the original all-passive comparison. This assumes indefinite operation, not realistic mission lifetimes.
+
+See `docs/ATMOSPHERIC_DRAG.md` for assumptions, the Python API, and limitations.
+
+### F1 preview in Unity
+
+Start the separate playback server instead of the ordinary server:
+
+```bash
+uv run python -m kessler_sim.drag_preview --scenario reference --years 1
+uv run python -m kessler_sim.drag_preview --scenario catalogue --years 10
+uv run python -m kessler_sim.drag_preview --scenario catalogue --years 10 --no-stationkeeping
+```
+
+Each command is a separate run; stop the preceding server with Ctrl+C. The backend precomputes the history, and Unity replays it. Seeking is bounded by the computed horizon (up to 50 years). Playback is read-only: new collisions and screening are disabled. `reference` shows two fragments at 400 and 800 km; existing collision scenarios enable drag from the last scheduled breakup. The ordinary server still uses its original physics; both servers support optional orbital diagnostics.
+
+In F1-QA.2, select an object in either live server to see its mean ellipses, a propagated 1/3/6-orbit track, and sampled orbital history. Drag preview additionally provides long-term altitude forecasts and the geographic subpoint at model removal. This is not an impact prediction. See `docs/ATMOSPHERIC_DRAG.md`.
+
 ## Quick start with Unity
 
 ```bash
@@ -100,7 +129,7 @@ One test is marked as an expected failure: it documents a known limitation of th
 ## Accuracy and limitations
 
 - Positions agree with the SGP4 model to about 10 km in low Earth orbit over several days (much worse for a few very elongated deep-space orbits, which are out of scope).
-- Collisions only happen when triggered (by you, by a scenario, or from the close-approach list); nothing collides by itself yet. A long-term cascade with statistically sampled collisions at real sizes is planned.
+- In the interactive server, collisions happen only when triggered. The separate F2 batch runner samples statistical collisions at real sizes; persistent cascade replay is not implemented yet.
 - Masses and sizes of catalogue objects are estimates by object type.
 - Compared with the real 2009 and 2007 debris: orbital planes match, but fragment kicks are too strong (clouds spread wider than in reality), fragments have no atmospheric drag, and the Fengyun‑1C test produces too few fragments. Details in `docs/VALIDATION.md`.
 
@@ -124,3 +153,26 @@ These scripts from earlier project stages still work; the first two are supersed
 | `docs/UNITY_AUDIT_EN.md.old`, `docs/UNITY_AUDIT_PL.md.old` | Outdated: review of the old Unity prototype, before it was connected to this backend |
 
 A Polish version of this file is `README_PL.md`.
+
+### Experimental F2 cube-method sampling
+
+```sh
+uv run python -m kessler_sim.cascade --scenario catalogue --years 0.1 --seed 1 --output results/f2-smoke.json
+```
+
+The separate batch runner combines drag and real-radius probabilistic collisions. Defaults: 10 km cubes, one random time sample per simulated day, randomly shifted grid and a one-day same-event sibling cooldown. Progress is printed to stderr; the optional JSON report contains statistics, a time series and statistical event summaries. Use `--help` for sensitivity options and soft population limits. See [method, parameters and limitations](docs/CUBE_METHOD.md). Saving a complete replay and displaying it in Unity is F3/F5, not yet implemented.
+
+### Cascade playback (F3)
+
+`uv run python -m kessler_sim.cascade --years 0.1 --seed 1 --replay --pause-at-events`
+computes a run then serves it to Unity. Add `--initial-impact` for a controlled
+hypothetical initial collision. See [cascade replay](docs/CASCADE_REPLAY.md)
+for options, ancestry, performance limits and model caveats.
+
+### Interactive backend selection
+
+`uv run python -m kessler_sim.launcher` opens the terminal menu for cascade,
+initial impact, control, drag and existing scenarios. Stop any previous server
+first. Ctrl+C returns from playback to the menu. Cascade CLI defaults to 90%
+experimental active-pair hazard reduction; use `--active-pair-avoidance 0`
+for the old baseline.
