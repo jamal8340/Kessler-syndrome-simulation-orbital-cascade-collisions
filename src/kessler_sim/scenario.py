@@ -7,6 +7,7 @@ A scenario is a JSON file (see ``scenarios/*.json``)::
       "catalogue": true,                     # load the shared dataset (its epoch is t = 0)
       "epoch_utc": "2009-02-10T16:46:00Z",   # required when "catalogue" is false
       "seed": 42, "l_min_m": 0.1, "max_fragments": 5000, "reentry_altitude_km": 150,
+      "hypervelocity_threshold_kms": 4.0,  # null disables the NASA SBM collision cap
       "objects": [                           # extra objects, defined by mean elements
         {"id": 24946, "name": "IRIDIUM 33", "category": "active", "mass_kg": 560,
          "radius_m": 1.2, "t_ref_s": 600,
@@ -77,11 +78,15 @@ def load_scenario(name_or_path) -> Simulation:
     path = resolve(name_or_path)
     spec = json.loads(path.read_text(encoding="utf-8"))
 
+    hypervelocity_threshold = spec.get(
+        "hypervelocity_threshold_kms", BreakupConfig.hypervelocity_threshold_kms)
     config = BreakupConfig(
         seed=int(spec.get("seed", BreakupConfig.seed)),
         l_min_m=float(spec.get("l_min_m", BreakupConfig.l_min_m)),
         max_fragments=int(spec.get("max_fragments", BreakupConfig.max_fragments)),
         reentry_altitude_km=float(spec.get("reentry_altitude_km", BreakupConfig.reentry_altitude_km)),
+        hypervelocity_threshold_kms=(
+            None if hypervelocity_threshold is None else float(hypervelocity_threshold)),
     )
 
     table = ObjectTable()

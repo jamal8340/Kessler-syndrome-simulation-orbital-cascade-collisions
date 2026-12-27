@@ -306,6 +306,27 @@ def test_available_scenarios():
         load_scenario("does_not_exist")
 
 
+def test_scenario_hypervelocity_threshold_is_configurable(tmp_path):
+    import json
+
+    spec = {
+        "name": "hypervelocity_cap_test",
+        "catalogue": False,
+        "epoch_utc": "2020-01-01T00:00:00Z",
+        "hypervelocity_threshold_kms": 2.5,
+        "objects": [],
+    }
+    path = tmp_path / "hypervelocity_cap_test.json"
+    path.write_text(json.dumps(spec), encoding="utf-8")
+    sim = load_scenario(path)
+    assert sim.config.hypervelocity_threshold_kms == pytest.approx(2.5)
+
+    spec["hypervelocity_threshold_kms"] = None
+    path.write_text(json.dumps(spec), encoding="utf-8")
+    sim = load_scenario(path)
+    assert sim.config.hypervelocity_threshold_kms is None
+
+
 def test_iridium_cosmos_scenario():
     sim = load_scenario("iridium_cosmos_2009")
     assert sim.epoch_utc.strftime("%Y-%m-%d %H:%M") == "2009-02-10 16:46"

@@ -16,6 +16,12 @@ AREA_COEFF = 0.540424               # A = 0.540424 * Lc^2   (Lc >= 1.67 mm)
 # delta v: log10(delta v[m/s]) ~ N(0.9*chi + 2.9, 0.4),  chi = log10(A/M)   (kolizja)
 DV_MU_SLOPE, DV_MU_OFFSET, DV_SIGMA = 0.9, 2.9, 0.4
 
+# NASA SBM 1998 Revision: hypervelocity-collision fragment delta-v is bounded
+# at approximately 1.3 times the impact velocity. The threshold is configurable
+# because the sound speed depends on the target/projectile material.
+HYPERVELOCITY_THRESHOLD_KMS = 4.0
+HYPERVELOCITY_DV_CAP_FACTOR = 1.3
+
 # A/M dla statku kosmicznego: kawałkami liniowe w lambda = log10(Lc)
 # (wartości na krańcach przedziałów, np.interp trzyma stałe wartości poza nimi)
 _AM_ALPHA = ([-1.95, 0.55], [0.0, 1.0])
@@ -49,6 +55,10 @@ class BreakupResult:
     dv_kinetic_fraction: float       # energia kinetyczna Δv / energia dostępna w układzie CM
 
     dv_energy_scale: float = 1.0     # global kick scaling after momentum correction
+    dv_cap_kms: float | None = None
+    dv_cap_applied: bool = False
+    dv_max_before_cap_kms: float = 0.0
+    dv_max_after_cap_kms: float = 0.0
 
     @property
     def n_fragments(self) -> int:
@@ -97,7 +107,36 @@ def sample_delta_v_kms(chi, rng):
     return d * speed_kms[:, None]
 
 
-def simulate_collision(a: Body, b: Body, l_min_m=L_MIN_DEFAULT_M, seed=None) -> BreakupResult:
+def _mass_centre_delta_v(dv, mass):
+    """Remove the mass-weighted mean so the fragment cloud has zero net kick momentum."""
+    dv = np.asarray(dv, dtype=float).copy()
+    mass = np.asarray(mass, dtype=float)
+    if len(dv) and float(np.sum(mass)) > 0.0:
+        dv -= np.sum(mass[:, None] * dv, axis=0) / np.sum(mass)
+    return dv
+
+
+def _cap_delta_v(dv, mass, cap_kms):
+    """Cap kick magnitudes while retaining zero mass-weighted kick momentum."""
+    dv = _mass_centre_delta_v(dv, mass)
+    before = float(np.linalg.norm(dv, axis=1).max()) if len(dv) else 0.0
+    if cap_kms is None or before <= cap_kms:
+        return dv, False, before, before
+
+    speed = np.linalg.norm(dv, axis=1)
+    factors = np.minimum(1.0, cap_kms / np.maximum(speed, np.finfo(float).tiny))
+    dv = _mass_centre_delta_v(dv * factors[:, None], mass)
+    after = float(np.linalg.norm(dv, axis=1).max()) if len(dv) else 0.0
+    # Recentring the individually clipped vectors can move a few of them over
+    # the envelope. A common final contraction restores the cap and zero momentum.
+    if after > cap_kms:
+        dv *= cap_kms / after
+    after = float(np.linalg.norm(dv, axis=1).max()) if len(dv) else 0.0
+    return dv, True, before, after
+
+
+def simulate_collision(a: Body, b: Body, l_min_m=L_MIN_DEFAULT_M, seed=None, *,
+                       hypervelocity_threshold_kms=HYPERVELOCITY_THRESHOLD_KMS) -> BreakupResult:
     rng = np.random.default_rng(seed)
 
     target, projectile = (a, b) if a.mass_kg >= b.mass_kg else (b, a)
@@ -109,6 +148,15 @@ def simulate_collision(a: Body, b: Body, l_min_m=L_MIN_DEFAULT_M, seed=None) -> 
 
     energy_j, emr, cata = collision_energetics(target.mass_kg, projectile.mass_kg, v_rel)
     m_inv = mass_involved(target.mass_kg, projectile.mass_kg, v_rel, cata)
+    if hypervelocity_threshold_kms is not None:
+        hypervelocity_threshold_kms = float(hypervelocity_threshold_kms)
+        if not np.isfinite(hypervelocity_threshold_kms) or hypervelocity_threshold_kms <= 0.0:
+            raise ValueError("hypervelocity_threshold_kms must be positive and finite, or None")
+    dv_cap_kms = (
+        HYPERVELOCITY_DV_CAP_FACTOR * v_rel
+        if hypervelocity_threshold_kms is not None and v_rel > hypervelocity_threshold_kms
+        else None
+    )
     # budżet masy: katastrofa -> cała masa; inaczej nie więcej niż masa celu
     budget = m_tot if cata else min(m_inv, target.mass_kg)
 
@@ -119,7 +167,8 @@ def simulate_collision(a: Body, b: Body, l_min_m=L_MIN_DEFAULT_M, seed=None) -> 
     empty = np.empty(0)
     if n == 0 or l_max <= l_min_m:
         return BreakupResult(cata, energy_j, emr, m_inv, budget, n, empty, empty, empty,
-                             np.empty((0, 3)), m_tot, v_cm.copy(), v_cm, 0.0)
+                             np.empty((0, 3)), m_tot, v_cm.copy(), v_cm, 0.0,
+                             dv_cap_kms=dv_cap_kms)
 
     lc = sample_lengths(n, l_min_m, l_max, rng)
     chi = sample_log_area_to_mass(lc, rng)
@@ -133,8 +182,7 @@ def simulate_collision(a: Body, b: Body, l_min_m=L_MIN_DEFAULT_M, seed=None) -> 
     lc, chi, mass = lc[keep], chi[keep], mass[keep]
 
     dv = sample_delta_v_kms(chi, rng)
-    if len(mass):
-        dv -= (mass[:, None] * dv).sum(axis=0) / mass.sum()   # zachowanie pędu
+    dv, cap_applied, max_before_cap, _ = _cap_delta_v(dv, mass, dv_cap_kms)
     ke_dv = 0.5 * float(np.sum(mass * (np.linalg.norm(dv, axis=1) * 1000.0) ** 2))
     mu_red = target.mass_kg * projectile.mass_kg / m_tot
     ke_cm = 0.5 * mu_red * (v_rel * 1000.0) ** 2
@@ -147,6 +195,7 @@ def simulate_collision(a: Body, b: Body, l_min_m=L_MIN_DEFAULT_M, seed=None) -> 
         energy_scale = float(np.sqrt((1.0 - 1e-12) * ke_cm / ke_dv))
         dv *= energy_scale
         ke_dv = 0.5 * float(np.sum(mass * (np.linalg.norm(dv, axis=1) * 1000.0) ** 2))
+    max_after_cap = float(np.linalg.norm(dv, axis=1).max()) if len(dv) else 0.0
     velocity = v_cm + dv
 
     return BreakupResult(
@@ -155,5 +204,7 @@ def simulate_collision(a: Body, b: Body, l_min_m=L_MIN_DEFAULT_M, seed=None) -> 
         lc_m=lc, am_m2_per_kg=10.0 ** chi, mass_kg=mass, velocity_kms=velocity,
         remnant_mass_kg=m_tot - float(mass.sum()), remnant_velocity_kms=v_cm.copy(),
         v_cm_kms=v_cm, dv_kinetic_fraction=ke_dv / ke_cm if ke_cm > 0 else 0.0,
-        dv_energy_scale=energy_scale,
+        dv_energy_scale=energy_scale, dv_cap_kms=dv_cap_kms,
+        dv_cap_applied=cap_applied, dv_max_before_cap_kms=max_before_cap,
+        dv_max_after_cap_kms=max_after_cap,
     )

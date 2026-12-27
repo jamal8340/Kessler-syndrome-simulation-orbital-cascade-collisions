@@ -1,0 +1,10 @@
+{
+    "name":  "catalogue_full",
+    "description":  "Expanded local GP/OMM + SATCAT snapshot. Requires local import; baseline catalogue is unchanged.",
+    "full_catalogue":  true,
+    "seed":  42,
+    "l_min_m":  0.1,
+    "max_fragments":  5000,
+    "reentry_altitude_km":  150,
+    "hypervelocity_threshold_kms":  null
+}
