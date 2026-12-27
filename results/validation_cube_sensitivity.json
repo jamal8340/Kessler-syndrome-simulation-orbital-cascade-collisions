@@ -1,0 +1,622 @@
+{
+  "horizon_days": 30.0,
+  "n_seeds": 5,
+  "variants": [
+    {
+      "label": "cube=5km, 1d, random, lin",
+      "config": {
+        "cube_km": 5.0,
+        "step_s": 86400.0,
+        "grid": "random",
+        "probability": "linear",
+        "active_pair_avoidance": 0.0
+      },
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "expected_intensity_mean": 2.125295350624665,
+      "expected_intensity_std": 0.2722354101361447,
+      "annualized_rate_mean": 25.8754708938553,
+      "annualized_rate_std": 3.3144661184075614,
+      "total_observed_collisions": 13,
+      "total_saturated_pairs": 0,
+      "mean_candidate_pairs": 977.2,
+      "mean_runtime_s": 1.2354718399932607,
+      "runs": [
+        {
+          "seed": 1,
+          "expected_intensity": 2.6276946722603327,
+          "expected_collisions": 2.6276946722603327,
+          "secondary_collisions": 2,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 983,
+          "runtime_s": 1.3619091999717057
+        },
+        {
+          "seed": 2,
+          "expected_intensity": 1.9544704176102017,
+          "expected_collisions": 1.9544704176102017,
+          "secondary_collisions": 4,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 976,
+          "runtime_s": 1.30133869999554
+        },
+        {
+          "seed": 3,
+          "expected_intensity": 1.8314473499889263,
+          "expected_collisions": 1.8314473499889263,
+          "secondary_collisions": 2,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 979,
+          "runtime_s": 1.1347396000055596
+        },
+        {
+          "seed": 4,
+          "expected_intensity": 2.137384288123669,
+          "expected_collisions": 2.137384288123669,
+          "secondary_collisions": 2,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 956,
+          "runtime_s": 1.149830300011672
+        },
+        {
+          "seed": 5,
+          "expected_intensity": 2.0754800251401946,
+          "expected_collisions": 2.0754800251401946,
+          "secondary_collisions": 3,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 992,
+          "runtime_s": 1.2295413999818265
+        }
+      ]
+    },
+    {
+      "label": "cube=10km, 1d, random, lin",
+      "config": {
+        "cube_km": 10.0,
+        "step_s": 86400.0,
+        "grid": "random",
+        "probability": "linear",
+        "active_pair_avoidance": 0.0
+      },
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "expected_intensity_mean": 1.5442183259545197,
+      "expected_intensity_std": 0.2447425950461442,
+      "annualized_rate_mean": 18.80085811849628,
+      "annualized_rate_std": 2.9797410946868053,
+      "total_observed_collisions": 7,
+      "total_saturated_pairs": 0,
+      "mean_candidate_pairs": 1243.2,
+      "mean_runtime_s": 0.8805512799997814,
+      "runs": [
+        {
+          "seed": 1,
+          "expected_intensity": 1.9124720704595608,
+          "expected_collisions": 1.9124720704595608,
+          "secondary_collisions": 2,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1246,
+          "runtime_s": 1.1013769999844953
+        },
+        {
+          "seed": 2,
+          "expected_intensity": 1.6764750972246314,
+          "expected_collisions": 1.6764750972246314,
+          "secondary_collisions": 1,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1261,
+          "runtime_s": 0.7044254000065848
+        },
+        {
+          "seed": 3,
+          "expected_intensity": 1.173777865567452,
+          "expected_collisions": 1.173777865567452,
+          "secondary_collisions": 3,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1227,
+          "runtime_s": 1.0900409999885596
+        },
+        {
+          "seed": 4,
+          "expected_intensity": 1.4979818476022952,
+          "expected_collisions": 1.4979818476022952,
+          "secondary_collisions": 1,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1246,
+          "runtime_s": 0.8719426000025123
+        },
+        {
+          "seed": 5,
+          "expected_intensity": 1.4603847489186597,
+          "expected_collisions": 1.4603847489186597,
+          "secondary_collisions": 0,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1236,
+          "runtime_s": 0.6349704000167549
+        }
+      ]
+    },
+    {
+      "label": "cube=20km, 1d, random, lin",
+      "config": {
+        "cube_km": 20.0,
+        "step_s": 86400.0,
+        "grid": "random",
+        "probability": "linear",
+        "active_pair_avoidance": 0.0
+      },
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "expected_intensity_mean": 0.9643029424044661,
+      "expected_intensity_std": 0.06108326957622585,
+      "annualized_rate_mean": 11.740388323774377,
+      "annualized_rate_std": 0.7436888070905494,
+      "total_observed_collisions": 5,
+      "total_saturated_pairs": 0,
+      "mean_candidate_pairs": 1993.0,
+      "mean_runtime_s": 0.8259129600017332,
+      "runs": [
+        {
+          "seed": 1,
+          "expected_intensity": 1.0140636512511334,
+          "expected_collisions": 1.0140636512511334,
+          "secondary_collisions": 2,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 2103,
+          "runtime_s": 1.024735699989833
+        },
+        {
+          "seed": 2,
+          "expected_intensity": 1.0359728244351636,
+          "expected_collisions": 1.0359728244351636,
+          "secondary_collisions": 2,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 2076,
+          "runtime_s": 1.0795503000263125
+        },
+        {
+          "seed": 3,
+          "expected_intensity": 0.8620491327744421,
+          "expected_collisions": 0.8620491327744421,
+          "secondary_collisions": 0,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1898,
+          "runtime_s": 0.6129006000119261
+        },
+        {
+          "seed": 4,
+          "expected_intensity": 0.9405122117969211,
+          "expected_collisions": 0.9405122117969211,
+          "secondary_collisions": 0,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1922,
+          "runtime_s": 0.610895799996797
+        },
+        {
+          "seed": 5,
+          "expected_intensity": 0.9689168917646702,
+          "expected_collisions": 0.9689168917646702,
+          "secondary_collisions": 1,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1966,
+          "runtime_s": 0.8014823999837972
+        }
+      ]
+    },
+    {
+      "label": "cube=10km, 6h, random, lin",
+      "config": {
+        "cube_km": 10.0,
+        "step_s": 21600.0,
+        "grid": "random",
+        "probability": "linear",
+        "active_pair_avoidance": 0.0
+      },
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "expected_intensity_mean": 1.2892155535474359,
+      "expected_intensity_std": 0.11827553620860587,
+      "annualized_rate_mean": 15.696199364440034,
+      "annualized_rate_std": 1.440004653339777,
+      "total_observed_collisions": 1,
+      "total_saturated_pairs": 0,
+      "mean_candidate_pairs": 4844.2,
+      "mean_runtime_s": 2.259232999989763,
+      "runs": [
+        {
+          "seed": 1,
+          "expected_intensity": 1.2988963673314387,
+          "expected_collisions": 1.2988963673314387,
+          "secondary_collisions": 1,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 4887,
+          "runtime_s": 2.454031399975065
+        },
+        {
+          "seed": 2,
+          "expected_intensity": 1.1289310513629998,
+          "expected_collisions": 1.1289310513629998,
+          "secondary_collisions": 0,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 4771,
+          "runtime_s": 2.1876919000060298
+        },
+        {
+          "seed": 3,
+          "expected_intensity": 1.3256716693800743,
+          "expected_collisions": 1.3256716693800743,
+          "secondary_collisions": 0,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 4833,
+          "runtime_s": 2.2019312999909744
+        },
+        {
+          "seed": 4,
+          "expected_intensity": 1.4810424288274124,
+          "expected_collisions": 1.4810424288274124,
+          "secondary_collisions": 0,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 4934,
+          "runtime_s": 2.2067535999813117
+        },
+        {
+          "seed": 5,
+          "expected_intensity": 1.2115362508352545,
+          "expected_collisions": 1.2115362508352545,
+          "secondary_collisions": 0,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 4796,
+          "runtime_s": 2.2457567999954335
+        }
+      ]
+    },
+    {
+      "label": "cube=10km, 5d, random, lin",
+      "config": {
+        "cube_km": 10.0,
+        "step_s": 432000.0,
+        "grid": "random",
+        "probability": "linear",
+        "active_pair_avoidance": 0.0
+      },
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "expected_intensity_mean": 1.8298141126288585,
+      "expected_intensity_std": 0.27769475793552306,
+      "annualized_rate_mean": 22.277986821256356,
+      "annualized_rate_std": 3.3809336778649945,
+      "total_observed_collisions": 13,
+      "total_saturated_pairs": 0,
+      "mean_candidate_pairs": 252.0,
+      "mean_runtime_s": 0.4688544400036335,
+      "runs": [
+        {
+          "seed": 1,
+          "expected_intensity": 2.222074827975985,
+          "expected_collisions": 2.222074827975985,
+          "secondary_collisions": 3,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 248,
+          "runtime_s": 0.5411596999620087
+        },
+        {
+          "seed": 2,
+          "expected_intensity": 2.057414851096953,
+          "expected_collisions": 2.057414851096953,
+          "secondary_collisions": 4,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 243,
+          "runtime_s": 0.5069153000367805
+        },
+        {
+          "seed": 3,
+          "expected_intensity": 1.437422937278691,
+          "expected_collisions": 1.437422937278691,
+          "secondary_collisions": 2,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 255,
+          "runtime_s": 0.49173060001339763
+        },
+        {
+          "seed": 4,
+          "expected_intensity": 1.7106416172689487,
+          "expected_collisions": 1.7106416172689487,
+          "secondary_collisions": 3,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 261,
+          "runtime_s": 0.5393076000036672
+        },
+        {
+          "seed": 5,
+          "expected_intensity": 1.7215163295237148,
+          "expected_collisions": 1.7215163295237148,
+          "secondary_collisions": 1,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 253,
+          "runtime_s": 0.2651590000023134
+        }
+      ]
+    },
+    {
+      "label": "cube=10km, 1d, random, pois",
+      "config": {
+        "cube_km": 10.0,
+        "step_s": 86400.0,
+        "grid": "random",
+        "probability": "poisson",
+        "active_pair_avoidance": 0.0
+      },
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "expected_intensity_mean": 1.5442183259545197,
+      "expected_intensity_std": 0.2447425950461442,
+      "annualized_rate_mean": 18.80085811849628,
+      "annualized_rate_std": 2.9797410946868053,
+      "total_observed_collisions": 7,
+      "total_saturated_pairs": 0,
+      "mean_candidate_pairs": 1243.2,
+      "mean_runtime_s": 1.1299240399850532,
+      "runs": [
+        {
+          "seed": 1,
+          "expected_intensity": 1.9124720704595608,
+          "expected_collisions": 1.8890167440401355,
+          "secondary_collisions": 2,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1246,
+          "runtime_s": 1.1010094999801368
+        },
+        {
+          "seed": 2,
+          "expected_intensity": 1.6764750972246314,
+          "expected_collisions": 1.6562787354903628,
+          "secondary_collisions": 1,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1261,
+          "runtime_s": 0.7170327000203542
+        },
+        {
+          "seed": 3,
+          "expected_intensity": 1.173777865567452,
+          "expected_collisions": 1.159603756605951,
+          "secondary_collisions": 3,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1227,
+          "runtime_s": 1.9119336999719962
+        },
+        {
+          "seed": 4,
+          "expected_intensity": 1.4979818476022952,
+          "expected_collisions": 1.4800933389471524,
+          "secondary_collisions": 1,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1246,
+          "runtime_s": 1.3085688999854028
+        },
+        {
+          "seed": 5,
+          "expected_intensity": 1.4603847489186597,
+          "expected_collisions": 1.4439466503332599,
+          "secondary_collisions": 0,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1236,
+          "runtime_s": 0.6110753999673761
+        }
+      ]
+    },
+    {
+      "label": "cube=10km, 1d, fixed, lin",
+      "config": {
+        "cube_km": 10.0,
+        "step_s": 86400.0,
+        "grid": "fixed",
+        "probability": "linear",
+        "active_pair_avoidance": 0.0
+      },
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "expected_intensity_mean": 1.3899723184908108,
+      "expected_intensity_std": 0.1859458907993118,
+      "annualized_rate_mean": 16.92291297762562,
+      "annualized_rate_std": 2.263891220481621,
+      "total_observed_collisions": 4,
+      "total_saturated_pairs": 0,
+      "mean_candidate_pairs": 1219.4,
+      "mean_runtime_s": 0.7749912199913525,
+      "runs": [
+        {
+          "seed": 1,
+          "expected_intensity": 1.6998995655931397,
+          "expected_collisions": 1.6998995655931397,
+          "secondary_collisions": 2,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1271,
+          "runtime_s": 1.0016349999932572
+        },
+        {
+          "seed": 2,
+          "expected_intensity": 1.468449150052559,
+          "expected_collisions": 1.468449150052559,
+          "secondary_collisions": 2,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1223,
+          "runtime_s": 1.0737208999926224
+        },
+        {
+          "seed": 3,
+          "expected_intensity": 1.2804167951496574,
+          "expected_collisions": 1.2804167951496574,
+          "secondary_collisions": 0,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1176,
+          "runtime_s": 0.6012776999850757
+        },
+        {
+          "seed": 4,
+          "expected_intensity": 1.3500095631381146,
+          "expected_collisions": 1.3500095631381146,
+          "secondary_collisions": 0,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1221,
+          "runtime_s": 0.6008176000323147
+        },
+        {
+          "seed": 5,
+          "expected_intensity": 1.1510865185205834,
+          "expected_collisions": 1.1510865185205834,
+          "secondary_collisions": 0,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1206,
+          "runtime_s": 0.597504899953492
+        }
+      ]
+    },
+    {
+      "label": "cube=10km, 1d, avoid=0.9",
+      "config": {
+        "cube_km": 10.0,
+        "step_s": 86400.0,
+        "grid": "random",
+        "probability": "linear",
+        "active_pair_avoidance": 0.9
+      },
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "expected_intensity_mean": 0.15783999506957444,
+      "expected_intensity_std": 0.0222907342505296,
+      "annualized_rate_mean": 1.9217019399720687,
+      "annualized_rate_std": 0.271389689500198,
+      "total_observed_collisions": 1,
+      "total_saturated_pairs": 0,
+      "mean_candidate_pairs": 1231.6,
+      "mean_runtime_s": 0.900795380002819,
+      "runs": [
+        {
+          "seed": 1,
+          "expected_intensity": 0.19114394053115902,
+          "expected_collisions": 0.19114394053115902,
+          "secondary_collisions": 0,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1231,
+          "runtime_s": 0.5964490000042133
+        },
+        {
+          "seed": 2,
+          "expected_intensity": 0.17252369453196553,
+          "expected_collisions": 0.17252369453196553,
+          "secondary_collisions": 0,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1252,
+          "runtime_s": 0.6241895999992266
+        },
+        {
+          "seed": 3,
+          "expected_intensity": 0.1262204576457403,
+          "expected_collisions": 0.1262204576457403,
+          "secondary_collisions": 0,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1193,
+          "runtime_s": 1.0857910999911837
+        },
+        {
+          "seed": 4,
+          "expected_intensity": 0.153252310006339,
+          "expected_collisions": 0.153252310006339,
+          "secondary_collisions": 1,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1246,
+          "runtime_s": 1.5531584999989718
+        },
+        {
+          "seed": 5,
+          "expected_intensity": 0.1460595726326683,
+          "expected_collisions": 0.1460595726326683,
+          "secondary_collisions": 0,
+          "saturated_pairs": 0,
+          "conflict_rejections": 0,
+          "candidate_pairs": 1236,
+          "runtime_s": 0.6443887000204995
+        }
+      ]
+    }
+  ]
+}

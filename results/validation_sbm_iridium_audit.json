@@ -1,0 +1,50 @@
+{
+  "n_seeds": 20,
+  "scenario_params": {
+    "altitude_km": 789.0,
+    "v_rel_kms": 11.7,
+    "mass_iridium_kg": 560.0,
+    "mass_cosmos_kg": 900.0,
+    "l_min_m": 0.1
+  },
+  "nasa_literature_2009": {
+    "altitude_km": 789.0,
+    "v_rel_kms": 11.7,
+    "mass_iridium_kg": 560.0,
+    "mass_cosmos_kg": 950.0,
+    "catalogued_fragments_ge_10cm_total_range": [
+      1800,
+      2296
+    ],
+    "catalogued_iridium_approx": 628,
+    "catalogued_cosmos_approx": 1668,
+    "source": "NASA Orbital Debris Quarterly News (2009-2010) / Kelso (2009)"
+  },
+  "real_tle_2026": {
+    "iridium_count": 109,
+    "cosmos_count": 581,
+    "iridium_inc_mean_deg": 86.32975779816512,
+    "cosmos_inc_mean_deg": 74.00671239242686,
+    "iridium_apogee_above_1500_frac": 0.0,
+    "cosmos_apogee_above_1500_frac": 0.0068846815834767644
+  },
+  "simulated_ensemble": {
+    "sbm_formula_n_expected": 1211,
+    "sbm_raw_kept_mean": 1209.3,
+    "sbm_raw_kept_std": 1.3076696830622019,
+    "in_orbit_total_mean": 1092.0,
+    "in_orbit_total_std": 10.014988766843425,
+    "in_orbit_iridium_mean": 543.75,
+    "in_orbit_cosmos_mean": 548.25,
+    "reentered_immediately_mean": 117.0,
+    "escaped_immediately_mean": 0.3,
+    "dv_median_kms_mean": 0.1109310007663672,
+    "dv_p95_kms_mean": 0.8166577980346302,
+    "dv_max_kms_overall": 10.32961223484353,
+    "dv_above_1kms_fraction": 0.03568433558572655,
+    "seeds_with_dv_above_20kms": 0,
+    "pooled_dv_p50_kms": 0.11050217550480045,
+    "pooled_dv_p95_kms": 0.8196227465634229,
+    "pooled_dv_p99_kms": 1.8127857754035022
+  }
+}
