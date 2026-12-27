@@ -14,7 +14,24 @@ from .breakup import FRAGMENT_ID_BASE
 DEFAULT_FULL_CATALOGUE = PROJECT_ROOT / "data/local/full_catalogue/catalogue_full.json"
 
 
-def load_full_catalogue(dataset: Path = DEFAULT_FULL_CATALOGUE, table: ObjectTable | None = None):
+def maneuverability_flags(rows, unknown_propulsion="assumed"):
+    """Two sensitivity endpoints, not independently verified propulsion status.
+
+    Keep active status, physical properties and orbital elements unchanged. GCAT
+    enrichment intentionally preserves object_type even when it supplies mass.
+    """
+    if unknown_propulsion not in {"assumed", "passive"}:
+        raise ValueError("unknown_propulsion must be assumed or passive")
+    return [o["maneuverable"] and not (
+        unknown_propulsion == "passive"
+        and o["category"] == "active"
+        and o.get("object_class") == "active_payload"
+        and o.get("object_type") == "payload_unknown"
+    ) for o in rows]
+
+
+def load_full_catalogue(dataset: Path = DEFAULT_FULL_CATALOGUE, table: ObjectTable | None = None,
+                        *, unknown_propulsion="assumed"):
     path = Path(dataset)
     if not path.is_file():
         raise FileNotFoundError(f"Missing local GP snapshot: {path}. Run src/data_pipeline/import_full_catalogue.py first.")
@@ -42,5 +59,5 @@ def load_full_catalogue(dataset: Path = DEFAULT_FULL_CATALOGUE, table: ObjectTab
     table = table if table is not None else ObjectTable()
     table.add(ids=ids, names=[o["name"] for o in rows], category=categories,
               mass_kg=mass, radius_m=radius, am_m2_per_kg=am, elements=orbits.Elements(*el.T),
-              t_ref=0., maneuverable=[o["maneuverable"] for o in rows])
+              t_ref=0., maneuverable=maneuverability_flags(rows, unknown_propulsion))
     return table, epoch, CatalogueLoadReport(dataset_objects=len(rows), loaded=len(rows))

@@ -1,0 +1,10 @@
+{
+    "name": "catalogue_full_conservative",
+    "description": "Full catalogue: unknown payload propulsion treated as unavailable for sensitivity analysis; not a failure event.",
+    "full_catalogue": true,
+    "unknown_propulsion": "passive",
+    "seed": 42,
+    "l_min_m": 0.1,
+    "max_fragments": 5000,
+    "reentry_altitude_km": 150
+}

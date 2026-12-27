@@ -90,7 +90,8 @@ def load_scenario(name_or_path) -> Simulation:
         if spec.get("catalogue", False):
             raise ValueError("choose either the baseline or the full catalogue")
         from .full_catalogue import load_full_catalogue
-        _, epoch_jd, report = load_full_catalogue(table=table)
+        _, epoch_jd, report = load_full_catalogue(
+            table=table, unknown_propulsion=spec.get("unknown_propulsion", "assumed"))
     elif spec.get("catalogue", False):
         _, epoch_jd, report = load_catalogue(table=table)
     else:
