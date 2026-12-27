@@ -177,15 +177,32 @@ def test_bigger_impact_gives_more_fragments():
     assert fast.n_expected > slow.n_expected
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "Znany problem modelu: rozkład dv w NASA SBM nie zależy od energii zderzenia, więc dla "
-    "słabych zderzeń niekatastroficznych energia kinetyczna fragmentów może przekroczyć "
-    "energię dostępną w układzie środka masy."))
 def test_energy_not_exceeded_for_weak_non_catastrophic_impact():
     # 4 g w 15 kg przy 7 km/s; występuje dla ~3 na 2000 ziaren (tu seed=18 -> ~1.6x)
     target = fr.Body(15.0, 0.5, (7.0, 0.0, 0.0))
     projectile = fr.Body(0.004, 0.06, (0.0, 0.0, 0.0))
     r = fr.simulate_collision(target, projectile, seed=18)
+    assert r.dv_kinetic_fraction <= 1.0
+    assert 0.0 < r.dv_energy_scale < 1.0
+    assert np.allclose(_momentum(r), 15.0 * np.array(target.velocity_kms), atol=1e-10)
+
+
+@pytest.mark.parametrize("seed", [0, 1, 8, 18, 42, 99, 123, 199, 499])
+def test_weak_impact_energy_recomputed_from_velocities(seed):
+    a = fr.Body(15.0, 0.5, (7.0, 0.0, 0.0))
+    b = fr.Body(0.004, 0.06, (0.0, 0.0, 0.0))
+    r = fr.simulate_collision(a, b, seed=seed)
+    incoming = 0.5 * a.mass_kg * b.mass_kg / (a.mass_kg + b.mass_kg) * 7000.0**2
+    outgoing = 0.5 * np.sum(r.mass_kg[:, None] * ((r.velocity_kms - r.v_cm_kms) * 1000.0)**2)
+    assert outgoing <= incoming * (1.0 + 1e-12)
+    assert r.dv_kinetic_fraction == pytest.approx(outgoing / incoming)
+    assert 0.0 <= r.dv_energy_scale <= 1.0
+    assert np.allclose(_momentum(r), [105., 0., 0.], atol=1e-10)
+
+
+def test_energy_limit_does_not_change_nominal_iridium_case():
+    r = run(seed=8)
+    assert r.dv_energy_scale == 1.0
     assert r.dv_kinetic_fraction < 1.0
 
 

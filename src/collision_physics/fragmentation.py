@@ -48,6 +48,8 @@ class BreakupResult:
     v_cm_kms: np.ndarray
     dv_kinetic_fraction: float       # energia kinetyczna Δv / energia dostępna w układzie CM
 
+    dv_energy_scale: float = 1.0     # global kick scaling after momentum correction
+
     @property
     def n_fragments(self) -> int:
         return len(self.mass_kg)
@@ -133,11 +135,19 @@ def simulate_collision(a: Body, b: Body, l_min_m=L_MIN_DEFAULT_M, seed=None) -> 
     dv = sample_delta_v_kms(chi, rng)
     if len(mass):
         dv -= (mass[:, None] * dv).sum(axis=0) / mass.sum()   # zachowanie pędu
-    velocity = v_cm + dv
-
     ke_dv = 0.5 * float(np.sum(mass * (np.linalg.norm(dv, axis=1) * 1000.0) ** 2))
     mu_red = target.mass_kg * projectile.mass_kg / m_tot
     ke_cm = 0.5 * mu_red * (v_rel * 1000.0) ** 2
+    # SBM samples kicks empirically, independently of the available impact energy.
+    # Contract all momentum-centred kicks together only when the CM budget is
+    # exceeded. A tiny numerical margin avoids rounding above the ceiling.
+    # This preserves masses, directions and zero total kick momentum.
+    energy_scale = 1.0
+    if ke_dv > ke_cm:
+        energy_scale = float(np.sqrt((1.0 - 1e-12) * ke_cm / ke_dv))
+        dv *= energy_scale
+        ke_dv = 0.5 * float(np.sum(mass * (np.linalg.norm(dv, axis=1) * 1000.0) ** 2))
+    velocity = v_cm + dv
 
     return BreakupResult(
         catastrophic=cata, energy_j=energy_j, emr_jg=emr,
@@ -145,4 +155,5 @@ def simulate_collision(a: Body, b: Body, l_min_m=L_MIN_DEFAULT_M, seed=None) -> 
         lc_m=lc, am_m2_per_kg=10.0 ** chi, mass_kg=mass, velocity_kms=velocity,
         remnant_mass_kg=m_tot - float(mass.sum()), remnant_velocity_kms=v_cm.copy(),
         v_cm_kms=v_cm, dv_kinetic_fraction=ke_dv / ke_cm if ke_cm > 0 else 0.0,
+        dv_energy_scale=energy_scale,
     )
