@@ -92,6 +92,7 @@ class BreakupEvent:
     untracked_parent_velocity_kms: np.ndarray | None = field(repr=False)
     assignment_untracked_count: int
     cm_momentum_error_kg_kms: float
+    delta_v_diagnostics: dict = field(default_factory=dict)
 
     @property
     def n_fragments(self) -> int:
@@ -127,6 +128,7 @@ class BreakupEvent:
             "cloud_bulk_scale": self.cloud_bulk_scale,
             "assignment_untracked_count": self.assignment_untracked_count,
             "cm_momentum_error_kg_kms": self.cm_momentum_error_kg_kms,
+            "delta_v_diagnostics": self.delta_v_diagnostics,
             "largest_fragment_mass_kg": float(self.fragment_mass_kg[largest]) if largest is not None else None,
             "largest_fragment_lc_m": float(self.fragment_lc_m[largest]) if largest is not None else None,
             "seed": self.seed,
@@ -167,6 +169,64 @@ def _assign_to_parents(masses, budget_a, budget_b):
 
 def _kinetic_j(masses, relative_velocity_kms):
     return 0.5e6 * float(np.sum(masses * np.sum(relative_velocity_kms ** 2, axis=1)))
+
+
+def _speed_statistics(vectors_kms, masses_kg):
+    """Compact speed distribution in m/s, including a mass-weighted RMS."""
+    vectors = np.asarray(vectors_kms, dtype=float)
+    masses = np.asarray(masses_kg, dtype=float)
+    speeds = np.linalg.norm(vectors, axis=1) * 1000.0
+    if not len(speeds):
+        return {"count": 0, "p50_mps": None, "p90_mps": None, "p95_mps": None,
+                "p99_mps": None, "max_mps": None, "mass_weighted_rms_mps": None}
+    q50, q90, q95, q99 = np.quantile(speeds, [0.50, 0.90, 0.95, 0.99])
+    weighted_rms = float(np.sqrt(np.average(speeds ** 2, weights=masses))) if masses.sum() > 0 else None
+    return {"count": int(len(speeds)), "p50_mps": float(q50), "p90_mps": float(q90),
+            "p95_mps": float(q95), "p99_mps": float(q99), "max_mps": float(speeds.max()),
+            "mass_weighted_rms_mps": weighted_rms}
+
+
+def _delta_v_diagnostics(kicks_kms, fragment_delta_v_kms, masses_kg, am_m2_per_kg,
+                         energy_cm_j, sbm_energy_scale, *, catastrophic):
+    """Summarise post-adjustment kicks without serialising per-fragment arrays.
+
+    ``kicks_kms`` is measured relative to each fragment cloud's bulk centre.
+    ``fragment_delta_v_kms`` preserves the event's established wire semantics:
+    relative to the original parent for catastrophic events, and to the CM for
+    non-catastrophic events.
+    """
+    kicks = np.asarray(kicks_kms, dtype=float)
+    delta_v = np.asarray(fragment_delta_v_kms, dtype=float)
+    masses = np.asarray(masses_kg, dtype=float)
+    am = np.asarray(am_m2_per_kg, dtype=float)
+    speed_kms = np.linalg.norm(kicks, axis=1)
+    positive = speed_kms > 0
+    if positive.any():
+        chi = np.log10(am[positive])
+        residual = ((np.log10(speed_kms[positive] * 1000.0)
+                     - (fr.DV_MU_SLOPE * chi + fr.DV_MU_OFFSET)) / fr.DV_SIGMA)
+        directions = kicks[positive] / speed_kms[positive, None]
+        residual_summary = {"count": int(len(residual)), "mean": float(np.mean(residual)),
+                            "std": float(np.std(residual)), "p05": float(np.quantile(residual, .05)),
+                            "p50": float(np.quantile(residual, .50)),
+                            "p95": float(np.quantile(residual, .95))}
+        direction_resultant = float(np.linalg.norm(np.mean(directions, axis=0)))
+    else:
+        residual_summary = {"count": 0, "mean": None, "std": None,
+                            "p05": None, "p50": None, "p95": None}
+        direction_resultant = None
+    kick_energy = _kinetic_j(masses, kicks)
+    return {
+        "kick_definition": "post-cloud-centering and post-energy-budget velocity relative to cloud centre",
+        "fragment_delta_v_reference": "parent velocity" if catastrophic else "centre-of-mass velocity",
+        "evaluated_fragments": int(len(masses)),
+        "kick_speed_mps": _speed_statistics(kicks, masses),
+        "fragment_delta_v_mps": _speed_statistics(delta_v, masses),
+        "sbm_standardized_log10_residual": residual_summary,
+        "kick_direction_resultant": direction_resultant,
+        "kick_energy_fraction_of_cm": float(kick_energy / energy_cm_j) if energy_cm_j > 0 else 0.0,
+        "sbm_energy_scale": float(sbm_energy_scale),
+    }
 
 
 def _cloud_velocities(masses, kicks, owner, parent_masses, parent_velocities, v_cm, energy_cm):
@@ -240,6 +300,7 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
     parent_masses = np.array([m_a, m_b])
     parent_velocities = np.array([v_a, v_b])
     energy_cm = 0.5e6 * (m_a * m_b / (m_a + m_b)) * v_rel ** 2
+    sampled_fragment_count = res.n_fragments
     untracked = res.remnant_mass_kg
     survivor = None
     bulk_scale = None
@@ -259,6 +320,7 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
         velocity, centres, bulk_scale = _cloud_velocities(
             res.mass_kg, res.velocity_kms - v_cm, owner, parent_masses,
             parent_velocities, v_cm, energy_cm)
+        kick_vectors = velocity - centres[owner]
         origin = np.array([id_a, id_b], dtype=np.int64)[owner]
         # Wire semantics: actual velocity change relative to original parent.
         dv = velocity - parent_velocities[owner]
@@ -266,6 +328,7 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
         reservoir_mass, reservoir_velocity = remaining, centres
     else:
         velocity = res.velocity_kms
+        kick_vectors = velocity - v_cm
         dv = velocity - v_cm
         origin = np.full(res.n_fragments, int(id_a if a_is_target else id_b), dtype=np.int64)
         reservoir_mass = np.array([res.remnant_mass_kg])
@@ -315,6 +378,18 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
         )
         untracked = 0.0
 
+    delta_v_diagnostics = _delta_v_diagnostics(
+        kick_vectors, dv, res.mass_kg, res.am_m2_per_kg, energy_cm,
+        res.dv_energy_scale, catastrophic=bool(res.catastrophic))
+    delta_v_diagnostics.update({
+        "sampled_fragments": int(sampled_fragment_count),
+        "assigned_fragments": int(n),
+        "assignment_untracked_count": int(assignment_rejected),
+        "retained_in_orbit": int(len(kept)),
+        "reentered": reentered,
+        "escaped": escaped,
+    })
+
     table.destroy([row_a, row_b], t)
 
     return BreakupEvent(
@@ -338,4 +413,5 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
         untracked_parent_velocity_kms=centres,
         assignment_untracked_count=assignment_rejected,
         cm_momentum_error_kg_kms=momentum_error,
+        delta_v_diagnostics=delta_v_diagnostics,
     )

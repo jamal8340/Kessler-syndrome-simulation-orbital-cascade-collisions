@@ -85,3 +85,42 @@ def test_noncatastrophic_event_energy_includes_remnant():
     assert ev.cloud_bulk_scale is None
     assert ev.cm_energy_after_j <= ev.cm_energy_before_j * (1+1e-12)
     assert ev.cm_momentum_error_kg_kms < 1e-8
+
+def test_delta_v_diagnostics_account_for_all_fragment_stages():
+    sim = make_sim(reentry_altitude_km=-6000.)
+    ev = sim.trigger_breakup(1, 2, T_HIT, BreakupParams(l_min_m=.3, seed=17))
+    diag = ev.summary()["delta_v_diagnostics"]
+
+    assert diag["sampled_fragments"] == diag["assigned_fragments"] + diag["assignment_untracked_count"]
+    assert diag["assigned_fragments"] == diag["retained_in_orbit"] + diag["reentered"] + diag["escaped"]
+    assert diag["retained_in_orbit"] == ev.n_fragments
+    assert diag["evaluated_fragments"] == diag["assigned_fragments"]
+    assert diag["fragment_delta_v_reference"] == "parent velocity"
+
+    speeds = diag["kick_speed_mps"]
+    assert speeds["count"] == diag["assigned_fragments"]
+    assert 0 < speeds["p50_mps"] <= speeds["p90_mps"] <= speeds["p95_mps"] <= speeds["p99_mps"] <= speeds["max_mps"]
+    assert speeds["mass_weighted_rms_mps"] > 0
+    assert 0 <= diag["kick_energy_fraction_of_cm"] <= 1 + 1e-12
+    assert 0 <= diag["kick_direction_resultant"] <= 1 + 1e-12
+    assert np.isfinite(diag["sbm_standardized_log10_residual"]["mean"])
+    assert np.isfinite(diag["sbm_standardized_log10_residual"]["std"])
+
+
+def test_delta_v_diagnostics_separate_orbit_filter_losses():
+    sim = make_sim(reentry_altitude_km=600.)
+    ev = sim.trigger_breakup(1, 2, T_HIT)
+    diag = ev.summary()["delta_v_diagnostics"]
+    assert diag["assigned_fragments"] == ev.n_fragments + ev.reentered_count + ev.escaped_count
+    assert diag["retained_in_orbit"] == ev.n_fragments
+
+
+def test_noncatastrophic_delta_v_diagnostics_use_cm_reference():
+    from test_sim_engine import crossing_elements
+    sim = make_sim([(1, 'BIG', 'active', 1000., 1.5, crossing_elements(86., False)),
+                    (2, 'BOLT', 'debris', .02, .05, crossing_elements(74., True))])
+    ev = sim.trigger_breakup(1, 2, T_HIT, BreakupParams(seed=31))
+    diag = ev.summary()["delta_v_diagnostics"]
+    assert not ev.catastrophic
+    assert diag["fragment_delta_v_reference"] == "centre-of-mass velocity"
+    assert diag["sampled_fragments"] == diag["assigned_fragments"]
