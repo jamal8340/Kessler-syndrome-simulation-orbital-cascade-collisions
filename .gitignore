@@ -22,3 +22,6 @@ env/
 # OS
 .DS_Store
 Thumbs.db
+
+# Experiment series: full run reports are large (tables and plots can be committed)
+results/experiments/*/runs/

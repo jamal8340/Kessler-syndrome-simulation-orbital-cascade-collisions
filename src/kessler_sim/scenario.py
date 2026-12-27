@@ -97,7 +97,8 @@ def load_scenario(name_or_path) -> Simulation:
         table.add([obj["id"]], names=obj["name"], category=obj.get("category", "active"),
                   mass_kg=obj["mass_kg"], radius_m=obj["radius_m"],
                   elements=_elements_from_spec(obj), t_ref=float(obj.get("t_ref_s", 0.0)),
-                  t_created=-np.inf if t_created is None else float(t_created))
+                  t_created=-np.inf if t_created is None else float(t_created),
+                  maneuverable=bool(obj.get("maneuverable", True)))
 
     sim = Simulation(table, epoch_jd, config, name=spec.get("name", path.stem))
     sim.description = spec.get("description", "")
