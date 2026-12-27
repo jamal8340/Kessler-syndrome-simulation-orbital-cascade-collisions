@@ -113,3 +113,26 @@ def test_snapshot_and_real_loader(tmp_path):
     snapshot["objects"].append(snapshot["objects"][0]); path.write_text(json.dumps(snapshot))
     with pytest.raises(ValueError, match="duplicate or reserved"):
         load_full_catalogue(path)
+
+
+def test_rocket_family_models_reach_snapshot(tmp_path):
+    g = write(tmp_path / "gp.csv", [gp(11, "ROCKET BODY", "SL-8 R/B"),
+              gp(12, "ROCKET BODY", "SL-12 R/B(AUX MOTOR)"),
+              gp(13, "ROCKET BODY", "UNMODELED R/B"),
+              gp(14, "DEBRIS", "SL-8 R/B")])
+    s = write(tmp_path / "satcat.csv", [meta(i, "R/B" if i != 14 else "DEB") for i in range(11, 15)])
+    snapshot = imp.build_snapshot(g, s)
+    rows = {o["norad_id"]: o for o in snapshot["objects"]}
+    assert rows[11]["mass_kg"] == 1435
+    assert rows[12]["mass_kg"] == 56
+    assert rows[13]["mass_kg"] == 1500
+    assert rows[14]["category"] == "debris"
+    report = snapshot["report"]["rocket_bodies"]
+    assert report["new_family_models"] == 2 and report["fallback"] == 1
+    assert report["total_mass_kg"] == 1435 + 56 + 1500
+    path = tmp_path / "snapshot.json"
+    path.write_text(json.dumps(snapshot, allow_nan=False), encoding="utf-8")
+    table, _, _ = load_full_catalogue(path)
+    assert table.mass_kg[table.row(11)] == 1435
+    assert table.mass_kg[table.row(12)] == 56
+    assert not table.controlled(0.).any()

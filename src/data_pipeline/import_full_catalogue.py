@@ -212,13 +212,16 @@ def assign_parameters(objects, jd):
     # Reuse the merged physical model and atmosphere, not the pre-merge defaults.
     from process_TLE_to_json import fitted_area_to_mass
     from object_parameters import (AM_FIT_RANGE, object_parameters, cap_cloud_masses)
+    from rocket_parameters import rocket_parameters
     batch = Counter(o["_launch"] for o in objects if o["name"].upper().startswith("STARLINK") and o["_launch"])
     for o, fit in zip(objects, fitted_area_to_mass(objects, jd)):
         name, label = o["name"], o["object_class"]
         am = float(fit) if np.isfinite(fit) and AM_FIT_RANGE[0] <= fit <= AM_FIT_RANGE[1] else None
         args = dict(launch=o["_launch"], starlink_batch=batch[o["_launch"]], am_fit=am)
         if label == "rocket_body":
-            p = object_parameters("ROCKET BODY " + name, "gp-full", o["norad_id"], **args)
+            p = rocket_parameters(name, am)
+            if p is None:
+                p = object_parameters("ROCKET BODY " + name, "gp-full", o["norad_id"], **args)
         elif label in {"debris", "unknown_object"}:
             # Do not mistake every debris name lacking 'DEB' for a 1-m remnant.
             lookup = name if o["source_group"] in CLOUD_NAMES.values() else name + " DEB"
@@ -268,6 +271,12 @@ def build_snapshot(gp_path, satcat_path, epoch=None, max_age_days=10.):
               "counts": dict(stats), "by_object_class": dict(Counter(o["object_class"] for o in objects)),
               "by_category": dict(Counter(o["category"] for o in objects)),
               "by_param_source": dict(Counter(o["param_source"] for o in objects)),
+              "rocket_bodies": {
+                  "by_type": dict(Counter(o["object_type"] for o in objects if o["object_class"] == "rocket_body")),
+                  "total_mass_kg": round(sum(o["mass_kg"] for o in objects if o["object_class"] == "rocket_body"), 2),
+                  "new_family_models": sum(o["object_class"] == "rocket_body" and o["param_source"].startswith("rocket_family") for o in objects),
+                  "fallback": sum(o["object_class"] == "rocket_body" and o["object_type"] == "rocket_body_unknown" for o in objects),
+              },
               "maneuverable": sum(bool(o["maneuverable"]) for o in objects),
               "assumed_propulsion_unknown_payload": sum(o["object_type"] == "payload_unknown" and o["maneuverable"] for o in objects),
               "merged_station_ids": merged, "cloud_mass_caps": caps,
