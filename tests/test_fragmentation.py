@@ -165,6 +165,65 @@ def test_delta_v_directions_isotropic():
     assert np.all(np.abs(u.mean(axis=0)) < 0.03)
 
 
+def test_hypervelocity_collision_caps_delta_v_and_preserves_momentum(monkeypatch):
+    def extreme_kicks(chi, rng):
+        kicks = np.zeros((len(chi), 3))
+        kicks[::2, 0] = 20.0
+        kicks[1::2, 0] = -20.0
+        return kicks
+
+    monkeypatch.setattr(fr, "sample_delta_v_kms", extreme_kicks)
+    result = run(seed=8)
+    impact_speed = np.linalg.norm(np.subtract(COSMOS.velocity_kms, IRIDIUM.velocity_kms))
+    cap = fr.HYPERVELOCITY_DV_CAP_FACTOR * impact_speed
+    dv = result.velocity_kms - result.v_cm_kms
+
+    assert result.dv_cap_kms == pytest.approx(cap)
+    assert result.dv_cap_applied
+    assert result.dv_max_before_cap_kms > cap
+    assert result.dv_max_after_cap_kms <= cap + 1e-12
+    assert np.linalg.norm(dv, axis=1).max() <= cap + 1e-12
+    assert np.allclose((result.mass_kg[:, None] * dv).sum(axis=0), 0.0, atol=1e-9)
+    assert result.dv_kinetic_fraction <= 1.0 + 1e-12
+
+
+def test_collision_below_hypervelocity_threshold_has_no_delta_v_cap():
+    target = fr.Body(900.0, 1.5, (7.0, 0.0, 0.0))
+    projectile = fr.Body(560.0, 1.2, (5.0, 0.0, 0.0))
+    result = fr.simulate_collision(target, projectile, seed=3)
+
+    assert np.linalg.norm(np.subtract(target.velocity_kms, projectile.velocity_kms)) == pytest.approx(2.0)
+    assert result.dv_cap_kms is None
+    assert not result.dv_cap_applied
+
+
+def test_hypervelocity_cap_activates_strictly_above_threshold():
+    target = fr.Body(900.0, 1.5, (2.0, 0.0, 0.0))
+    at_threshold = fr.Body(560.0, 1.2, (-2.0, 0.0, 0.0))
+    above_threshold = fr.Body(560.0, 1.2, (-2.000001, 0.0, 0.0))
+
+    boundary = fr.simulate_collision(
+        target, at_threshold, seed=4, hypervelocity_threshold_kms=4.0)
+    above = fr.simulate_collision(
+        target, above_threshold, seed=4, hypervelocity_threshold_kms=4.0)
+
+    assert boundary.dv_cap_kms is None
+    assert not boundary.dv_cap_applied
+    assert above.dv_cap_kms == pytest.approx(1.3 * 4.000001)
+
+
+def test_hypervelocity_threshold_can_be_overridden_or_disabled():
+    target = fr.Body(900.0, 1.5, (7.0, 0.0, 0.0))
+    projectile = fr.Body(560.0, 1.2, (5.0, 0.0, 0.0))
+    disabled = fr.simulate_collision(target, projectile, seed=3, hypervelocity_threshold_kms=None)
+    enabled = fr.simulate_collision(target, projectile, seed=3, hypervelocity_threshold_kms=1.0)
+
+    assert disabled.dv_cap_kms is None
+    assert enabled.dv_cap_kms == pytest.approx(2.6)
+    with pytest.raises(ValueError):
+        fr.simulate_collision(target, projectile, hypervelocity_threshold_kms=0.0)
+
+
 def test_sample_lengths_within_bounds():
     rng = np.random.default_rng(2)
     lc = fr.sample_lengths(10000, 0.1, 3.0, rng)

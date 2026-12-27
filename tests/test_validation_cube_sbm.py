@@ -149,26 +149,38 @@ def test_sbm_physical_invariants_across_seeds(seed):
     assert res.mass_kg.sum() <= res.mass_budget_kg + 1e-9
     assert res.mass_kg.sum() + res.remnant_mass_kg == pytest.approx(1460.0, rel=1e-9)
 
-    # Kick speeds finite; median and 95th percentile are physically bounded
-    # (note: uncapped log-normal tail can occasionally emit >20 km/s outliers,
-    # which breakup.py filters out as escaped trajectories — see xfail test below)
+    # The hypervelocity envelope is active for this 13.4 km/s impact.
     dv_mag = np.linalg.norm(res.velocity_kms - res.v_cm_kms, axis=1)
+    v_rel = np.linalg.norm(np.subtract(a.velocity_kms, b.velocity_kms))
+    expected_cap = fr.HYPERVELOCITY_DV_CAP_FACTOR * v_rel
+    assert res.dv_cap_kms == pytest.approx(expected_cap)
+    assert np.max(dv_mag) <= expected_cap + 1e-12
     assert np.median(dv_mag) < 0.5
     assert np.percentile(dv_mag, 95) < 2.0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Uncapped log-normal dv tail in fragmentation.py can emit >20 km/s outliers "
-           "(e.g. seed=8); breakup.py discards them as unbound/escaped fragments.",
-)
-def test_sbm_dv_tail_outlier_documented():
-    """Documents the uncapped log-normal dv tail finding on seed=8."""
+def test_sbm_hypervelocity_delta_v_tail_is_capped_and_reproducible():
+    """Seed-8 regression: cap the SBM tail without violating CM momentum/energy."""
     a = fr.Body(900.0, 1.5, (7.0, 0.0, 0.0))
     b = fr.Body(560.0, 1.2, (-3.0, 8.9, 0.0))
     res = fr.simulate_collision(a, b, l_min_m=0.1, seed=8)
-    dv_mag = np.linalg.norm(res.velocity_kms - res.v_cm_kms, axis=1)
-    assert np.all(dv_mag < 20.0)
+    repeat = fr.simulate_collision(a, b, l_min_m=0.1, seed=8)
+
+    v_rel = float(np.linalg.norm(np.subtract(a.velocity_kms, b.velocity_kms)))
+    expected_cap = fr.HYPERVELOCITY_DV_CAP_FACTOR * v_rel
+    dv = res.velocity_kms - res.v_cm_kms
+    dv_mag = np.linalg.norm(dv, axis=1)
+
+    assert res.catastrophic
+    assert res.dv_cap_kms == pytest.approx(expected_cap)
+    assert res.dv_cap_applied
+    assert res.dv_max_before_cap_kms > expected_cap
+    assert res.dv_max_after_cap_kms <= expected_cap + 1e-12
+    assert np.max(dv_mag) <= expected_cap + 1e-12
+    assert np.allclose(np.sum(res.mass_kg[:, None] * dv, axis=0), 0.0, atol=1e-9)
+    assert res.dv_kinetic_fraction <= 1.0 + 1e-12
+    assert np.array_equal(res.mass_kg, repeat.mass_kg)
+    assert np.array_equal(res.velocity_kms, repeat.velocity_kms)
 
 
 # ---------------------------------------------------------------------------
