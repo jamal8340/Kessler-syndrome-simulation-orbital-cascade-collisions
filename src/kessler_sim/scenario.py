@@ -86,7 +86,12 @@ def load_scenario(name_or_path) -> Simulation:
 
     table = ObjectTable()
     report = None
-    if spec.get("catalogue", False):
+    if spec.get("full_catalogue", False):
+        if spec.get("catalogue", False):
+            raise ValueError("choose either the baseline or the full catalogue")
+        from .full_catalogue import load_full_catalogue
+        _, epoch_jd, report = load_full_catalogue(table=table)
+    elif spec.get("catalogue", False):
         _, epoch_jd, report = load_catalogue(table=table)
     else:
         epoch = datetime.fromisoformat(spec["epoch_utc"].replace("Z", "+00:00"))

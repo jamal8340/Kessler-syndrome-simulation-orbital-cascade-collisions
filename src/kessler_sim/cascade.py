@@ -381,8 +381,8 @@ def check_args(args):
                           f107=args.f107, solar_cycle=args.solar_cycle)
     if not np.isfinite(args.failure_rate) or not 0 <= args.failure_rate <= 1:
         raise ValueError('--failure-rate must be within 0-1 (annual probability)')
-    if args.initial_impact and args.scenario != 'catalogue':
-        raise ValueError('--initial-impact is only supported with --scenario catalogue')
+    if args.initial_impact and args.scenario not in {'catalogue', 'catalogue_full'}:
+        raise ValueError('--initial-impact requires catalogue or catalogue_full')
     if args.impact_seed < 0 or not np.isfinite(args.rate) or args.rate <= 0 or not np.isfinite(args.speed) or not 0 <= args.port <= 65535:
         raise ValueError('invalid impact seed or replay parameters')
     duration = args.years * YEAR

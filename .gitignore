@@ -25,3 +25,6 @@ Thumbs.db
 
 # Experiment series: full run reports are large (tables and plots can be committed)
 results/experiments/*/runs/
+
+# Local restricted-source GP catalogue and derived object-level data
+/data/local/
