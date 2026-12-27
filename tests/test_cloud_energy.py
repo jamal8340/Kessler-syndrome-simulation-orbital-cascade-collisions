@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from kessler_sim.breakup import _assign_to_parents, _cloud_velocities
+from kessler_sim.breakup import _assign_to_parents, _cloud_velocities, fr
 from test_sim_engine import make_sim, T_HIT
 from kessler_sim import BreakupParams, load_scenario
 
@@ -123,4 +123,126 @@ def test_noncatastrophic_delta_v_diagnostics_use_cm_reference():
     diag = ev.summary()["delta_v_diagnostics"]
     assert not ev.catastrophic
     assert diag["fragment_delta_v_reference"] == "centre-of-mass velocity"
+    assert diag["hypervelocity_cap_reference"] == "centre-of-mass velocity"
+    assert diag["final_max_delta_v_kms"] >= 0.0
+    assert diag["final_max_parent_relative_delta_v_kms"] is None
     assert diag["sampled_fragments"] == diag["assigned_fragments"]
+
+
+def test_cloud_parent_relative_delta_v_cap_preserves_energy_and_momentum():
+    rng = np.random.default_rng(123)
+    parent_mass = np.array([900.0, 560.0])
+    parent_v = np.array([[7.0, 0.0, 0.0], [-3.0, 8.9, 0.0]])
+    cm = np.average(parent_v, axis=0, weights=parent_mass)
+    energy_before = 0.5e6 * np.sum(parent_mass[:, None] * (parent_v - cm) ** 2)
+    masses = rng.uniform(0.01, 2.0, 200)
+    owner, remaining = _assign_to_parents(masses, *parent_mass)
+    accepted = owner >= 0
+    masses, owner = masses[accepted], owner[accepted]
+    kicks = rng.normal(size=(len(masses), 3)) * 100.0
+    cap = 0.5
+
+    velocity, centres, _, cap_scale = _cloud_velocities(
+        masses, kicks, owner, parent_mass, parent_v, cm, energy_before,
+        max_delta_v_kms=cap, return_cap_scale=True)
+    actual_delta_v = velocity - parent_v[owner]
+    energy_after = 0.5e6 * (
+        np.sum(masses[:, None] * (velocity - cm) ** 2)
+        + np.sum(remaining[:, None] * (centres - cm) ** 2))
+    momentum_after = (np.sum(masses[:, None] * velocity, axis=0)
+                      + np.sum(remaining[:, None] * centres, axis=0))
+
+    assert cap_scale < 1.0
+    assert np.linalg.norm(actual_delta_v, axis=1).max() <= cap + 1e-12
+    assert energy_after <= energy_before * (1.0 + 1e-12)
+    assert np.allclose(momentum_after, parent_mass @ parent_v, atol=1e-8, rtol=1e-12)
+
+
+def test_catastrophic_event_caps_final_fragment_delta_v_relative_to_parent(monkeypatch):
+    def extreme_kicks(chi, rng):
+        kicks = np.zeros((len(chi), 3))
+        kicks[::2, 0] = 20.0
+        kicks[1::2, 0] = -20.0
+        return kicks
+
+    monkeypatch.setattr(fr, "sample_delta_v_kms", extreme_kicks)
+    sim = make_sim()
+    ev = sim.trigger_breakup(
+        1, 2, T_HIT,
+        BreakupParams(impact_speed_kms=1.0, hypervelocity_threshold_kms=0.5, seed=8))
+    assert ev.catastrophic
+
+    diag = ev.summary()["delta_v_diagnostics"]
+    cap_kms = 1.3 * ev.v_rel_kms
+    assert diag["hypervelocity_cap_kms"] == pytest.approx(cap_kms)
+    assert diag["hypervelocity_cap_applied"]
+    assert diag["hypervelocity_cap_reference"] == "original parent velocity"
+    assert diag["final_max_parent_relative_delta_v_kms"] <= cap_kms + 1e-12
+    assert ev.cm_energy_after_j <= ev.cm_energy_before_j * (1.0 + 1e-12)
+    assert ev.cm_momentum_error_kg_kms < 1e-8
+
+
+@pytest.mark.parametrize("impact_speed", [3.999999, 4.0])
+def test_hypervelocity_cap_audit_is_not_applicable_at_or_below_threshold(
+    monkeypatch, impact_speed
+):
+    def extreme_kicks(chi, rng):
+        kicks = np.zeros((len(chi), 3))
+        kicks[::2, 0] = 20.0
+        kicks[1::2, 0] = -20.0
+        return kicks
+
+    monkeypatch.setattr(fr, "sample_delta_v_kms", extreme_kicks)
+    sim = make_sim()
+    ev = sim.trigger_breakup(
+        1, 2, T_HIT,
+        BreakupParams(impact_speed_kms=impact_speed,
+                      hypervelocity_threshold_kms=4.0, seed=8),
+    )
+    diag = ev.summary()["delta_v_diagnostics"]
+
+    assert ev.v_rel_kms == pytest.approx(impact_speed)
+    assert diag["hypervelocity_cap_kms"] is None
+    assert not diag["hypervelocity_cap_applicable"]
+    assert diag["hypervelocity_cap_status"] == "not_applicable_below_threshold"
+    assert not diag["hypervelocity_cap_applied"]
+    assert not diag["hypervelocity_cap_violation"]
+    assert diag["hypervelocity_cap_margin_kms"] is None
+
+
+def test_hypervelocity_cap_audit_reports_not_needed_when_envelope_is_not_reached(
+    monkeypatch,
+):
+    def zero_kicks(chi, rng):
+        return np.zeros((len(chi), 3))
+
+    monkeypatch.setattr(fr, "sample_delta_v_kms", zero_kicks)
+    sim = make_sim()
+    ev = sim.trigger_breakup(
+        1, 2, T_HIT,
+        BreakupParams(impact_speed_kms=10.0,
+                      hypervelocity_threshold_kms=4.0, seed=8),
+    )
+    diag = ev.summary()["delta_v_diagnostics"]
+
+    assert diag["hypervelocity_cap_applicable"]
+    assert diag["hypervelocity_cap_status"] == "not_needed"
+    assert not diag["hypervelocity_cap_applied"]
+    assert not diag["hypervelocity_cap_violation"]
+    assert diag["hypervelocity_cap_margin_kms"] >= -1e-12
+
+
+def test_hypervelocity_cap_audit_reports_disabled_when_threshold_is_none():
+    sim = make_sim(hypervelocity_threshold_kms=None)
+    ev = sim.trigger_breakup(
+        1, 2, T_HIT, BreakupParams(impact_speed_kms=10.0, seed=8)
+    )
+    diag = ev.summary()["delta_v_diagnostics"]
+
+    assert diag["hypervelocity_threshold_kms"] is None
+    assert diag["hypervelocity_cap_kms"] is None
+    assert not diag["hypervelocity_cap_applicable"]
+    assert diag["hypervelocity_cap_status"] == "disabled"
+    assert not diag["hypervelocity_cap_applied"]
+    assert not diag["hypervelocity_cap_violation"]
+    assert diag["hypervelocity_cap_margin_kms"] is None

@@ -40,6 +40,7 @@ class BreakupConfig:
     l_min_m: float = fr.L_MIN_DEFAULT_M
     max_fragments: int = 5000
     reentry_altitude_km: float = 150.0
+    hypervelocity_threshold_kms: float | None = fr.HYPERVELOCITY_THRESHOLD_KMS
 
 
 @dataclass
@@ -52,6 +53,7 @@ class BreakupParams:
     l_min_m: float | None = None
     max_fragments: int | None = None
     seed: int | None = None
+    hypervelocity_threshold_kms: float | None = None
 
 
 @dataclass
@@ -229,7 +231,8 @@ def _delta_v_diagnostics(kicks_kms, fragment_delta_v_kms, masses_kg, am_m2_per_k
     }
 
 
-def _cloud_velocities(masses, kicks, owner, parent_masses, parent_velocities, v_cm, energy_cm):
+def _cloud_velocities(masses, kicks, owner, parent_masses, parent_velocities, v_cm, energy_cm,
+                      max_delta_v_kms=None, return_cap_scale=False):
     """Keep the SBM kick dispersion when possible, paying for it from bulk energy.
 
     Per-cloud centring makes the kick/bulk cross term zero. The same bulk scale
@@ -252,7 +255,22 @@ def _cloud_velocities(masses, kicks, owner, parent_masses, parent_velocities, v_
     scale = (min(1.0, np.sqrt(max(0.0, budget - kick_energy) / bulk_energy))
              if bulk_energy > 0 else 1.0)
     centres = v_cm + scale * bulk
-    return centres[owner] + kicks, centres, float(scale)
+    velocity = centres[owner] + kicks
+    cap_scale = 1.0
+    if max_delta_v_kms is not None and len(masses):
+        parent_delta_v = velocity - parent_velocities[owner]
+        max_parent_delta_v = float(np.linalg.norm(parent_delta_v, axis=1).max())
+        if max_parent_delta_v > max_delta_v_kms:
+            cap_scale = max_delta_v_kms / max_parent_delta_v
+            # Contract each complete cloud (tracked fragments and its reservoir)
+            # toward its original parent velocity. Since this interpolates between
+            # two globally momentum-conserving states, total momentum is preserved
+            # and CM kinetic energy cannot exceed the pre-impact budget.
+            velocity = parent_velocities[owner] + cap_scale * parent_delta_v
+            centres = parent_velocities + cap_scale * (centres - parent_velocities)
+    if return_cap_scale:
+        return velocity, centres, float(scale), float(cap_scale)
+    return velocity, centres, float(scale)
 
 
 def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: float,
@@ -290,11 +308,23 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
     cap = int(params.max_fragments if params.max_fragments is not None else config.max_fragments)
     l_min = capped_l_min(m_a, m_b, v_rel, l_min, min(cap, FRAGMENT_IDS_PER_EVENT - 1))
 
+    hypervelocity_threshold = (
+        params.hypervelocity_threshold_kms
+        if params.hypervelocity_threshold_kms is not None
+        else config.hypervelocity_threshold_kms
+    )
+    if hypervelocity_threshold is not None:
+        hypervelocity_threshold = float(hypervelocity_threshold)
+        if not np.isfinite(hypervelocity_threshold) or hypervelocity_threshold <= 0.0:
+            raise ValueError("hypervelocity_threshold_kms must be positive and finite, or None")
+
     seed = int(params.seed) if params.seed is not None else int(
         np.random.SeedSequence([config.seed, event_id]).generate_state(1)[0])
     body_a = fr.Body(m_a, float(table.radius_m[row_a]), tuple(v_a))
     body_b = fr.Body(m_b, float(table.radius_m[row_b]), tuple(v_b))
-    res = fr.simulate_collision(body_a, body_b, l_min_m=l_min, seed=seed)
+    res = fr.simulate_collision(
+        body_a, body_b, l_min_m=l_min, seed=seed,
+        hypervelocity_threshold_kms=hypervelocity_threshold)
 
     v_cm = res.v_cm_kms
     parent_masses = np.array([m_a, m_b])
@@ -305,6 +335,7 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
     survivor = None
     bulk_scale = None
     remaining = None
+    cloud_cap_scale = 1.0
     centres = None
     assignment_rejected = 0
 
@@ -317,9 +348,10 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
         # untracked reservoir, not by a negative mass or an impossible attribution.
         for attr in ("mass_kg", "lc_m", "am_m2_per_kg", "velocity_kms"):
             setattr(res, attr, getattr(res, attr)[accepted])
-        velocity, centres, bulk_scale = _cloud_velocities(
+        velocity, centres, bulk_scale, cloud_cap_scale = _cloud_velocities(
             res.mass_kg, res.velocity_kms - v_cm, owner, parent_masses,
-            parent_velocities, v_cm, energy_cm)
+            parent_velocities, v_cm, energy_cm, max_delta_v_kms=res.dv_cap_kms,
+            return_cap_scale=True)
         kick_vectors = velocity - centres[owner]
         origin = np.array([id_a, id_b], dtype=np.int64)[owner]
         # Wire semantics: actual velocity change relative to original parent.
@@ -381,6 +413,53 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
     delta_v_diagnostics = _delta_v_diagnostics(
         kick_vectors, dv, res.mass_kg, res.am_m2_per_kg, energy_cm,
         res.dv_energy_scale, catastrophic=bool(res.catastrophic))
+    cap_applicable = res.dv_cap_kms is not None
+    cap_applied = bool(res.dv_cap_applied or cloud_cap_scale < 1.0)
+    final_max_delta_v_kms = float(np.linalg.norm(dv, axis=1).max()) if len(dv) else 0.0
+    cap_tolerance_kms = (
+        max(1e-12, abs(float(res.dv_cap_kms)) * 1e-12)
+        if cap_applicable else None
+    )
+    cap_violation = bool(
+        cap_applicable
+        and final_max_delta_v_kms > float(res.dv_cap_kms) + cap_tolerance_kms
+    )
+    if hypervelocity_threshold is None:
+        cap_status = "disabled"
+    elif not cap_applicable:
+        cap_status = "not_applicable_below_threshold"
+    elif cap_applied:
+        cap_status = "applied"
+    else:
+        cap_status = "not_needed"
+
+    delta_v_diagnostics.update({
+        "hypervelocity_cap_kms": float(res.dv_cap_kms) if cap_applicable else None,
+        "hypervelocity_cap_applicable": bool(cap_applicable),
+        "hypervelocity_cap_status": cap_status,
+        "hypervelocity_cap_applicability_basis": (
+            "v_rel_kms > hypervelocity_threshold_kms"
+        ),
+        "hypervelocity_cap_applied": cap_applied,
+        "hypervelocity_cap_violation": cap_violation,
+        "hypervelocity_cap_tolerance_kms": cap_tolerance_kms,
+        "hypervelocity_cap_margin_kms": (
+            float(res.dv_cap_kms) - final_max_delta_v_kms if cap_applicable else None
+        ),
+        "cloud_parent_relative_cap_scale": float(cloud_cap_scale),
+        "hypervelocity_threshold_kms": hypervelocity_threshold,
+        "sampled_max_delta_v_before_cap_kms": float(res.dv_max_before_cap_kms),
+        "sampled_max_delta_v_after_sbm_cap_kms": float(res.dv_max_after_cap_kms),
+        "hypervelocity_cap_factor": float(fr.HYPERVELOCITY_DV_CAP_FACTOR),
+        "hypervelocity_cap_reference": (
+            "original parent velocity" if res.catastrophic else "centre-of-mass velocity"
+        ),
+        "final_max_delta_v_kms": final_max_delta_v_kms,
+        "final_max_parent_relative_delta_v_kms": (
+            final_max_delta_v_kms
+            if res.catastrophic else None
+        ),
+    })
     delta_v_diagnostics.update({
         "sampled_fragments": int(sampled_fragment_count),
         "assigned_fragments": int(n),
