@@ -1,0 +1,87 @@
+"""Energy/momentum before orbit filtering in the two-cloud extension of SBM."""
+import numpy as np
+import pytest
+
+from kessler_sim.breakup import _assign_to_parents, _cloud_velocities
+from test_sim_engine import make_sim, T_HIT
+from kessler_sim import BreakupParams, load_scenario
+
+
+def test_parent_mass_assignment_cannot_create_negative_reservoir():
+    masses = np.array([11., 6., 4., 1.])
+    owner, remaining = _assign_to_parents(masses, 10., 8.)
+    assert owner[0] == -1
+    assert np.all(remaining >= 0)
+    for side, initial in enumerate((10., 8.)):
+        assert masses[owner == side].sum() + remaining[side] == pytest.approx(initial)
+    assert remaining.sum() + masses[owner >= 0].sum() == pytest.approx(18.)
+
+
+@pytest.mark.parametrize('seed', range(12))
+def test_clouds_energy_and_momentum_including_reservoir(seed):
+    rng = np.random.default_rng(seed)
+    parent_mass = np.array([900., 560.])
+    parent_v = np.array([[7., 0., 0.], [-3., 8.9, 0.]])
+    cm = np.average(parent_v, weights=parent_mass, axis=0)
+    before = 0.5e6 * np.sum(parent_mass[:, None] * (parent_v - cm)**2)
+    masses = rng.uniform(.01, 2., 200)
+    owner, remaining = _assign_to_parents(masses, *parent_mass)
+    keep = owner >= 0
+    masses, owner = masses[keep], owner[keep]
+    # Deliberately extreme kicks in half of the cases exercise the secondary cap.
+    kicks = rng.normal(size=(len(masses), 3)) * (0.2 if seed % 2 else 100.)
+    v, centres, scale = _cloud_velocities(masses, kicks, owner, parent_mass, parent_v, cm, before)
+    energy = 0.5e6 * (np.sum(masses[:, None] * (v-cm)**2)
+                      + np.sum(remaining[:, None] * (centres-cm)**2))
+    momentum = np.sum(masses[:, None]*v, axis=0) + np.sum(remaining[:, None]*centres, axis=0)
+    assert energy <= before * (1 + 1e-12)
+    assert np.allclose(momentum, parent_mass @ parent_v, atol=1e-8, rtol=1e-12)
+    assert 0 <= scale <= 1
+    assert np.allclose(centres-cm, scale*(parent_v-cm))
+
+
+def test_event_audit_matches_actual_orbits_when_nothing_filtered():
+    sim = make_sim(reentry_altitude_km=-6000.)
+    ev = sim.trigger_breakup(1, 2, T_HIT, BreakupParams(l_min_m=.3))
+    assert ev.escaped_count == ev.reentered_count == 0
+    rows = [sim.table.row(i) for i in ev.fragment_ids]
+    _, v = sim.table.states(ev.t, rows)
+    m = ev.fragment_mass_kg
+    reservoir_m = np.asarray(ev.untracked_parent_mass_kg)
+    reservoir_v = ev.untracked_parent_velocity_kms
+    energy = .5e6 * (np.sum(m[:, None]*(v-ev.v_cm_kms)**2)
+                     + np.sum(reservoir_m[:, None]*(reservoir_v-ev.v_cm_kms)**2))
+    assert energy == pytest.approx(ev.cm_energy_after_j, rel=1e-9)
+    assert energy <= ev.cm_energy_before_j * (1 + 1e-9)
+    assert ev.cm_momentum_error_kg_kms < 1e-8
+    assert sum(reservoir_m) + m.sum() == pytest.approx(ev.mass_a_kg+ev.mass_b_kg)
+
+
+@pytest.mark.parametrize('scenario', ['iridium_cosmos_2009', 'fengyun_1c_2007'])
+def test_historical_event_audits_include_removed_fragments(scenario):
+    ev = load_scenario(scenario).events[0]
+    assert ev.catastrophic
+    assert ev.reentered_count + ev.escaped_count > 0
+    assert ev.cm_energy_after_j <= ev.cm_energy_before_j * (1+1e-12)
+    assert ev.cm_momentum_error_kg_kms < 1e-8
+    assert ev.tracked_mass_kg + ev.untracked_mass_kg + ev.lost_mass_kg == pytest.approx(ev.mass_a_kg + ev.mass_b_kg)
+
+
+def test_empty_catastrophic_clouds_keep_mass_and_energy_accounted():
+    sim = make_sim()
+    ev = sim.trigger_breakup(1, 2, T_HIT, BreakupParams(l_min_m=10.))
+    assert ev.catastrophic and ev.n_fragments == 0
+    assert ev.untracked_mass_kg == pytest.approx(ev.mass_a_kg+ev.mass_b_kg)
+    assert ev.cm_energy_after_j <= ev.cm_energy_before_j * (1+1e-12)
+    assert ev.cm_momentum_error_kg_kms < 1e-8
+
+
+def test_noncatastrophic_event_energy_includes_remnant():
+    from test_sim_engine import crossing_elements
+    sim = make_sim([(1, 'BIG', 'active', 1000., 1.5, crossing_elements(86., False)),
+                    (2, 'BOLT', 'debris', .02, .05, crossing_elements(74., True))])
+    ev = sim.trigger_breakup(1, 2, T_HIT)
+    assert not ev.catastrophic and ev.survivor_id is not None
+    assert ev.cloud_bulk_scale is None
+    assert ev.cm_energy_after_j <= ev.cm_energy_before_j * (1+1e-12)
+    assert ev.cm_momentum_error_kg_kms < 1e-8

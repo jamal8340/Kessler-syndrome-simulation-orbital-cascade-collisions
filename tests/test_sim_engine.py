@@ -37,16 +37,15 @@ def make_sim(objects=None, **config):
 
 
 def momentum_check(sim, ev):
-    """Momentum of fragments (+ unassigned mass moving with its parent) equals the parents' momentum."""
+    """Momentum of fragments plus untracked mass at the adjusted cloud centres."""
     tb = sim.table
     (va, vb) = tb.states(ev.t, [tb.row(ev.id_a), tb.row(ev.id_b)])[1]
     rows = [tb.row(i) for i in ev.fragment_ids]
     _, v = tb.states(ev.t, rows)
     m = tb.mass_kg[rows]
     p = (m[:, None] * v).sum(axis=0)
-    for pid, vp, mp in ((ev.id_a, va, ev.mass_a_kg), (ev.id_b, vb, ev.mass_b_kg)):
-        assigned = m[ev.fragment_origin_ids == pid].sum()
-        p += (mp - assigned) * vp
+    p += np.sum(np.asarray(ev.untracked_parent_mass_kg)[:, None]
+                * ev.untracked_parent_velocity_kms, axis=0)
     return p, ev.mass_a_kg * va + ev.mass_b_kg * vb
 
 
@@ -125,7 +124,7 @@ def test_fragments_start_at_collision_point_with_parent_velocity_plus_kick():
     assert np.allclose(v, parent_v + ev.fragment_dv_kms, atol=1e-8)
 
 
-def test_momentum_conserved_per_parent():
+def test_total_momentum_conserved_with_two_clouds():
     # keep every fragment: no re-entry filter, and l_min large enough that none escapes
     sim = make_sim(reentry_altitude_km=-6000.0)
     ev = sim.trigger_breakup(1, 2, T_HIT, BreakupParams(l_min_m=0.3))

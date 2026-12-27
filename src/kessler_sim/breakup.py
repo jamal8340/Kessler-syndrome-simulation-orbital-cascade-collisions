@@ -4,10 +4,10 @@ Uses the NASA Standard Breakup Model from ``collision_physics.fragmentation`` fo
 fragment count, sizes, masses and velocity kicks (dv), then:
 
 * Catastrophic collision: each fragment is assigned to one of the two parents (largest
-  fragments first, always to the parent with the most unassigned mass), and its velocity
-  is the parent's velocity plus its dv. The dvs are re-centred per parent, so each
-  parent's momentum is conserved exactly and its debris keeps following the parent's
-  orbit (two clouds, as observed for real collisions).
+  fragments first, to the parent with sufficient unassigned mass). The sampled kicks
+  are re-centred per cloud. The two bulk velocities are contracted towards the centre
+  of mass to pay for the kicks from the available relative kinetic energy. Untracked
+  mass moves with its cloud. Total momentum is conserved; parent momenta may change.
 * Non-catastrophic collision: fragments are ejected around the centre-of-mass velocity
   (practically the target's velocity) and the target survives as a new "remnant" object
   carrying the remaining mass.
@@ -85,6 +85,13 @@ class BreakupEvent:
     reentered_count: int
     escaped_count: int
     lost_mass_kg: float          # mass of fragments that re-entered or escaped
+    cm_energy_before_j: float    # available relative kinetic energy, not projectile-frame EMR energy
+    cm_energy_after_j: float     # all fragments + untracked mass/remnant, before orbit filtering
+    cloud_bulk_scale: float | None
+    untracked_parent_mass_kg: tuple[float, float] | None
+    untracked_parent_velocity_kms: np.ndarray | None = field(repr=False)
+    assignment_untracked_count: int
+    cm_momentum_error_kg_kms: float
 
     @property
     def n_fragments(self) -> int:
@@ -115,6 +122,11 @@ class BreakupEvent:
             "tracked_mass_kg": self.tracked_mass_kg, "untracked_mass_kg": self.untracked_mass_kg,
             "reentered_count": self.reentered_count, "escaped_count": self.escaped_count,
             "lost_mass_kg": self.lost_mass_kg,
+            "cm_energy_before_j": self.cm_energy_before_j,
+            "cm_energy_after_j": self.cm_energy_after_j,
+            "cloud_bulk_scale": self.cloud_bulk_scale,
+            "assignment_untracked_count": self.assignment_untracked_count,
+            "cm_momentum_error_kg_kms": self.cm_momentum_error_kg_kms,
             "largest_fragment_mass_kg": float(self.fragment_mass_kg[largest]) if largest is not None else None,
             "largest_fragment_lc_m": float(self.fragment_lc_m[largest]) if largest is not None else None,
             "seed": self.seed,
@@ -142,14 +154,45 @@ def capped_l_min(m_a, m_b, v_rel_kms, l_min_m, max_fragments):
 
 
 def _assign_to_parents(masses, budget_a, budget_b):
-    """Greedy split: largest fragment first, to the parent with more unassigned mass."""
+    """Greedy split without exceeding either parent budget; -1 means untracked."""
     remaining = np.array([budget_a, budget_b], dtype=float)
-    owner = np.empty(len(masses), dtype=np.int64)
+    owner = np.full(len(masses), -1, dtype=np.int64)
     for k in np.argsort(masses)[::-1]:
         side = int(remaining[1] > remaining[0])
-        owner[k] = side
-        remaining[side] -= masses[k]
+        if masses[k] <= remaining[side]:
+            owner[k] = side
+            remaining[side] -= masses[k]
     return owner, remaining
+
+
+def _kinetic_j(masses, relative_velocity_kms):
+    return 0.5e6 * float(np.sum(masses * np.sum(relative_velocity_kms ** 2, axis=1)))
+
+
+def _cloud_velocities(masses, kicks, owner, parent_masses, parent_velocities, v_cm, energy_cm):
+    """Keep the SBM kick dispersion when possible, paying for it from bulk energy.
+
+    Per-cloud centring makes the kick/bulk cross term zero. The same bulk scale
+    applies to both clouds, including their untracked mass, preserving total momentum.
+    The model does not resolve material heating, fracture work or ejecta below L_min.
+    """
+    kicks = kicks.copy()
+    for side in range(2):
+        sel = owner == side
+        if sel.any():
+            kicks[sel] -= np.sum(masses[sel, None] * kicks[sel], axis=0) / masses[sel].sum()
+    kick_energy = _kinetic_j(masses, kicks)
+    # F9.1 already caps the raw CM kicks; the second check also protects this helper.
+    budget = energy_cm * (1.0 - 1e-12)
+    if kick_energy > budget:
+        kicks *= np.sqrt(budget / kick_energy)
+        kick_energy = _kinetic_j(masses, kicks)
+    bulk = parent_velocities - v_cm
+    bulk_energy = _kinetic_j(parent_masses, bulk)
+    scale = (min(1.0, np.sqrt(max(0.0, budget - kick_energy) / bulk_energy))
+             if bulk_energy > 0 else 1.0)
+    centres = v_cm + scale * bulk
+    return centres[owner] + kicks, centres, float(scale)
 
 
 def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: float,
@@ -193,25 +236,50 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
     body_b = fr.Body(m_b, float(table.radius_m[row_b]), tuple(v_b))
     res = fr.simulate_collision(body_a, body_b, l_min_m=l_min, seed=seed)
 
-    n = res.n_fragments
     v_cm = res.v_cm_kms
-    dv = res.velocity_kms - v_cm
-    origin = np.full(n, int(id_a if a_is_target else id_b), dtype=np.int64)
+    parent_masses = np.array([m_a, m_b])
+    parent_velocities = np.array([v_a, v_b])
+    energy_cm = 0.5e6 * (m_a * m_b / (m_a + m_b)) * v_rel ** 2
     untracked = res.remnant_mass_kg
     survivor = None
+    bulk_scale = None
+    remaining = None
+    centres = None
+    assignment_rejected = 0
 
-    if res.catastrophic and n:
+    if res.catastrophic:
         owner, remaining = _assign_to_parents(res.mass_kg, m_a, m_b)
-        velocity = np.empty_like(dv)
-        for side, (oid, v_parent) in enumerate(((id_a, v_a), (id_b, v_b))):
-            sel = owner == side
-            if sel.any():
-                dv[sel] -= (res.mass_kg[sel, None] * dv[sel]).sum(axis=0) / res.mass_kg[sel].sum()
-                velocity[sel] = v_parent + dv[sel]
-                origin[sel] = oid
-        untracked = float(np.clip(remaining, 0.0, None).sum())
+        accepted = owner >= 0
+        assignment_rejected = int(np.sum(~accepted))
+        owner = owner[accepted]
+        # A sampled piece that cannot fit either parent is represented by the
+        # untracked reservoir, not by a negative mass or an impossible attribution.
+        for attr in ("mass_kg", "lc_m", "am_m2_per_kg", "velocity_kms"):
+            setattr(res, attr, getattr(res, attr)[accepted])
+        velocity, centres, bulk_scale = _cloud_velocities(
+            res.mass_kg, res.velocity_kms - v_cm, owner, parent_masses,
+            parent_velocities, v_cm, energy_cm)
+        origin = np.array([id_a, id_b], dtype=np.int64)[owner]
+        # Wire semantics: actual velocity change relative to original parent.
+        dv = velocity - parent_velocities[owner]
+        untracked = float(remaining.sum())
+        reservoir_mass, reservoir_velocity = remaining, centres
     else:
         velocity = res.velocity_kms
+        dv = velocity - v_cm
+        origin = np.full(res.n_fragments, int(id_a if a_is_target else id_b), dtype=np.int64)
+        reservoir_mass = np.array([res.remnant_mass_kg])
+        reservoir_velocity = v_cm[None, :]
+
+    n = res.n_fragments
+    # Audit all generated mass, before removing escaping/re-entering fragments.
+    relative = velocity - v_cm
+    reservoir_relative = reservoir_velocity - v_cm
+    energy_after = (_kinetic_j(res.mass_kg, relative)
+                    + _kinetic_j(reservoir_mass, reservoir_relative))
+    momentum_error = float(np.linalg.norm(
+        np.sum(res.mass_kg[:, None] * relative, axis=0)
+        + np.sum(reservoir_mass[:, None] * reservoir_relative, axis=0)))
 
     # fragments -> orbits; drop the ones that re-enter or escape
     positions = np.broadcast_to(r_t, (n, 3))
@@ -264,4 +332,10 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
         untracked_mass_kg=float(untracked),
         reentered_count=reentered, escaped_count=escaped,
         lost_mass_kg=float(res.mass_kg[~keep].sum()) if n else 0.0,
+        cm_energy_before_j=float(energy_cm), cm_energy_after_j=energy_after,
+        cloud_bulk_scale=bulk_scale,
+        untracked_parent_mass_kg=tuple(map(float, remaining)) if remaining is not None else None,
+        untracked_parent_velocity_kms=centres,
+        assignment_untracked_count=assignment_rejected,
+        cm_momentum_error_kg_kms=momentum_error,
     )
