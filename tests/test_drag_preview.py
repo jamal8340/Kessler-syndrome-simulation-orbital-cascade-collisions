@@ -34,6 +34,7 @@ def test_preview_wire_reentry_and_rewind():
                 meta = hello['drag_preview']
                 assert meta['stationkeeping'] and meta['end_s'] == YEAR
                 assert meta['reentry_times_s'] == [sim.reentries[1]]
+                assert meta['reentry_events'] == [{'id': 1, 't_s': sim.reentries[1]}]
                 initial = await c.wait_for_state(lambda s: s['t'] == 0.)
                 assert np.isfinite(initial['positions']).all()
                 info = await c.request('object_info', id=1)

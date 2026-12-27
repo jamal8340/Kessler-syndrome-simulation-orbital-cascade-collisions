@@ -66,6 +66,8 @@ class DragPreviewServer(SimulationServer):
             "end_s": sim.clock.max_t,
             "stationkeeping": sim.drag_config.stationkeeping,
             "reentry_times_s": sorted(sim.reentries.values()),
+            "reentry_events": [{"id": int(oid), "t_s": float(t)}
+                               for oid, t in sorted(sim.reentries.items(), key=lambda item: (item[1], item[0]))],
         }
 
     async def _cmd_hello(self, client, msg, request_id):

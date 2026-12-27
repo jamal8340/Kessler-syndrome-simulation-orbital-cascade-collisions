@@ -65,6 +65,11 @@ def test_cascade_replay_websocket():
                 hello=await c.request('hello')
                 assert hello['cascade_preview']['status']=='max_catalogue'
                 assert hello['drag_preview']['end_s']==ev.t
+                assert hello['drag_preview']['reentry_events'] == [
+                    {'id': int(oid), 't_s': float(t)} for oid, t in
+                    sorted(s.reentries.items(), key=lambda item: (item[1], item[0]))]
+                assert ev.id_a not in [x['id'] for x in hello['drag_preview']['reentry_events']]
+                assert ev.id_b not in [x['id'] for x in hello['drag_preview']['reentry_events']]
                 assert hello['events'][0]['generation']==1
                 before=await c.wait_for_state(lambda x:x['t']==0)
                 a=s.table.row(ev.id_a); f=s.table.row(ev.fragment_ids[0])
