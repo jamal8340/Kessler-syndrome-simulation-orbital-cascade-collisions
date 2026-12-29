@@ -43,9 +43,11 @@ zmienić albo wyłączyć.
    kontrakcja wektorów.
 3. Dotychczasowy budżet energii CM nadal działa po ograniczeniu Δv.
 4. W katastroficznym modelu dwóch chmur limit jest ponownie sprawdzany po rekonstrukcji
-   w globalnym układzie CM obu pierwotnych obiektów. Jeżeli trzeba, wszystkie śledzone
-   fragmenty i oba nieśledzone rezerwuary są kontraktowane jednym współczynnikiem wokół
-   prędkości CM. Zachowuje to całkowity pęd, a energia kinetyczna CM maleje.
+   w globalnym układzie CM obu pierwotnych obiektów. Od F10.2, jeżeli środki chmur
+   mieszczą się w limicie, skalowane są wyłącznie lokalne impulsy fragmentów,
+   bez zmiany prędkości środków chmur i rezerwuarów. Tylko gdy sam środek chmury
+   przekracza limit, stosowana jest awaryjna kontrakcja całego układu wokół CM.
+   Obie operacje zachowują pęd i nie zwiększają energii kinetycznej CM.
 5. Prędkość względem przypisanego rodzica jest raportowana osobno, ale nie jest
    referencją limitu NASA SBM.
 
@@ -93,7 +95,8 @@ scenariusza; wyłączenie wykonuje się przez ustawienie `null` na poziomie scen
 - `hypervelocity_cap_applied` — informacja, czy ograniczenie zmieniło wynik,
 - `sampled_max_delta_v_before_cap_kms` — maksimum po centrowaniu, przed ograniczeniem SBM,
 - `sampled_max_delta_v_after_sbm_cap_kms` — maksimum po pierwszym ograniczeniu i budżecie energii,
-- `cloud_cm_frame_cap_scale` — wspólny współczynnik końcowej kontrakcji w globalnym CM,
+- `cloud_cm_frame_cap_scale` — współczynnik skalowania lokalnych impulsów (lub awaryjnej kontrakcji całego układu),
+- `cloud_cm_frame_cap_policy` — `local_kicks_first` dla rekonstrukcji katastroficznej,
 - `final_max_delta_v_kms` — końcowe maksimum śledzonych fragmentów w globalnym CM,
 - `final_max_cm_frame_state_speed_kms` — maksimum śledzonych fragmentów i rezerwuarów,
 - `final_max_parent_relative_delta_v_kms` — dodatkowe maksimum względem rodzica dla zdarzeń katastroficznych; nie jest referencją limitu.

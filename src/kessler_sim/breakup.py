@@ -336,8 +336,10 @@ def _cloud_velocities(masses, kicks, owner, parent_masses, parent_velocities, v_
     Per-cloud centring makes each kick cloud's mass-weighted momentum zero. The
     same bulk scale applies to both clouds and their untracked reservoirs. The
     final hypervelocity envelope is applied in the *global pre-impact CM frame*:
-    tracked fragments and both reservoirs are contracted together about ``v_cm``.
-    This preserves total momentum and can only reduce CM-frame kinetic energy.
+    reduce the mass-centred local kicks first, keeping the cloud centres fixed.
+    Only if the centres themselves are outside the envelope (possible for an
+    artificially tight cap) fall back to contracting the complete CM state.
+    Both operations preserve total momentum and cannot increase CM energy.
     """
     kicks = kicks.copy()
     for side in range(2):
@@ -367,11 +369,30 @@ def _cloud_velocities(masses, kicks, owner, parent_masses, parent_velocities, v_
         )
         max_cm_speed = max(max_fragment_speed, max_reservoir_speed)
         if max_cm_speed > max_cm_delta_v_kms:
-            cap_scale = max_cm_delta_v_kms / max_cm_speed
-            # Apply one common contraction to every tracked fragment and both
-            # untracked reservoirs. Their total CM-frame momentum is already zero.
-            velocity = v_cm + cap_scale * (velocity - v_cm)
-            centres = v_cm + cap_scale * (centres - v_cm)
+            if max_reservoir_speed > max_cm_delta_v_kms:
+                # A local-kick contraction alone cannot make the centres feasible.
+                # Keep the conservative global fallback for arbitrary tight caps.
+                cap_scale = max_cm_delta_v_kms / max_cm_speed
+                velocity = v_cm + cap_scale * (velocity - v_cm)
+                centres = v_cm + cap_scale * (centres - v_cm)
+            else:
+                # Each cloud's local kicks have zero mass-weighted sum. Scaling
+                # them by a common factor leaves both cloud momenta unchanged.
+                # The CM energy is the bulk energy plus the local kick energy,
+                # so the latter can only decrease. With feasible centres, the
+                # convex CM speed envelope admits an interval starting at zero.
+                # Find the largest feasible local-kick scale by bisection.
+                centre_relative = centres[owner] - v_cm
+                lo, hi = 0.0, 1.0
+                for _ in range(45):
+                    mid = (lo + hi) / 2.0
+                    speeds = np.linalg.norm(centre_relative + mid * kicks, axis=1)
+                    if np.all(speeds <= max_cm_delta_v_kms):
+                        lo = mid
+                    else:
+                        hi = mid
+                cap_scale = lo
+                velocity = centres[owner] + cap_scale * kicks
     if return_cap_scale:
         return velocity, centres, float(scale), float(cap_scale)
     return velocity, centres, float(scale)
@@ -636,6 +657,7 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
             if cap_applicable else None
         ),
         "cloud_cm_frame_cap_scale": float(cm_cap_scale),
+        "cloud_cm_frame_cap_policy": "local_kicks_first" if res.catastrophic else None,
         "hypervelocity_threshold_kms": hypervelocity_threshold,
         "sampled_max_delta_v_before_cap_kms": float(res.dv_max_before_cap_kms),
         "sampled_max_delta_v_after_sbm_cap_kms": float(res.dv_max_after_cap_kms),

@@ -1,5 +1,8 @@
 # F9.8.1 — egzekwowanie limitu Δv w globalnym układzie CM
 
+> Opis historyczny. Od F10.2 końcowe ograniczenie najpierw skaluje lokalne
+> impulsy, a nie środki chmur. Aktualny algorytm: `F10_2_LOCAL_KICK_CAP_PL.md`.
+
 ## Problem wykryty w F9.8
 
 Po rekonstrukcji dwóch chmur końcowe prędkości fragmentów mogły przekraczać
