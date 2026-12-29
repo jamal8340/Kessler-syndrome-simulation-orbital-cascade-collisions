@@ -133,8 +133,40 @@ def test_fragment_properties_physical():
 
 def test_fragment_area_matches_size_and_am():
     r = run()
-    # A = 0.540424 * Lc^2 oraz m = A / (A/M)
-    assert np.allclose(r.mass_kg * r.am_m2_per_kg, 0.540424 * r.lc_m ** 2)
+    # NASA SBM average cross-section area and m = A / (A/M).
+    assert np.allclose(
+        r.mass_kg * r.am_m2_per_kg,
+        fr.average_cross_section_area_m2(r.lc_m),
+    )
+
+
+def test_nasa_sbm_piecewise_area_law_and_inverse():
+    lengths = np.array([0.0005, 0.0010, 0.00167, 0.01, 0.1, 0.5, 1.0])
+    expected = np.where(
+        lengths <= fr.LC_AREA_TRANSITION_M,
+        0.540424 * lengths ** 2.0,
+        0.556945 * lengths ** 2.004707,
+    )
+    areas = fr.average_cross_section_area_m2(lengths)
+    np.testing.assert_allclose(areas, expected, rtol=1e-13, atol=0.0)
+    np.testing.assert_allclose(
+        fr.characteristic_length_from_area_m(areas), lengths, rtol=1e-12, atol=0.0
+    )
+
+
+def test_nasa_sbm_area_law_is_continuous_at_transition():
+    lc = fr.LC_AREA_TRANSITION_M
+    from_below = fr.AREA_COEFF_SMALL * lc ** fr.AREA_EXP_SMALL
+    from_above = fr.AREA_COEFF_LARGE * lc ** fr.AREA_EXP_LARGE
+    assert from_above == pytest.approx(from_below, rel=2e-5)
+
+
+def test_area_law_rejects_nonpositive_or_nonfinite_inputs():
+    for value in (0.0, -1.0, np.nan, np.inf):
+        with pytest.raises(ValueError):
+            fr.average_cross_section_area_m2(value)
+        with pytest.raises(ValueError):
+            fr.characteristic_length_from_area_m(value)
 
 
 def test_fragments_move_around_centre_of_mass():

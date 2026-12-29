@@ -1,0 +1,389 @@
+{
+  "scope": "Unconditioned analytic mass expectations and fixed-length Monte Carlo; no mass closure, no orbit replay, no engine changes.",
+  "reference": "Johnson et al. (2001), DOI 10.1016/S0273-1177(01)00423-9, eqs. 5-7",
+  "assumptions": [
+    "Linear probability mixture in Lc across 8-11 cm is an experimental bridge; rounded continuous coefficients.",
+    "SC and RB are pure-type sensitivity cases, not assignments of parents to historical events.",
+    "No fragments below 1 mm; power law assumed in 1 mm-1 m; expectations before mass conditioning.",
+    "A/M above 1 m2/kg may be biased by solar radiation pressure."
+  ],
+  "source_sha256": "b80dccb8101102e50af1b3cd56c53c7730b22b39a5dec5330c5e56c6fd74cdc6",
+  "numpy_version": "2.5.4",
+  "samples_per_point": 100000,
+  "fixed_length": [
+    {
+      "lc_m": 0.001,
+      "model": "legacy",
+      "chi_mean": -0.9819248962036284,
+      "chi_std": 0.4852970621136664,
+      "am_median": 0.13966803086382218,
+      "mean_mass_kg": 1.10130257771629e-05,
+      "analytic_mean_mass_kg": 1.1047601883524507e-05,
+      "fraction_am_gt_1": 0.00494
+    },
+    {
+      "lc_m": 0.001,
+      "model": "SC",
+      "chi_mean": -0.2992665746222922,
+      "chi_std": 0.267101499332365,
+      "am_median": 0.501929844510153,
+      "mean_mass_kg": 1.2997214390918783e-06,
+      "analytic_mean_mass_kg": 1.3019493419080756e-06,
+      "fraction_am_gt_1": 0.13123
+    },
+    {
+      "lc_m": 0.001,
+      "model": "RB",
+      "chi_mean": -0.2992665746222922,
+      "chi_std": 0.267101499332365,
+      "am_median": 0.501929844510153,
+      "mean_mass_kg": 1.2997214390918783e-06,
+      "analytic_mean_mass_kg": 1.3019493419080756e-06,
+      "fraction_am_gt_1": 0.13123
+    },
+    {
+      "lc_m": 0.01,
+      "model": "legacy",
+      "chi_mean": -0.9819248962036284,
+      "chi_std": 0.4852970621136664,
+      "am_median": 0.13966803086382218,
+      "mean_mass_kg": 0.0011106323967244088,
+      "analytic_mean_mass_kg": 0.0011141192989304694,
+      "fraction_am_gt_1": 0.00494
+    },
+    {
+      "lc_m": 0.01,
+      "model": "SC",
+      "chi_mean": -0.29889993069636517,
+      "chi_std": 0.40062720666783946,
+      "am_median": 0.5023014927535308,
+      "mean_mass_kg": 0.00016561885116903217,
+      "analytic_mean_mass_kg": 0.00016617246721299683,
+      "fraction_am_gt_1": 0.22813
+    },
+    {
+      "lc_m": 0.01,
+      "model": "RB",
+      "chi_mean": -0.29889993069636517,
+      "chi_std": 0.40062720666783946,
+      "am_median": 0.5023014927535308,
+      "mean_mass_kg": 0.00016561885116903217,
+      "analytic_mean_mass_kg": 0.00016617246721299683,
+      "fraction_am_gt_1": 0.22813
+    },
+    {
+      "lc_m": 0.05,
+      "model": "legacy",
+      "chi_mean": -0.9819248962036284,
+      "chi_std": 0.4852970621136664,
+      "am_median": 0.13966803086382218,
+      "mean_mass_kg": 0.02797695201797178,
+      "analytic_mean_mass_kg": 0.028064787467395033,
+      "fraction_am_gt_1": 0.00494
+    },
+    {
+      "lc_m": 0.05,
+      "model": "SC",
+      "chi_mean": -0.9272016636602963,
+      "chi_std": 0.49395767090308595,
+      "am_median": 0.11820372047921852,
+      "mean_mass_kg": 0.022075968095130183,
+      "analytic_mean_mass_kg": 0.02218943188314544,
+      "fraction_am_gt_1": 0.03045
+    },
+    {
+      "lc_m": 0.05,
+      "model": "RB",
+      "chi_mean": -0.9272016636602963,
+      "chi_std": 0.49395767090308595,
+      "am_median": 0.11820372047921852,
+      "mean_mass_kg": 0.022075968095130183,
+      "analytic_mean_mass_kg": 0.02218943188314544,
+      "fraction_am_gt_1": 0.03045
+    },
+    {
+      "lc_m": 0.08,
+      "model": "legacy",
+      "chi_mean": -0.9819248962036284,
+      "chi_std": 0.4852970621136664,
+      "am_median": 0.13966803086382218,
+      "mean_mass_kg": 0.0717796202020569,
+      "analytic_mean_mass_kg": 0.07200497695985625,
+      "fraction_am_gt_1": 0.00494
+    },
+    {
+      "lc_m": 0.08,
+      "model": "SC",
+      "chi_mean": -0.9985688182380691,
+      "chi_std": 0.521212935968523,
+      "am_median": 0.10028933845635353,
+      "mean_mass_kg": 0.0717843587672701,
+      "analytic_mean_mass_kg": 0.07219982621657704,
+      "fraction_am_gt_1": 0.02782
+    },
+    {
+      "lc_m": 0.08,
+      "model": "RB",
+      "chi_mean": -0.9985688182380691,
+      "chi_std": 0.521212935968523,
+      "am_median": 0.10028933845635353,
+      "mean_mass_kg": 0.0717843587672701,
+      "analytic_mean_mass_kg": 0.07219982621657704,
+      "fraction_am_gt_1": 0.02782
+    },
+    {
+      "lc_m": 0.09,
+      "model": "legacy",
+      "chi_mean": -0.9819248962036284,
+      "chi_std": 0.4852970621136664,
+      "am_median": 0.13966803086382218,
+      "mean_mass_kg": 0.09089646128141772,
+      "analytic_mean_mass_kg": 0.09118183659758897,
+      "fraction_am_gt_1": 0.00494
+    },
+    {
+      "lc_m": 0.09,
+      "model": "SC",
+      "chi_mean": -0.9944889899964328,
+      "chi_std": 0.518327836166437,
+      "am_median": 0.1102822400926846,
+      "mean_mass_kg": 0.0932564375192687,
+      "analytic_mean_mass_kg": 0.09366492205594269,
+      "fraction_am_gt_1": 0.02126
+    },
+    {
+      "lc_m": 0.09,
+      "model": "RB",
+      "chi_mean": -0.8345205646400334,
+      "chi_std": 0.5810462458127197,
+      "am_median": 0.14159503756161917,
+      "mean_mass_kg": 0.07173230357499216,
+      "analytic_mean_mass_kg": 0.07211837845491036,
+      "fraction_am_gt_1": 0.07919
+    },
+    {
+      "lc_m": 0.1,
+      "model": "legacy",
+      "chi_mean": -0.9819248962036284,
+      "chi_std": 0.4852970621136664,
+      "am_median": 0.13966803086382218,
+      "mean_mass_kg": 0.11227351965460097,
+      "analytic_mean_mass_kg": 0.11262600962744923,
+      "fraction_am_gt_1": 0.00494
+    },
+    {
+      "lc_m": 0.1,
+      "model": "SC",
+      "chi_mean": -0.9880926944484073,
+      "chi_std": 0.5047145380760208,
+      "am_median": 0.12486987059459659,
+      "mean_mass_kg": 0.11428469698127401,
+      "analytic_mean_mass_kg": 0.11544632978776503,
+      "fraction_am_gt_1": 0.01376
+    },
+    {
+      "lc_m": 0.1,
+      "model": "RB",
+      "chi_mean": -0.6743103965101861,
+      "chi_std": 0.5862709522726852,
+      "am_median": 0.2021920352654882,
+      "mean_mass_kg": 0.06325335177741857,
+      "analytic_mean_mass_kg": 0.06394216104204047,
+      "fraction_am_gt_1": 0.12851
+    },
+    {
+      "lc_m": 0.11,
+      "model": "legacy",
+      "chi_mean": -0.9819248962036284,
+      "chi_std": 0.4852970621136664,
+      "am_median": 0.13966803086382218,
+      "mean_mass_kg": 0.13591191859369625,
+      "analytic_mean_mass_kg": 0.136338622848112,
+      "fraction_am_gt_1": 0.00494
+    },
+    {
+      "lc_m": 0.11,
+      "model": "SC",
+      "chi_mean": -0.9810516443728913,
+      "chi_std": 0.48739183566950856,
+      "am_median": 0.14051994616442703,
+      "mean_mass_kg": 0.13658618589815508,
+      "analytic_mean_mass_kg": 0.136338622848112,
+      "fraction_am_gt_1": 0.00511
+    },
+    {
+      "lc_m": 0.11,
+      "model": "RB",
+      "chi_mean": -0.5192590735897793,
+      "chi_std": 0.5431069275172721,
+      "am_median": 0.28044980733360714,
+      "mean_mass_kg": 0.04526574219846077,
+      "analytic_mean_mass_kg": 0.045484925218111726,
+      "fraction_am_gt_1": 0.17492
+    },
+    {
+      "lc_m": 0.2,
+      "model": "legacy",
+      "chi_mean": -0.9658405138296821,
+      "chi_std": 0.45272588695357424,
+      "am_median": 0.13351141806311045,
+      "mean_mass_kg": 0.4062559462567146,
+      "analytic_mean_mass_kg": 0.4079096403119892,
+      "fraction_am_gt_1": 0.00438
+    },
+    {
+      "lc_m": 0.2,
+      "model": "SC",
+      "chi_mean": -0.9645299582156568,
+      "chi_std": 0.45365999569252435,
+      "am_median": 0.1341304991465387,
+      "mean_mass_kg": 0.4061062099526331,
+      "analytic_mean_mass_kg": 0.4079096403119892,
+      "fraction_am_gt_1": 0.00443
+    },
+    {
+      "lc_m": 0.2,
+      "model": "RB",
+      "chi_mean": -0.5604224778254938,
+      "chi_std": 0.5296068205962942,
+      "am_median": 0.23587065649976763,
+      "mean_mass_kg": 0.1542156421324596,
+      "analytic_mean_mass_kg": 0.1547946374210968,
+      "fraction_am_gt_1": 0.1563
+    },
+    {
+      "lc_m": 0.5,
+      "model": "legacy",
+      "chi_mean": -1.1523280209319808,
+      "chi_std": 0.5143264113527635,
+      "am_median": 0.08762214226949763,
+      "mean_mass_kg": 4.068783972789834,
+      "analytic_mean_mass_kg": 4.071052814401719,
+      "fraction_am_gt_1": 0.0016
+    },
+    {
+      "lc_m": 0.5,
+      "model": "SC",
+      "chi_mean": -1.1520194960161814,
+      "chi_std": 0.5140416726555403,
+      "am_median": 0.08761840765223466,
+      "mean_mass_kg": 4.063243681314191,
+      "analytic_mean_mass_kg": 4.071052814401719,
+      "fraction_am_gt_1": 0.0016
+    },
+    {
+      "lc_m": 0.5,
+      "model": "RB",
+      "chi_mean": -0.7347428834981174,
+      "chi_std": 0.4616801247660198,
+      "am_median": 0.15391290806489297,
+      "mean_mass_kg": 1.263640404178457,
+      "analytic_mean_mass_kg": 1.2655668829193392,
+      "fraction_am_gt_1": 0.07709
+    },
+    {
+      "lc_m": 1.0,
+      "model": "legacy",
+      "chi_mean": -1.1797777133622809,
+      "chi_std": 0.5293601190064736,
+      "am_median": 0.08758483724434334,
+      "mean_mass_kg": 20.44160878497749,
+      "analytic_mean_mass_kg": 20.469327204913842,
+      "fraction_am_gt_1": 0.00076
+    },
+    {
+      "lc_m": 1.0,
+      "model": "SC",
+      "chi_mean": -1.1797653448778835,
+      "chi_std": 0.5294155424789159,
+      "am_median": 0.08756065485764666,
+      "mean_mass_kg": 20.455411987413942,
+      "analytic_mean_mass_kg": 20.469327204913842,
+      "fraction_am_gt_1": 0.00076
+    },
+    {
+      "lc_m": 1.0,
+      "model": "RB",
+      "chi_mean": -0.8990668466355973,
+      "chi_std": 0.397872774015149,
+      "am_median": 0.12602584932079586,
+      "mean_mass_kg": 7.205349018403353,
+      "analytic_mean_mass_kg": 7.225114175069102,
+      "fraction_am_gt_1": 0.02564
+    }
+  ],
+  "mass_bands": [
+    {
+      "mass_involved_kg": 1460.0,
+      "model": "legacy",
+      "expected_mass_1mm_to_10cm_kg": 587.8958456348,
+      "expected_mass_10cm_to_1m_kg": 1065.4871632293407,
+      "expected_total_1mm_to_1m_kg": 1653.3830088641407,
+      "expected_total_fraction": 1.1324541156603705
+    },
+    {
+      "mass_involved_kg": 1460.0,
+      "model": "SC",
+      "expected_mass_1mm_to_10cm_kg": 250.05870594787407,
+      "expected_mass_10cm_to_1m_kg": 1065.8125578622335,
+      "expected_total_1mm_to_1m_kg": 1315.8712638101076,
+      "expected_total_fraction": 0.9012816875411696
+    },
+    {
+      "mass_involved_kg": 1460.0,
+      "model": "RB",
+      "expected_mass_1mm_to_10cm_kg": 238.58324540584587,
+      "expected_mass_10cm_to_1m_kg": 330.87648075144324,
+      "expected_total_1mm_to_1m_kg": 569.4597261572891,
+      "expected_total_fraction": 0.39004090832691035
+    },
+    {
+      "mass_involved_kg": 1480.0,
+      "model": "legacy",
+      "expected_mass_1mm_to_10cm_kg": 593.9255875178935,
+      "expected_mass_10cm_to_1m_kg": 1076.4153108284877,
+      "expected_total_1mm_to_1m_kg": 1670.3408983463812,
+      "expected_total_fraction": 1.1286087150989061
+    },
+    {
+      "mass_involved_kg": 1480.0,
+      "model": "SC",
+      "expected_mass_1mm_to_10cm_kg": 252.62342802182917,
+      "expected_mass_10cm_to_1m_kg": 1076.7440428648697,
+      "expected_total_1mm_to_1m_kg": 1329.3674708866988,
+      "expected_total_fraction": 0.8982212641126344
+    },
+    {
+      "mass_involved_kg": 1480.0,
+      "model": "RB",
+      "expected_mass_1mm_to_10cm_kg": 241.03026965020774,
+      "expected_mass_10cm_to_1m_kg": 334.27010870260403,
+      "expected_total_1mm_to_1m_kg": 575.3003783528118,
+      "expected_total_fraction": 0.38871647186000796
+    },
+    {
+      "mass_involved_kg": 900.0,
+      "model": "legacy",
+      "expected_mass_1mm_to_10cm_kg": 408.9946541424288,
+      "expected_mass_10cm_to_1m_kg": 741.2512897546254,
+      "expected_total_1mm_to_1m_kg": 1150.245943897054,
+      "expected_total_fraction": 1.2780510487745045
+    },
+    {
+      "mass_involved_kg": 900.0,
+      "model": "SC",
+      "expected_mass_1mm_to_10cm_kg": 173.96393377133282,
+      "expected_mass_10cm_to_1m_kg": 741.4776643179566,
+      "expected_total_1mm_to_1m_kg": 915.4415980892894,
+      "expected_total_fraction": 1.0171573312103215
+    },
+    {
+      "mass_involved_kg": 900.0,
+      "model": "RB",
+      "expected_mass_1mm_to_10cm_kg": 165.9805434304059,
+      "expected_mass_10cm_to_1m_kg": 230.18824305974977,
+      "expected_total_1mm_to_1m_kg": 396.16878649015564,
+      "expected_total_fraction": 0.4401875405446174
+    }
+  ]
+}

@@ -108,6 +108,11 @@ def test_station_primary_and_unknown_default():
         ("payload_unknown", 500.0, 1.5, "default")
 
 
+def test_debris_area_uses_nasa_piecewise_area_law():
+    lc, area, _, _, _ = op.debris_parameters(30001, "FENGYUN 1C DEB", 0.05)
+    assert area == pytest.approx(op.sbm.average_cross_section_area_m2(lc), rel=1e-13)
+
+
 def test_debris_parameters_deterministic_and_in_range():
     a = op.object_parameters("FENGYUN 1C DEB", "fengyun-1c-debris", 30001, am_fit=0.05)
     assert a == op.object_parameters("FENGYUN 1C DEB", "fengyun-1c-debris", 30001, am_fit=0.05)
@@ -134,6 +139,9 @@ def test_cloud_mass_cap():
     assert sum(o["mass_kg"] for o in cloud) == pytest.approx(560.0, rel=1e-3)
     assert all(o["am_m2_per_kg"] == 0.05 for o in cloud)
     assert all(o["area_m2"] == pytest.approx(o["mass_kg"] * 0.05, rel=1e-3) for o in cloud)
+    for o in cloud:
+        lc = 2.0 * o["radius_m"]
+        assert o["area_m2"] == pytest.approx(op.sbm.average_cross_section_area_m2(lc), rel=2e-4)
     assert op.cap_cloud_masses(cloud) == {}      # already within the budget
 
 

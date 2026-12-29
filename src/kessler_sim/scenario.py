@@ -8,6 +8,7 @@ A scenario is a JSON file (see ``scenarios/*.json``)::
       "epoch_utc": "2009-02-10T16:46:00Z",   # required when "catalogue" is false
       "seed": 42, "l_min_m": 0.1, "max_fragments": 5000, "reentry_altitude_km": 150,
       "hypervelocity_threshold_kms": 4.0,  # null disables the NASA SBM collision cap
+      "track_residual_remnants": true,    # optional structural proxies (default false)
       "objects": [                           # extra objects, defined by mean elements
         {"id": 24946, "name": "IRIDIUM 33", "category": "active", "mass_kg": 560,
          "radius_m": 1.2, "t_ref_s": 600,
@@ -36,6 +37,8 @@ from pathlib import Path
 import numpy as np
 
 from . import orbits
+from collision_physics import fragmentation as fr
+
 from .breakup import BreakupConfig, BreakupParams
 from .catalogue import datetime_to_jd, load_catalogue
 from .engine import Simulation
@@ -80,7 +83,15 @@ def load_scenario(name_or_path) -> Simulation:
 
     hypervelocity_threshold = spec.get(
         "hypervelocity_threshold_kms", BreakupConfig.hypervelocity_threshold_kms)
+    am_model = spec.get("am_model", BreakupConfig.am_model)
+    if am_model not in fr.AM_MODELS:
+        raise ValueError(f"am_model must be one of {fr.AM_MODELS}")
+    track_remnants = spec.get("track_residual_remnants", BreakupConfig.track_residual_remnants)
+    if not isinstance(track_remnants, bool):
+        raise ValueError("track_residual_remnants must be a boolean")
     config = BreakupConfig(
+        track_residual_remnants=track_remnants,
+        am_model=am_model,
         seed=int(spec.get("seed", BreakupConfig.seed)),
         l_min_m=float(spec.get("l_min_m", BreakupConfig.l_min_m)),
         max_fragments=int(spec.get("max_fragments", BreakupConfig.max_fragments)),
@@ -109,7 +120,8 @@ def load_scenario(name_or_path) -> Simulation:
                   mass_kg=obj["mass_kg"], radius_m=obj["radius_m"],
                   elements=_elements_from_spec(obj), t_ref=float(obj.get("t_ref_s", 0.0)),
                   t_created=-np.inf if t_created is None else float(t_created),
-                  maneuverable=bool(obj.get("maneuverable", True)))
+                  maneuverable=bool(obj.get("maneuverable", True)),
+                  am_parent_type=obj.get("am_parent_type", "unknown"))
 
     sim = Simulation(table, epoch_jd, config, name=spec.get("name", path.stem))
     sim.description = spec.get("description", "")

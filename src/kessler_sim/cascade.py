@@ -306,6 +306,7 @@ def run_batch(sim, cfg, duration, *, start_s=0., max_objects=100_000, max_catalo
     report = dict(status=status, completed=(status == 'completed' and sampler.time >= end),
                 start_s=start_s, end_s=sampler.time, requested_end_s=end, years=duration/YEAR,
                 simulated_years=(sampler.time-start_s)/YEAR, config=asdict(cfg),
+                breakup_config=asdict(sim.config),
                 seed=cfg.seed, step_s=cfg.step_s, cube_km=cfg.cube_km, exclude_siblings=cfg.exclude_siblings,
                 max_objects=max_objects, max_catalogue=max_catalogue, record_every_days=record_every_days,
                 stationkeeping=sim.drag_config.stationkeeping if sim.drag_config is not None else None,

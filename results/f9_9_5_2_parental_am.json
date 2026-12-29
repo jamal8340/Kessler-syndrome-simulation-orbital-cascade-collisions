@@ -1,0 +1,282 @@
+{
+  "scope": "Intrinsic sensitivity; parent types hypothetical except SC/SC for Iridium inputs; direct pre-cap count after momentum centering, not all vectors changed by clipping/recentering, no orbital replay or mass-closure replacement.",
+  "seeds": 500,
+  "cases": [
+    {
+      "case": "iridium_inputs",
+      "parent_types": [
+        "SC",
+        "SC"
+      ],
+      "model": "legacy",
+      "seeds": 500,
+      "mean_fragments": 1208.778,
+      "mean_fragment_mass_kg": 1379.5844789081689,
+      "mean_residual_kg": 80.41552109183124,
+      "cap_event_count": 16,
+      "direct_above_cap_count": 16,
+      "all_fragment_count": 604389,
+      "direct_above_cap_fraction": 2.6473016550599035e-05,
+      "mean_parent_fragment_mass_kg": null,
+      "violations": 0
+    },
+    {
+      "case": "iridium_inputs",
+      "parent_types": [
+        "SC",
+        "SC"
+      ],
+      "model": "SC",
+      "seeds": 500,
+      "mean_fragments": 1208.708,
+      "mean_fragment_mass_kg": 1374.7240702811653,
+      "mean_residual_kg": 85.27592971883476,
+      "cap_event_count": 22,
+      "direct_above_cap_count": 22,
+      "all_fragment_count": 604354,
+      "direct_above_cap_fraction": 3.640250581612763e-05,
+      "mean_parent_fragment_mass_kg": null,
+      "violations": 0
+    },
+    {
+      "case": "iridium_inputs",
+      "parent_types": [
+        "SC",
+        "SC"
+      ],
+      "model": "RB",
+      "seeds": 500,
+      "mean_fragments": 1210.99,
+      "mean_fragment_mass_kg": 694.298116615809,
+      "mean_residual_kg": 765.701883384191,
+      "cap_event_count": 487,
+      "direct_above_cap_count": 1760,
+      "all_fragment_count": 605495,
+      "direct_above_cap_fraction": 0.002906712689617586,
+      "mean_parent_fragment_mass_kg": null,
+      "violations": 0
+    },
+    {
+      "case": "iridium_inputs",
+      "parent_types": [
+        "SC",
+        "SC"
+      ],
+      "model": "parental",
+      "seeds": 500,
+      "mean_fragments": 1208.112,
+      "mean_fragment_mass_kg": 1318.9580644196164,
+      "mean_residual_kg": 141.04193558038332,
+      "cap_event_count": 11,
+      "direct_above_cap_count": 11,
+      "all_fragment_count": 604056,
+      "direct_above_cap_fraction": 1.8210232163905332e-05,
+      "mean_parent_fragment_mass_kg": [
+        821.9773422997388,
+        496.98072211987795
+      ],
+      "violations": 0
+    },
+    {
+      "case": "iridium_inputs",
+      "parent_types": [
+        "SC",
+        "RB"
+      ],
+      "model": "parental",
+      "seeds": 500,
+      "mean_fragments": 1209.444,
+      "mean_fragment_mass_kg": 1079.6808758486166,
+      "mean_residual_kg": 380.3191241513835,
+      "cap_event_count": 370,
+      "direct_above_cap_count": 695,
+      "all_fragment_count": 604722,
+      "direct_above_cap_fraction": 0.0011492884333627682,
+      "mean_parent_fragment_mass_kg": [
+        821.9773422997388,
+        257.7035335488777
+      ],
+      "violations": 0
+    },
+    {
+      "case": "iridium_inputs",
+      "parent_types": [
+        "RB",
+        "SC"
+      ],
+      "model": "parental",
+      "seeds": 500,
+      "mean_fragments": 1209.626,
+      "mean_fragment_mass_kg": 912.8147188107672,
+      "mean_residual_kg": 547.1852811892327,
+      "cap_event_count": 458,
+      "direct_above_cap_count": 1139,
+      "all_fragment_count": 604813,
+      "direct_above_cap_fraction": 0.0018832267163569566,
+      "mean_parent_fragment_mass_kg": [
+        415.83399669088936,
+        496.98072211987795
+      ],
+      "violations": 0
+    },
+    {
+      "case": "iridium_inputs",
+      "parent_types": [
+        "RB",
+        "RB"
+      ],
+      "model": "parental",
+      "seeds": 500,
+      "mean_fragments": 1210.958,
+      "mean_fragment_mass_kg": 673.5375302397671,
+      "mean_residual_kg": 786.4624697602329,
+      "cap_event_count": 481,
+      "direct_above_cap_count": 1724,
+      "all_fragment_count": 605479,
+      "direct_above_cap_fraction": 0.0028473324425785204,
+      "mean_parent_fragment_mass_kg": [
+        415.83399669088936,
+        257.7035335488777
+      ],
+      "violations": 0
+    },
+    {
+      "case": "fengyun_inputs",
+      "parent_types": [
+        "SC",
+        "SC"
+      ],
+      "model": "legacy",
+      "seeds": 500,
+      "mean_fragments": 1221.782,
+      "mean_fragment_mass_kg": 1393.8160158090373,
+      "mean_residual_kg": 86.18398419096283,
+      "cap_event_count": 48,
+      "direct_above_cap_count": 52,
+      "all_fragment_count": 610891,
+      "direct_above_cap_fraction": 8.512156833215746e-05,
+      "mean_parent_fragment_mass_kg": null,
+      "violations": 0
+    },
+    {
+      "case": "fengyun_inputs",
+      "parent_types": [
+        "SC",
+        "SC"
+      ],
+      "model": "SC",
+      "seeds": 500,
+      "mean_fragments": 1221.838,
+      "mean_fragment_mass_kg": 1392.5556699211272,
+      "mean_residual_kg": 87.44433007887268,
+      "cap_event_count": 55,
+      "direct_above_cap_count": 58,
+      "all_fragment_count": 610919,
+      "direct_above_cap_fraction": 9.493893625832557e-05,
+      "mean_parent_fragment_mass_kg": null,
+      "violations": 0
+    },
+    {
+      "case": "fengyun_inputs",
+      "parent_types": [
+        "SC",
+        "SC"
+      ],
+      "model": "RB",
+      "seeds": 500,
+      "mean_fragments": 1223.99,
+      "mean_fragment_mass_kg": 704.5674053027092,
+      "mean_residual_kg": 775.4325946972908,
+      "cap_event_count": 499,
+      "direct_above_cap_count": 3571,
+      "all_fragment_count": 611995,
+      "direct_above_cap_fraction": 0.005835014991952548,
+      "mean_parent_fragment_mass_kg": null,
+      "violations": 0
+    },
+    {
+      "case": "fengyun_inputs",
+      "parent_types": [
+        "SC",
+        "SC"
+      ],
+      "model": "parental",
+      "seeds": 500,
+      "mean_fragments": 1221.22,
+      "mean_fragment_mass_kg": 1330.8629667133996,
+      "mean_residual_kg": 149.1370332866004,
+      "cap_event_count": 47,
+      "direct_above_cap_count": 50,
+      "all_fragment_count": 610610,
+      "direct_above_cap_fraction": 8.188532778696713e-05,
+      "mean_parent_fragment_mass_kg": [
+        801.2819335650939,
+        529.5810331483054
+      ],
+      "violations": 0
+    },
+    {
+      "case": "fengyun_inputs",
+      "parent_types": [
+        "SC",
+        "RB"
+      ],
+      "model": "parental",
+      "seeds": 500,
+      "mean_fragments": 1222.482,
+      "mean_fragment_mass_kg": 1080.2763542604885,
+      "mean_residual_kg": 399.7236457395116,
+      "cap_event_count": 468,
+      "direct_above_cap_count": 1514,
+      "all_fragment_count": 611241,
+      "direct_above_cap_fraction": 0.002476928085648705,
+      "mean_parent_fragment_mass_kg": [
+        801.2819335650939,
+        278.99442069539447
+      ],
+      "violations": 0
+    },
+    {
+      "case": "fengyun_inputs",
+      "parent_types": [
+        "RB",
+        "SC"
+      ],
+      "model": "parental",
+      "seeds": 500,
+      "mean_fragments": 1222.69,
+      "mean_fragment_mass_kg": 942.8571847109964,
+      "mean_residual_kg": 537.1428152890038,
+      "cap_event_count": 492,
+      "direct_above_cap_count": 2120,
+      "all_fragment_count": 611345,
+      "direct_above_cap_fraction": 0.00346776370134703,
+      "mean_parent_fragment_mass_kg": [
+        413.27615156269076,
+        529.5810331483054
+      ],
+      "violations": 0
+    },
+    {
+      "case": "fengyun_inputs",
+      "parent_types": [
+        "RB",
+        "RB"
+      ],
+      "model": "parental",
+      "seeds": 500,
+      "mean_fragments": 1223.952,
+      "mean_fragment_mass_kg": 692.2705722580853,
+      "mean_residual_kg": 787.7294277419147,
+      "cap_event_count": 499,
+      "direct_above_cap_count": 3581,
+      "all_fragment_count": 611976,
+      "direct_above_cap_fraction": 0.005851536661568428,
+      "mean_parent_fragment_mass_kg": [
+        413.27615156269076,
+        278.99442069539447
+      ],
+      "violations": 0
+    }
+  ]
+}

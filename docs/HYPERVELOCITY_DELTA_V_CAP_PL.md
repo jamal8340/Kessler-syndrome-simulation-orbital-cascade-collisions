@@ -42,15 +42,12 @@ zmienić albo wyłączyć.
    Jeżeli ponowne centrowanie podniesie maksimum ponad limit, stosowana jest wspólna
    kontrakcja wektorów.
 3. Dotychczasowy budżet energii CM nadal działa po ograniczeniu Δv.
-4. W katastroficznym modelu dwóch chmur wykonywana jest druga kontrola po przypisaniu
-   fragmentów do rodziców i korekcie prędkości środków chmur. Jeśli końcowe Δv względem
-   pierwotnego rodzica przekracza limit, cała chmura — fragmenty śledzone i nieśledzony
-   rezerwuar — jest kontraktowana jednym współczynnikiem w stronę prędkości rodzica.
-   Jest to interpolacja pomiędzy stanem po zderzeniu a stanem rodziców sprzed zderzenia:
-   zachowuje całkowity pęd, a energia kinetyczna CM pozostaje nie większa niż energia
-   przed zderzeniem.
-5. W zderzeniach niekatastroficznych ograniczenie jest stosowane względem prędkości CM,
-   zgodnie z dotychczasową semantyką modelu.
+4. W katastroficznym modelu dwóch chmur limit jest ponownie sprawdzany po rekonstrukcji
+   w globalnym układzie CM obu pierwotnych obiektów. Jeżeli trzeba, wszystkie śledzone
+   fragmenty i oba nieśledzone rezerwuary są kontraktowane jednym współczynnikiem wokół
+   prędkości CM. Zachowuje to całkowity pęd, a energia kinetyczna CM maleje.
+5. Prędkość względem przypisanego rodzica jest raportowana osobno, ale nie jest
+   referencją limitu NASA SBM.
 
 ## Konfiguracja
 
@@ -96,14 +93,15 @@ scenariusza; wyłączenie wykonuje się przez ustawienie `null` na poziomie scen
 - `hypervelocity_cap_applied` — informacja, czy ograniczenie zmieniło wynik,
 - `sampled_max_delta_v_before_cap_kms` — maksimum po centrowaniu, przed ograniczeniem SBM,
 - `sampled_max_delta_v_after_sbm_cap_kms` — maksimum po pierwszym ograniczeniu i budżecie energii,
-- `cloud_parent_relative_cap_scale` — dodatkowy współczynnik dla modelu dwóch chmur,
-- `final_max_delta_v_kms` — końcowe maksimum w referencji wskazanej przez `hypervelocity_cap_reference`,
-- `final_max_parent_relative_delta_v_kms` — końcowe maksimum względem rodzica dla zdarzeń katastroficznych.
+- `cloud_cm_frame_cap_scale` — wspólny współczynnik końcowej kontrakcji w globalnym CM,
+- `final_max_delta_v_kms` — końcowe maksimum śledzonych fragmentów w globalnym CM,
+- `final_max_cm_frame_state_speed_kms` — maksimum śledzonych fragmentów i rezerwuarów,
+- `final_max_parent_relative_delta_v_kms` — dodatkowe maksimum względem rodzica dla zdarzeń katastroficznych; nie jest referencją limitu.
 
 ## Testy i ograniczenia
 
 Testy obejmują wymuszone ekstremalne próbki Δv, zachowanie pędu, limit końcowego Δv
-w modelu dwóch chmur, budżet energii CM oraz konfigurację progu scenariusza. Regresja
+w globalnym układzie CM po rekonstrukcji dwóch chmur, budżet energii CM oraz konfigurację progu scenariusza. Regresja
 z ziarnem 8 sprawdza teraz bezpośrednio limit `1.3 × v_rel`, zerowy pęd impulsów,
 budżet energii oraz powtarzalność wyniku. Dawny test `xfail(strict=True)` dla ogona
 rozkładu został zastąpiony zwykłym testem regresyjnym, ponieważ ograniczenie jest już

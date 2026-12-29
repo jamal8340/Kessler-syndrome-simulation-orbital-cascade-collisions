@@ -1,0 +1,198 @@
+{
+  "scope": "Homogeneous sensitivity modes, intrinsic fragmentation only, same seed numbers not identical draws; no new mass closure or historical orbit validation.",
+  "seeds": 500,
+  "l_min_m": 0.1,
+  "numpy_version": "2.5.4",
+  "source_sha256": "99bf7a8a24f5c2f4df94a0891bf5986558585405b82a5a4cef13081ab20431f2",
+  "cases": [
+    {
+      "case": "iridium_cosmos",
+      "inputs": {
+        "mass_a_kg": 900.0,
+        "mass_b_kg": 560.0,
+        "radius_a_m": 1.5,
+        "radius_b_m": 1.2,
+        "impact_speed_kms": 11.7
+      },
+      "models": {
+        "legacy": {
+          "means": {
+            "count": 1208.778,
+            "mass": 1379.5844789081689,
+            "residual": 80.41552109183124,
+            "large_count": 18.122,
+            "large_mass": 377.66278731674896,
+            "energy_fraction": 0.0008944046104737955
+          },
+          "max_mass_error_kg": 0.0,
+          "max_momentum_error_kg_kms": 4.5124420386689904e-14,
+          "max_energy_fraction": 0.00762564018445798,
+          "energy_violations": 0,
+          "mass_budget_violations": 0,
+          "cap_violations": 0,
+          "cap_applied_count": 16
+        },
+        "SC": {
+          "means": {
+            "count": 1208.708,
+            "mass": 1374.7240702811653,
+            "residual": 85.27592971883476,
+            "large_count": 18.048,
+            "large_mass": 370.9152197058608,
+            "energy_fraction": 0.0008757899630611834
+          },
+          "max_mass_error_kg": 0.0,
+          "max_momentum_error_kg_kms": 3.5757455389660086e-14,
+          "max_energy_fraction": 0.006303095388265819,
+          "energy_violations": 0,
+          "mass_budget_violations": 0,
+          "cap_violations": 0,
+          "cap_applied_count": 22
+        },
+        "RB": {
+          "means": {
+            "count": 1210.99,
+            "mass": 694.298116615809,
+            "residual": 765.701883384191,
+            "large_count": 19.776,
+            "large_mass": 360.5141605378658,
+            "energy_fraction": 0.001597615965134581
+          },
+          "max_mass_error_kg": 0.0,
+          "max_momentum_error_kg_kms": 3.8263897345803626e-14,
+          "max_energy_fraction": 0.007141683105779088,
+          "energy_violations": 0,
+          "mass_budget_violations": 0,
+          "cap_violations": 0,
+          "cap_applied_count": 487
+        }
+      }
+    },
+    {
+      "case": "fengyun_asat",
+      "inputs": {
+        "mass_a_kg": 880.0,
+        "mass_b_kg": 600.0,
+        "radius_a_m": 1.5,
+        "radius_b_m": 0.5,
+        "impact_speed_kms": 8.07
+      },
+      "models": {
+        "legacy": {
+          "means": {
+            "count": 1221.782,
+            "mass": 1393.8160158090373,
+            "residual": 86.18398419096283,
+            "large_count": 18.344,
+            "large_mass": 379.8396754977509,
+            "energy_fraction": 0.0017755995068193147
+          },
+          "max_mass_error_kg": 0.0,
+          "max_momentum_error_kg_kms": 1.9686765844207195e-14,
+          "max_energy_fraction": 0.007643548600554949,
+          "energy_violations": 0,
+          "mass_budget_violations": 0,
+          "cap_violations": 0,
+          "cap_applied_count": 48
+        },
+        "SC": {
+          "means": {
+            "count": 1221.838,
+            "mass": 1392.5556699211272,
+            "residual": 87.44433007887268,
+            "large_count": 18.39,
+            "large_mass": 382.825138050024,
+            "energy_fraction": 0.001784051544900624
+          },
+          "max_mass_error_kg": 0.0,
+          "max_momentum_error_kg_kms": 1.814832647605328e-14,
+          "max_energy_fraction": 0.012086251243358291,
+          "energy_violations": 0,
+          "mass_budget_violations": 0,
+          "cap_violations": 0,
+          "cap_applied_count": 55
+        },
+        "RB": {
+          "means": {
+            "count": 1223.99,
+            "mass": 704.5674053027092,
+            "residual": 775.4325946972908,
+            "large_count": 20.002,
+            "large_mass": 367.4318402515815,
+            "energy_fraction": 0.0031749119601215676
+          },
+          "max_mass_error_kg": 0.0,
+          "max_momentum_error_kg_kms": 4.3848047177153864e-14,
+          "max_energy_fraction": 0.031661178089490066,
+          "energy_violations": 0,
+          "mass_budget_violations": 0,
+          "cap_violations": 0,
+          "cap_applied_count": 499
+        }
+      }
+    },
+    {
+      "case": "synthetic_noncat",
+      "inputs": {
+        "mass_a_kg": 1000.0,
+        "mass_b_kg": 0.1,
+        "radius_a_m": 1.5,
+        "radius_b_m": 0.05,
+        "impact_speed_kms": 10.0
+      },
+      "models": {
+        "legacy": {
+          "means": {
+            "count": 26.826,
+            "mass": 7.965065578434374,
+            "residual": 992.1349344215656,
+            "large_count": 0.026,
+            "large_mass": 0.07174868682059626,
+            "energy_fraction": 0.04619376374056367
+          },
+          "max_mass_error_kg": 1.364186541508161e-13,
+          "max_momentum_error_kg_kms": 9.992007221626409e-16,
+          "max_energy_fraction": 0.9999999999989998,
+          "energy_violations": 0,
+          "mass_budget_violations": 0,
+          "cap_violations": 0,
+          "cap_applied_count": 0
+        },
+        "SC": {
+          "means": {
+            "count": 26.842,
+            "mass": 7.953315560427757,
+            "residual": 992.1466844395723,
+            "large_count": 0.024,
+            "large_mass": 0.06714459210027113,
+            "energy_fraction": 0.05093044481308516
+          },
+          "max_mass_error_kg": 1.364186541508161e-13,
+          "max_momentum_error_kg_kms": 9.171947447016606e-16,
+          "max_energy_fraction": 0.999999999999,
+          "energy_violations": 0,
+          "mass_budget_violations": 0,
+          "cap_violations": 0,
+          "cap_applied_count": 4
+        },
+        "RB": {
+          "means": {
+            "count": 28.33,
+            "mass": 6.084080503972825,
+            "residual": 994.0159194960273,
+            "large_count": 0.102,
+            "large_mass": 0.32447493291281976,
+            "energy_fraction": 0.12455871325489784
+          },
+          "max_mass_error_kg": 1.364186541508161e-13,
+          "max_momentum_error_kg_kms": 1.0877919644084146e-15,
+          "max_energy_fraction": 0.999999999999,
+          "energy_violations": 0,
+          "mass_budget_violations": 0,
+          "cap_violations": 0,
+          "cap_applied_count": 48
+        }
+      }
+    }
+  ]
+}

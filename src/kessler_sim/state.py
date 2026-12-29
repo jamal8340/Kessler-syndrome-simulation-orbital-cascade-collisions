@@ -19,6 +19,16 @@ FRAGMENT_CATEGORY = "fragment"
 NO_EVENT = -1
 
 
+def catalogue_am_parent_type(obj):
+    """Use explicit catalogue class; operational status is not a material type."""
+    kind = obj.get("object_class")
+    if kind in ("active_payload", "inactive_payload", "unknown_status_payload"):
+        return "SC"
+    if kind == "rocket_body" or (kind is None and obj.get("category") == "rocket_body"):
+        return "RB"
+    return "unknown"
+
+
 def constellation_of(name: str, category: str) -> str:
     """Constellation tag used to skip formation-flying pairs ('' = none)."""
     if category != "active":
@@ -37,6 +47,7 @@ class ObjectTable:
         self.ids = np.empty(0, dtype=np.int64)
         self.names = np.empty(0, dtype=object)
         self.category = np.empty(0, dtype=object)
+        self.am_parent_type = np.empty(0, dtype=object)
         self.constellation = np.empty(0, dtype=object)
         self.mass_kg = np.empty(0)
         self.radius_m = np.empty(0)
@@ -53,7 +64,7 @@ class ObjectTable:
         self.orbit_history = OrbitHistory()
         self.version = 0                          # bumped on every structural change
 
-    _COLUMNS = ("ids", "names", "category", "constellation", "mass_kg", "radius_m", "am_m2_per_kg",
+    _COLUMNS = ("ids", "names", "category", "am_parent_type", "constellation", "mass_kg", "radius_m", "am_m2_per_kg",
                 "t_ref", "t_created", "t_destroyed", "parent_event", "parent_ids", "maneuverable",
                 "t_failure")
 
@@ -64,7 +75,7 @@ class ObjectTable:
 
     def add(self, ids, names, category, mass_kg, radius_m, elements: orbits.Elements, t_ref,
             t_created=-np.inf, parent_event=NO_EVENT, parent_ids=(), am_m2_per_kg=np.nan,
-            maneuverable=True):
+            maneuverable=True, am_parent_type="unknown"):
         """Append objects; scalar arguments are broadcast. Returns the new rows."""
         ids = np.asarray(ids, dtype=np.int64)
         n = len(ids)
@@ -89,10 +100,14 @@ class ObjectTable:
 
         names = col(names, object)
         category = col(category, object)
+        am_types = col(am_parent_type, object)
+        if any(t not in ("unknown", "SC", "RB") for t in am_types):
+            raise ValueError("am_parent_type must be unknown, SC or RB")
         start = len(self.ids)
         self.ids = np.concatenate([self.ids, ids])
         self.names = np.concatenate([self.names, names])
         self.category = np.concatenate([self.category, category])
+        self.am_parent_type = np.concatenate([self.am_parent_type, am_types])
         self.constellation = np.concatenate(
             [self.constellation, col([constellation_of(nm, c) for nm, c in zip(names, category)], object)])
         self.mass_kg = np.concatenate([self.mass_kg, col(mass_kg)])

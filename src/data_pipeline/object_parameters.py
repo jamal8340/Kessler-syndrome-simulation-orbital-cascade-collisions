@@ -213,7 +213,7 @@ def debris_parameters(norad_id: int, name: str, am_fit: float | None):
         lc = float(sbm.sample_lengths(1, DEBRIS_L_MIN_M, DEBRIS_L_MAX_M, rng)[0])
     else:
         lc = REMNANT_LC_M
-    area = sbm.AREA_COEFF * lc ** 2
+    area = float(sbm.average_cross_section_area_m2(lc))
     if am_fit is not None and np.isfinite(am_fit) and AM_FIT_RANGE[0] <= am_fit <= AM_FIT_RANGE[1]:
         am, source = float(am_fit), "decay_fit"
     else:
@@ -261,7 +261,7 @@ def cap_cloud_masses(objects: list[dict]) -> dict[str, float]:
         for o in cloud:
             mass = o["mass_kg"] * f
             area = mass * o["am_m2_per_kg"]
-            lc = math.sqrt(area / sbm.AREA_COEFF)
+            lc = sbm.characteristic_length_from_area_m(area)
             o.update(mass_kg=round(mass, 4), area_m2=round(area, 5), radius_m=round(lc / 2.0, 4),
                      param_source=o["param_source"] + "+cloud_mass_cap")
     return factors

@@ -1,0 +1,11 @@
+{
+    "name": "catalogue_full_remnants",
+    "description": "Full local catalogue, experimental parental A/M and tracked structural residual proxies. Baseline catalogue_full remains unchanged.",
+    "full_catalogue": true,
+    "seed": 42,
+    "l_min_m": 0.1,
+    "max_fragments": 5000,
+    "reentry_altitude_km": 150,
+    "am_model": "parental",
+    "track_residual_remnants": true
+}

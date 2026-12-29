@@ -20,7 +20,7 @@ import numpy as np
 from sgp4.api import Satrec
 
 from . import orbits
-from .state import ObjectTable
+from .state import ObjectTable, catalogue_am_parent_type
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATASET = PROJECT_ROOT / "data" / "processed" / "satellites_state.json"
@@ -119,6 +119,7 @@ def load_catalogue(dataset: Path = DEFAULT_DATASET, summary: Path = DEFAULT_SUMM
             ids=[o["norad_id"] for o in rows],
             names=[o["name"] for o in rows],
             category=[o.get("category", "active") for o in rows],
+            am_parent_type=[catalogue_am_parent_type(o) for o in rows],
             mass_kg=[o.get("mass_kg", 100.0) for o in rows],
             radius_m=[o.get("radius_m", 1.0) for o in rows],
             elements=orbits.Elements(*cols),

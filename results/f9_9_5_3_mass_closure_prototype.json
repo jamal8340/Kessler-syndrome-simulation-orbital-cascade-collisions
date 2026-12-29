@@ -1,0 +1,668 @@
+{
+  "scope": "Mass-only catastrophic prototype; no production changes, no orbit or velocity model. 1 mm\u201310 cm reserve is unconditional expected mass, not a sampled population. No mass below 1 mm. Large fragments represented at 1 m; count and mass scaling experimental, not NASA prescription. Rejection conditions the medium distribution; statistics are conditional on success.",
+  "numpy_version": "2.5.4",
+  "seeds": 500,
+  "max_trials": 32,
+  "cases": [
+    {
+      "case": "iridium_SC_SC",
+      "masses_kg": [
+        900.0,
+        560.0
+      ],
+      "parent_types": [
+        "SC",
+        "SC"
+      ],
+      "small_reserve_kg_by_parent": [
+        154.14824008255567,
+        95.91446049581242
+      ],
+      "medium_candidate_count": 1188,
+      "variants": [
+        {
+          "large_count_per_parent": 1,
+          "success_events": 500,
+          "failed_events": 0,
+          "failed_parent_reasons": {},
+          "retry_event_fraction_given_success": 0.396,
+          "medium_mass_kg_given_success": {
+            "mean": 972.5463981292862,
+            "p05": 813.8135960656994,
+            "median": 970.8629903538492,
+            "p95": 1136.1345514704067
+          },
+          "large_mass_kg_given_success": {
+            "mean": 237.39090129234552,
+            "p05": 73.80274795122496,
+            "median": 239.07430906778254,
+            "p95": 396.12370335593243
+          },
+          "large_mass_scale_by_parent": [
+            {
+              "mean": 27.319304549579247,
+              "p05": 0.9506454480291837,
+              "median": 15.298880871266203,
+              "p95": 88.85180810925456
+            },
+            {
+              "mean": 20.245558634161625,
+              "p05": 0.6630005593653485,
+              "median": 11.105187063241878,
+              "p95": 63.364305484854185
+            }
+          ],
+          "abs_chi_shift_by_parent": [
+            {
+              "mean": 1.1212563032750322,
+              "p05": 0.17290534852046183,
+              "median": 1.1989197468777841,
+              "p95": 1.948664946740384
+            },
+            {
+              "mean": 1.0301835263326442,
+              "p05": 0.13068370829234957,
+              "median": 1.062029675376753,
+              "p95": 1.8026344762716493
+            }
+          ],
+          "fraction_large_parent_groups_shift_over_1dex": 0.58,
+          "max_parent_mass_error_kg": 1.1368683772161603e-13
+        },
+        {
+          "large_count_per_parent": 2,
+          "success_events": 500,
+          "failed_events": 0,
+          "failed_parent_reasons": {},
+          "retry_event_fraction_given_success": 0.396,
+          "medium_mass_kg_given_success": {
+            "mean": 972.5463981292862,
+            "p05": 813.8135960656994,
+            "median": 970.8629903538492,
+            "p95": 1136.1345514704067
+          },
+          "large_mass_kg_given_success": {
+            "mean": 237.39090129234552,
+            "p05": 73.80274795122496,
+            "median": 239.07430906778254,
+            "p95": 396.1237033559324
+          },
+          "large_mass_scale_by_parent": [
+            {
+              "mean": 9.62614306702204,
+              "p05": 0.41199754339054395,
+              "median": 5.967317751040028,
+              "p95": 28.088470869528503
+            },
+            {
+              "mean": 7.279459007103477,
+              "p05": 0.3355122213701248,
+              "median": 4.017677961123314,
+              "p95": 24.00570138520988
+            }
+          ],
+          "abs_chi_shift_by_parent": [
+            {
+              "mean": 0.7879648625871088,
+              "p05": 0.051740154913573325,
+              "median": 0.8119049266116454,
+              "p95": 1.4614469194389978
+            },
+            {
+              "mean": 0.6920197490658964,
+              "p05": 0.0663542621595122,
+              "median": 0.6671100163884416,
+              "p95": 1.416566358133404
+            }
+          ],
+          "fraction_large_parent_groups_shift_over_1dex": 0.321,
+          "max_parent_mass_error_kg": 2.2737367544323206e-13
+        },
+        {
+          "large_count_per_parent": 4,
+          "success_events": 500,
+          "failed_events": 0,
+          "failed_parent_reasons": {},
+          "retry_event_fraction_given_success": 0.396,
+          "medium_mass_kg_given_success": {
+            "mean": 972.5463981292862,
+            "p05": 813.8135960656994,
+            "median": 970.8629903538492,
+            "p95": 1136.1345514704067
+          },
+          "large_mass_kg_given_success": {
+            "mean": 237.39090129234555,
+            "p05": 73.80274795122496,
+            "median": 239.07430906778254,
+            "p95": 396.1237033559324
+          },
+          "large_mass_scale_by_parent": [
+            {
+              "mean": 3.561073958008915,
+              "p05": 0.20140894725112296,
+              "median": 2.3202570144760766,
+              "p95": 11.20517078160311
+            },
+            {
+              "mean": 2.487955024436198,
+              "p05": 0.16317688019566004,
+              "median": 1.4709509539567178,
+              "p95": 8.293359028366442
+            }
+          ],
+          "abs_chi_shift_by_parent": [
+            {
+              "mean": 0.5117339008488228,
+              "p05": 0.04738487146845032,
+              "median": 0.4471101192729934,
+              "p95": 1.076773109468399
+            },
+            {
+              "mean": 0.46040649633720493,
+              "p05": 0.037087319153747675,
+              "median": 0.39578346092771544,
+              "p95": 1.0253544446921767
+            }
+          ],
+          "fraction_large_parent_groups_shift_over_1dex": 0.07,
+          "max_parent_mass_error_kg": 2.2737367544323206e-13
+        }
+      ]
+    },
+    {
+      "case": "iridium_SC_RB",
+      "masses_kg": [
+        900.0,
+        560.0
+      ],
+      "parent_types": [
+        "SC",
+        "RB"
+      ],
+      "small_reserve_kg_by_parent": [
+        154.14824008255567,
+        91.51291388394608
+      ],
+      "medium_candidate_count": 1188,
+      "variants": [
+        {
+          "large_count_per_parent": 1,
+          "success_events": 500,
+          "failed_events": 0,
+          "failed_parent_reasons": {},
+          "retry_event_fraction_given_success": 0.196,
+          "medium_mass_kg_given_success": {
+            "mean": 736.2820782613854,
+            "p05": 600.61462830653,
+            "median": 735.6978348035171,
+            "p95": 864.2908778489406
+          },
+          "large_mass_kg_given_success": {
+            "mean": 478.0567677721127,
+            "p05": 350.04796818455753,
+            "median": 478.6410112299811,
+            "p95": 613.724217726968
+          },
+          "large_mass_scale_by_parent": [
+            {
+              "mean": 27.319304549579247,
+              "p05": 0.9506454480291837,
+              "median": 15.298880871266203,
+              "p95": 88.85180810925456
+            },
+            {
+              "mean": 116.85225485528531,
+              "p05": 13.592482617077634,
+              "median": 75.80591068695318,
+              "p95": 365.41102797041975
+            }
+          ],
+          "abs_chi_shift_by_parent": [
+            {
+              "mean": 1.1212563032750322,
+              "p05": 0.17290534852046183,
+              "median": 1.1989197468777841,
+              "p95": 1.948664946740384
+            },
+            {
+              "mean": 1.8742431868332352,
+              "p05": 1.1332975479279277,
+              "median": 1.8797004148338945,
+              "p95": 2.5627808369629643
+            }
+          ],
+          "fraction_large_parent_groups_shift_over_1dex": 0.794,
+          "max_parent_mass_error_kg": 1.1368683772161603e-13
+        },
+        {
+          "large_count_per_parent": 2,
+          "success_events": 500,
+          "failed_events": 0,
+          "failed_parent_reasons": {},
+          "retry_event_fraction_given_success": 0.196,
+          "medium_mass_kg_given_success": {
+            "mean": 736.2820782613854,
+            "p05": 600.61462830653,
+            "median": 735.6978348035171,
+            "p95": 864.2908778489406
+          },
+          "large_mass_kg_given_success": {
+            "mean": 478.0567677721127,
+            "p05": 350.04796818455753,
+            "median": 478.6410112299811,
+            "p95": 613.724217726968
+          },
+          "large_mass_scale_by_parent": [
+            {
+              "mean": 9.62614306702204,
+              "p05": 0.41199754339054395,
+              "median": 5.967317751040028,
+              "p95": 28.088470869528503
+            },
+            {
+              "mean": 41.299077106324376,
+              "p05": 11.228934271697815,
+              "median": 36.813523618800076,
+              "p95": 82.46415005699222
+            }
+          ],
+          "abs_chi_shift_by_parent": [
+            {
+              "mean": 0.7879648625871088,
+              "p05": 0.051740154913573325,
+              "median": 0.8119049266116454,
+              "p95": 1.4614469194389978
+            },
+            {
+              "mean": 1.5369003453872419,
+              "p05": 1.0502240761313875,
+              "median": 1.5660057583091853,
+              "p95": 1.9162613239133164
+            }
+          ],
+          "fraction_large_parent_groups_shift_over_1dex": 0.659,
+          "max_parent_mass_error_kg": 2.2737367544323206e-13
+        },
+        {
+          "large_count_per_parent": 4,
+          "success_events": 500,
+          "failed_events": 0,
+          "failed_parent_reasons": {},
+          "retry_event_fraction_given_success": 0.196,
+          "medium_mass_kg_given_success": {
+            "mean": 736.2820782613854,
+            "p05": 600.61462830653,
+            "median": 735.6978348035171,
+            "p95": 864.2908778489406
+          },
+          "large_mass_kg_given_success": {
+            "mean": 478.0567677721127,
+            "p05": 350.04796818455753,
+            "median": 478.641011229981,
+            "p95": 613.724217726968
+          },
+          "large_mass_scale_by_parent": [
+            {
+              "mean": 3.561073958008915,
+              "p05": 0.20140894725112296,
+              "median": 2.3202570144760766,
+              "p95": 11.20517078160311
+            },
+            {
+              "mean": 17.181324852014047,
+              "p05": 5.276561651964781,
+              "median": 16.13127062738944,
+              "p95": 31.543431924619682
+            }
+          ],
+          "abs_chi_shift_by_parent": [
+            {
+              "mean": 0.5117339008488228,
+              "p05": 0.04738487146845032,
+              "median": 0.4471101192729934,
+              "p95": 1.076773109468399
+            },
+            {
+              "mean": 1.1746371332829575,
+              "p05": 0.7223476383176735,
+              "median": 1.2076685751500944,
+              "p95": 1.498908662574331
+            }
+          ],
+          "fraction_large_parent_groups_shift_over_1dex": 0.439,
+          "max_parent_mass_error_kg": 2.2737367544323206e-13
+        }
+      ]
+    },
+    {
+      "case": "iridium_RB_RB",
+      "masses_kg": [
+        900.0,
+        560.0
+      ],
+      "parent_types": [
+        "RB",
+        "RB"
+      ],
+      "small_reserve_kg_by_parent": [
+        147.07432588491335,
+        91.51291388394608
+      ],
+      "medium_candidate_count": 1188,
+      "variants": [
+        {
+          "large_count_per_parent": 1,
+          "success_events": 500,
+          "failed_events": 0,
+          "failed_parent_reasons": {},
+          "retry_event_fraction_given_success": 0.0,
+          "medium_mass_kg_given_success": {
+            "mean": 331.73253880599594,
+            "p05": 265.85673514346905,
+            "median": 323.3245349604357,
+            "p95": 421.7790820804768
+          },
+          "large_mass_kg_given_success": {
+            "mean": 889.6802214251446,
+            "p05": 799.6336781506635,
+            "median": 898.0882252707049,
+            "p95": 955.5560250876715
+          },
+          "large_mass_scale_by_parent": [
+            {
+              "mean": 193.61666202016468,
+              "p05": 22.749896125767112,
+              "median": 123.03177414395668,
+              "p95": 696.3844470928944
+            },
+            {
+              "mean": 116.85225485528531,
+              "p05": 13.592482617077634,
+              "median": 75.80591068695318,
+              "p95": 365.41102797041975
+            }
+          ],
+          "abs_chi_shift_by_parent": [
+            {
+              "mean": 2.0746118723163955,
+              "p05": 1.356977112929297,
+              "median": 2.0900127869492,
+              "p95": 2.8428490604385583
+            },
+            {
+              "mean": 1.8742431868332352,
+              "p05": 1.1332975479279277,
+              "median": 1.8797004148338945,
+              "p95": 2.5627808369629643
+            }
+          ],
+          "fraction_large_parent_groups_shift_over_1dex": 0.98,
+          "max_parent_mass_error_kg": 2.2737367544323206e-13
+        },
+        {
+          "large_count_per_parent": 2,
+          "success_events": 500,
+          "failed_events": 0,
+          "failed_parent_reasons": {},
+          "retry_event_fraction_given_success": 0.0,
+          "medium_mass_kg_given_success": {
+            "mean": 331.73253880599594,
+            "p05": 265.85673514346905,
+            "median": 323.3245349604357,
+            "p95": 421.7790820804768
+          },
+          "large_mass_kg_given_success": {
+            "mean": 889.6802214251445,
+            "p05": 799.6336781506635,
+            "median": 898.0882252707048,
+            "p95": 955.5560250876715
+          },
+          "large_mass_scale_by_parent": [
+            {
+              "mean": 66.74304941130009,
+              "p05": 14.288477801673949,
+              "median": 59.825738627750496,
+              "p95": 129.35326315481538
+            },
+            {
+              "mean": 41.299077106324376,
+              "p05": 11.228934271697815,
+              "median": 36.813523618800076,
+              "p95": 82.46415005699222
+            }
+          ],
+          "abs_chi_shift_by_parent": [
+            {
+              "mean": 1.7253661301278371,
+              "p05": 1.1549859638105702,
+              "median": 1.7768878896491471,
+              "p95": 2.1117711535657055
+            },
+            {
+              "mean": 1.5369003453872419,
+              "p05": 1.0502240761313875,
+              "median": 1.5660057583091853,
+              "p95": 1.9162613239133164
+            }
+          ],
+          "fraction_large_parent_groups_shift_over_1dex": 0.964,
+          "max_parent_mass_error_kg": 2.2737367544323206e-13
+        },
+        {
+          "large_count_per_parent": 4,
+          "success_events": 500,
+          "failed_events": 0,
+          "failed_parent_reasons": {},
+          "retry_event_fraction_given_success": 0.0,
+          "medium_mass_kg_given_success": {
+            "mean": 331.73253880599594,
+            "p05": 265.85673514346905,
+            "median": 323.3245349604357,
+            "p95": 421.7790820804768
+          },
+          "large_mass_kg_given_success": {
+            "mean": 889.6802214251445,
+            "p05": 799.6336781506635,
+            "median": 898.0882252707049,
+            "p95": 955.5560250876715
+          },
+          "large_mass_scale_by_parent": [
+            {
+              "mean": 27.382967585297052,
+              "p05": 7.708093005786709,
+              "median": 26.248960120381206,
+              "p95": 50.051597215028366
+            },
+            {
+              "mean": 17.181324852014047,
+              "p05": 5.276561651964781,
+              "median": 16.13127062738944,
+              "p95": 31.543431924619682
+            }
+          ],
+          "abs_chi_shift_by_parent": [
+            {
+              "mean": 1.374675066706358,
+              "p05": 0.8869265040025741,
+              "median": 1.4191108645521515,
+              "p95": 1.699417507555376
+            },
+            {
+              "mean": 1.1746371332829575,
+              "p05": 0.7223476383176735,
+              "median": 1.2076685751500944,
+              "p95": 1.498908662574331
+            }
+          ],
+          "fraction_large_parent_groups_shift_over_1dex": 0.857,
+          "max_parent_mass_error_kg": 2.2737367544323206e-13
+        }
+      ]
+    },
+    {
+      "case": "krisko_SC_SC",
+      "masses_kg": [
+        855.0,
+        45.0
+      ],
+      "parent_types": [
+        "SC",
+        "SC"
+      ],
+      "small_reserve_kg_by_parent": [
+        165.26837716502394,
+        8.698335640264418
+      ],
+      "medium_candidate_count": 826,
+      "variants": [
+        {
+          "large_count_per_parent": 1,
+          "success_events": 500,
+          "failed_events": 0,
+          "failed_parent_reasons": {},
+          "retry_event_fraction_given_success": 0.654,
+          "medium_mass_kg_given_success": {
+            "mean": 625.0442527577311,
+            "p05": 514.1946117871539,
+            "median": 633.7709597599376,
+            "p95": 701.8004029554005
+          },
+          "large_mass_kg_given_success": {
+            "mean": 100.98903443698056,
+            "p05": 24.232884239311137,
+            "median": 92.26232743477402,
+            "p95": 211.83867540755773
+          },
+          "large_mass_scale_by_parent": [
+            {
+              "mean": 16.581873597204435,
+              "p05": 0.3563279480180064,
+              "median": 9.67003011128979,
+              "p95": 57.00626632739838
+            },
+            {
+              "mean": 3.1135708380144362,
+              "p05": 0.08401483678274399,
+              "median": 1.969137813889935,
+              "p95": 10.712681422458768
+            }
+          ],
+          "abs_chi_shift_by_parent": [
+            {
+              "mean": 0.9636172076030176,
+              "p05": 0.09025592668734125,
+              "median": 1.0066277721787906,
+              "p95": 1.7752421925158157
+            },
+            {
+              "mean": 0.5558548474701154,
+              "p05": 0.06334534977431752,
+              "median": 0.5185568352796242,
+              "p95": 1.1747332530979153
+            }
+          ],
+          "fraction_large_parent_groups_shift_over_1dex": 0.311,
+          "max_parent_mass_error_kg": 0.0
+        },
+        {
+          "large_count_per_parent": 2,
+          "success_events": 500,
+          "failed_events": 0,
+          "failed_parent_reasons": {},
+          "retry_event_fraction_given_success": 0.654,
+          "medium_mass_kg_given_success": {
+            "mean": 625.0442527577311,
+            "p05": 514.1946117871539,
+            "median": 633.7709597599376,
+            "p95": 701.8004029554005
+          },
+          "large_mass_kg_given_success": {
+            "mean": 100.98903443698056,
+            "p05": 24.232884239311137,
+            "median": 92.26232743477402,
+            "p95": 211.83867540755776
+          },
+          "large_mass_scale_by_parent": [
+            {
+              "mean": 5.980702153914026,
+              "p05": 0.18809842063983193,
+              "median": 3.1634325114276485,
+              "p95": 20.131633367592293
+            },
+            {
+              "mean": 0.9609971386215223,
+              "p05": 0.03896322201082542,
+              "median": 0.5647573490658697,
+              "p95": 3.1145885248047644
+            }
+          ],
+          "abs_chi_shift_by_parent": [
+            {
+              "mean": 0.6360364764075815,
+              "p05": 0.05503823698738789,
+              "median": 0.570711466755646,
+              "p95": 1.3340356016981643
+            },
+            {
+              "mean": 0.5067361318444765,
+              "p05": 0.03789111969638848,
+              "median": 0.39550566502413587,
+              "p95": 1.4093510494728065
+            }
+          ],
+          "fraction_large_parent_groups_shift_over_1dex": 0.173,
+          "max_parent_mass_error_kg": 1.1368683772161603e-13
+        },
+        {
+          "large_count_per_parent": 4,
+          "success_events": 500,
+          "failed_events": 0,
+          "failed_parent_reasons": {},
+          "retry_event_fraction_given_success": 0.654,
+          "medium_mass_kg_given_success": {
+            "mean": 625.0442527577311,
+            "p05": 514.1946117871539,
+            "median": 633.7709597599376,
+            "p95": 701.8004029554005
+          },
+          "large_mass_kg_given_success": {
+            "mean": 100.98903443698056,
+            "p05": 24.232884239311137,
+            "median": 92.26232743477402,
+            "p95": 211.83867540755776
+          },
+          "large_mass_scale_by_parent": [
+            {
+              "mean": 2.21021624297343,
+              "p05": 0.115631701205912,
+              "median": 1.2436388365384605,
+              "p95": 8.011075181570291
+            },
+            {
+              "mean": 0.3551294012568743,
+              "p05": 0.029376544709675483,
+              "median": 0.2068483547428248,
+              "p95": 1.1389377798819718
+            }
+          ],
+          "abs_chi_shift_by_parent": [
+            {
+              "mean": 0.4527944007535935,
+              "p05": 0.048061518286503804,
+              "median": 0.3935327521578059,
+              "p95": 1.0626477624651844
+            },
+            {
+              "mean": 0.7064564901229471,
+              "p05": 0.05628083722056655,
+              "median": 0.684347933690043,
+              "p95": 1.5319995009361098
+            }
+          ],
+          "fraction_large_parent_groups_shift_over_1dex": 0.154,
+          "max_parent_mass_error_kg": 1.1368683772161603e-13
+        }
+      ]
+    }
+  ]
+}

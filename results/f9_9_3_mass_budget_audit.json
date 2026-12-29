@@ -1,0 +1,279 @@
+{
+  "title": "F9.9.3.1 current fragment mass-budget audit",
+  "scope": "Diagnostic only. Reconstructs the candidate sampling and mass-sorting selection currently implemented in src/collision_physics/fragmentation.py. Does not modify the physics model, does not propagate orbits, and is not a complete NASA EVOLVE 4.0 implementation.",
+  "method": {
+    "seed_start": 0,
+    "seed_count_per_case": 500,
+    "l_min_m": 0.1,
+    "selection_rule": "sort candidate fragments by mass ascending; retain the longest prefix whose cumulative mass does not exceed the budget",
+    "remnant_interpretation": "remnant_residual_mass_kg is computed as total parent mass minus retained tracked-fragment mass; it is an aggregate residual and does not identify the physical size/type of the untracked material",
+    "large_fragment_diagnostic_threshold_m": 1.0
+  },
+  "nasa_reference": {
+    "document": "Proper Implementation of the 1998 NASA Breakup Model",
+    "author": "P. Krisko",
+    "publication": "Orbital Debris Quarterly News, Vol. 15, Issue 4, October 2011, page 5",
+    "url": "https://www.orbitaldebris.jsc.nasa.gov/quarterly-news/pdfs/ODQNv15i4.pdf#page=5",
+    "relevant_clarification": "For catastrophic collisions, the power-law population is deposited up to the bin before 1 m and mass closure is achieved with several large fragments in the large-fragment bin. For non-catastrophic collisions, the ejecta population is deposited until the involved mass is reached and the final fragment is a single massive remnant."
+  },
+  "cases": [
+    {
+      "case": "iridium_33_x_cosmos_2251",
+      "inputs": {
+        "case": "iridium_33_x_cosmos_2251",
+        "mass_a_kg": 900.0,
+        "mass_b_kg": 560.0,
+        "radius_a_m": 1.5,
+        "radius_b_m": 1.2,
+        "impact_speed_kms": 11.7
+      },
+      "seeds": 500,
+      "seed_start": 0,
+      "l_min_m": 0.1,
+      "l_max_m": 3.0,
+      "catastrophic": true,
+      "emr_jg": 42588.0,
+      "expected_N_above_1m_from_power_law": 23.61917053362903,
+      "current_algorithm_summary": {
+        "n_candidates": {
+          "mean": 1211.0,
+          "median": 1211.0,
+          "p05": 1211.0,
+          "p95": 1211.0
+        },
+        "raw_candidate_mass_kg": {
+          "mean": 1820.1157489420677,
+          "median": 1754.3904501921033,
+          "p05": 1306.953927865725,
+          "p95": 2575.633072475208
+        },
+        "retained_count": {
+          "mean": 1208.778,
+          "median": 1209.0,
+          "p05": 1205.0,
+          "p95": 1211.0
+        },
+        "dropped_count": {
+          "mean": 2.222,
+          "median": 2.0,
+          "p05": 0.0,
+          "p95": 6.0
+        },
+        "retained_mass_kg": {
+          "mean": 1379.5844789081689,
+          "median": 1396.7978284223104,
+          "p05": 1244.974547421811,
+          "p95": 1454.9225163760757
+        },
+        "dropped_candidate_mass_kg": {
+          "mean": 440.5312700338992,
+          "median": 360.74450985565863,
+          "p05": 0.0,
+          "p95": 1209.3496657816745
+        },
+        "remnant_residual_mass_kg": {
+          "mean": 80.41552109183121,
+          "median": 63.20217157768957,
+          "p05": 5.077483623924195,
+          "p95": 215.02545257818892
+        },
+        "candidate_count_lc_gt_1m": {
+          "mean": 19.786,
+          "median": 19.0,
+          "p05": 13.0,
+          "p95": 28.0
+        },
+        "candidate_mass_lc_gt_1m_kg": {
+          "mean": 750.6432830464521,
+          "median": 663.9922404717031,
+          "p05": 264.64327551895065,
+          "p95": 1460.9260531874193
+        },
+        "dropped_count_lc_gt_1m": {
+          "mean": 1.664,
+          "median": 1.0,
+          "p05": 0.0,
+          "p95": 5.0
+        },
+        "dropped_lc_median_m": {
+          "mean": 1.4422266798400682,
+          "median": 1.3363959650245754,
+          "p05": 0.8576655662048684,
+          "p95": 2.2769663903056885
+        },
+        "dropped_am_median_m2_per_kg": {
+          "mean": 0.007099693851220396,
+          "median": 0.005555415795803037,
+          "p05": 0.0024701481131874673,
+          "p95": 0.015994452098147195
+        },
+        "dropped_fragment_mass_median_kg": {
+          "mean": 209.2852469648233,
+          "median": 157.45394417078472,
+          "p05": 82.96077014101206,
+          "p95": 494.77104937034073
+        },
+        "mass_closure_error_kg": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p05": 0.0,
+          "p95": 0.0
+        },
+        "budget_kg": {
+          "mean": 1460.0,
+          "median": 1460.0,
+          "p05": 1460.0,
+          "p95": 1460.0
+        },
+        "raw_candidate_to_budget_ratio": {
+          "mean": 1.2466546225630601,
+          "median": 1.2016372946521257,
+          "p05": 0.895173923195702,
+          "p95": 1.7641322414213751
+        },
+        "fraction_seeds_raw_mass_over_budget": 0.802,
+        "fraction_of_raw_candidate_mass_removed": {
+          "mean": 0.20948808419546963,
+          "median": 0.20567310824466753,
+          "p05": 0.0,
+          "p95": 0.4623912660820619
+        },
+        "fraction_candidates_with_lc_over_1m": {
+          "mean": 0.016338563170933115,
+          "median": 0.01568951279933939,
+          "p05": 0.010734929810074319,
+          "p95": 0.023121387283236993
+        }
+      }
+    },
+    {
+      "case": "fengyun_1c_x_asat",
+      "inputs": {
+        "case": "fengyun_1c_x_asat",
+        "mass_a_kg": 880.0,
+        "mass_b_kg": 600.0,
+        "radius_a_m": 1.5,
+        "radius_b_m": 0.5,
+        "impact_speed_kms": 8.07
+      },
+      "seeds": 500,
+      "seed_start": 0,
+      "l_min_m": 0.1,
+      "l_max_m": 3.0,
+      "catastrophic": true,
+      "emr_jg": 22201.670454545456,
+      "expected_N_above_1m_from_power_law": 23.86142007981654,
+      "current_algorithm_summary": {
+        "n_candidates": {
+          "mean": 1224.0,
+          "median": 1224.0,
+          "p05": 1224.0,
+          "p95": 1224.0
+        },
+        "raw_candidate_mass_kg": {
+          "mean": 1824.0619882631834,
+          "median": 1742.049441011239,
+          "p05": 1251.6348845483385,
+          "p95": 2555.2629674428017
+        },
+        "retained_count": {
+          "mean": 1221.782,
+          "median": 1222.0,
+          "p05": 1219.0,
+          "p95": 1224.0
+        },
+        "dropped_count": {
+          "mean": 2.218,
+          "median": 2.0,
+          "p05": 0.0,
+          "p95": 5.0
+        },
+        "retained_mass_kg": {
+          "mean": 1393.8160158090373,
+          "median": 1414.7213053294668,
+          "p05": 1222.7578948574778,
+          "p95": 1470.2376095243374
+        },
+        "dropped_candidate_mass_kg": {
+          "mean": 430.2459724541461,
+          "median": 341.33328020374677,
+          "p05": 0.0,
+          "p95": 1146.3661600290313
+        },
+        "remnant_residual_mass_kg": {
+          "mean": 86.18398419096283,
+          "median": 65.27869467053313,
+          "p05": 9.762390475662587,
+          "p95": 257.24210514252206
+        },
+        "candidate_count_lc_gt_1m": {
+          "mean": 20.012,
+          "median": 20.0,
+          "p05": 13.0,
+          "p95": 28.0
+        },
+        "candidate_mass_lc_gt_1m_kg": {
+          "mean": 743.5497514588644,
+          "median": 668.9481995056627,
+          "p05": 285.43179472897845,
+          "p95": 1445.023857897722
+        },
+        "dropped_count_lc_gt_1m": {
+          "mean": 1.668,
+          "median": 1.0,
+          "p05": 0.0,
+          "p95": 4.0
+        },
+        "dropped_lc_median_m": {
+          "mean": 1.4513182464179162,
+          "median": 1.3766643864312602,
+          "p05": 0.8624709532696285,
+          "p95": 2.3307050048010334
+        },
+        "dropped_am_median_m2_per_kg": {
+          "mean": 0.007694473312627258,
+          "median": 0.006262238018591811,
+          "p05": 0.0026340412807750236,
+          "p95": 0.018751357552360976
+        },
+        "dropped_fragment_mass_median_kg": {
+          "mean": 184.83141666752348,
+          "median": 153.70494785774804,
+          "p05": 81.88974593227742,
+          "p95": 376.70050454556673
+        },
+        "mass_closure_error_kg": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p05": 0.0,
+          "p95": 0.0
+        },
+        "budget_kg": {
+          "mean": 1480.0,
+          "median": 1480.0,
+          "p05": 1480.0,
+          "p95": 1480.0
+        },
+        "raw_candidate_to_budget_ratio": {
+          "mean": 1.232474316394043,
+          "median": 1.177060433115702,
+          "p05": 0.845699246316445,
+          "p95": 1.726529032055947
+        },
+        "fraction_seeds_raw_mass_over_budget": 0.8,
+        "fraction_of_raw_candidate_mass_removed": {
+          "mean": 0.20132165776157682,
+          "median": 0.19615243968000579,
+          "p05": 0.0,
+          "p95": 0.44804904400753587
+        },
+        "fraction_candidates_with_lc_over_1m": {
+          "mean": 0.016349673202614375,
+          "median": 0.016339869281045753,
+          "p05": 0.010620915032679739,
+          "p95": 0.02287581699346405
+        }
+      }
+    }
+  ]
+}

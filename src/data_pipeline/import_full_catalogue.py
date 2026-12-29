@@ -141,7 +141,13 @@ def read_inputs(gp_path, satcat_path, epoch=None, max_age_days=10.):
         candidates.append((oid, t, row))
     if not candidates:
         raise ValueError("no usable GP records")
-    epoch = max(t for _, t, _ in candidates) if epoch is None else utc(epoch.isoformat())
+    if epoch is None:
+        # Never let a malformed/future GP epoch silently move the whole simulation
+        # beyond the current UTC time. Use the latest available epoch not later than now.
+        latest_gp_epoch = max(t for _, t, _ in candidates)
+        epoch = min(latest_gp_epoch, datetime.now(timezone.utc))
+    else:
+        epoch = utc(epoch.isoformat())
     newest = {}
     for oid, t, row in candidates:
         age = (epoch - t).total_seconds() / 86400.

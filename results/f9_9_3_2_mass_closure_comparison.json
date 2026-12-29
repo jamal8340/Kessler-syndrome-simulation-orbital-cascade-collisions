@@ -1,0 +1,1246 @@
+{
+  "scope": "Diagnostic feasibility only; no production changes, no actual mass closure or orbital replay.",
+  "source_sha256": "b80dccb8101102e50af1b3cd56c53c7730b22b39a5dec5330c5e56c6fd74cdc6",
+  "numpy_version": "2.5.4",
+  "seeds": 500,
+  "seed_start": 0,
+  "l_min_m": 0.1,
+  "large_bin_representative_m": 1.0,
+  "assumptions": [
+    "Current A/M sampler reused even though small-size and parent-type models are incomplete.",
+    "Radii for Krisko and synthetic cases are illustrative.",
+    "Reserve fractions and trial counts are sensitivity parameters, not calibrated NASA collision rules.",
+    "The untracked mass below 10 cm is not estimated; reserve fractions are hypothetical.",
+    "Required A/M multiplier is reported, not applied; no physically validated alternative cloud is produced.",
+    "Current and truncated cases use equal seed numbers, not identical per-fragment draws."
+  ],
+  "reference": "https://www.orbitaldebris.jsc.nasa.gov/newsletter/pdfs/odqnv15i4.pdf#page=5",
+  "cases": [
+    {
+      "case": "iridium_cosmos",
+      "inputs": {
+        "mass_a_kg": 900.0,
+        "mass_b_kg": 560.0,
+        "radius_a_m": 1.5,
+        "radius_b_m": 1.2,
+        "impact_speed_kms": 11.7
+      },
+      "catastrophic": true,
+      "emr_jg": 42588.0,
+      "current": {
+        "tracked_count": {
+          "n": 500,
+          "mean": 1208.778,
+          "median": 1209.0,
+          "p05": 1205.0,
+          "p95": 1211.0
+        },
+        "tracked_mass_kg": {
+          "n": 500,
+          "mean": 1379.5844789081689,
+          "median": 1396.7978284223107,
+          "p05": 1244.974547421811,
+          "p95": 1454.9225163760757
+        },
+        "large_count_ge_1m": {
+          "n": 500,
+          "mean": 18.122,
+          "median": 18.0,
+          "p05": 12.0,
+          "p95": 25.0
+        },
+        "large_mass_kg": {
+          "n": 500,
+          "mean": 377.66278731674896,
+          "median": 377.52604699767767,
+          "p05": 215.76016338367913,
+          "p95": 541.1764564121844
+        },
+        "aggregate_residual_kg": {
+          "n": 500,
+          "mean": 80.41552109183124,
+          "median": 63.20217157768934,
+          "p05": 5.0774836239242065,
+          "p95": 215.02545257818892
+        },
+        "mass_budget_kg": {
+          "n": 500,
+          "mean": 1460.0,
+          "median": 1460.0,
+          "p05": 1460.0,
+          "p95": 1460.0
+        },
+        "mass_closure_error_kg": {
+          "n": 500,
+          "mean": 0.0,
+          "median": 0.0,
+          "p05": 0.0,
+          "p95": 0.0
+        },
+        "momentum_error_kg_kms": {
+          "n": 500,
+          "mean": 5.475837457773942e-15,
+          "median": 4.747418449727205e-15,
+          "p05": 1.6081189824187057e-15,
+          "p95": 1.1272366813340252e-14
+        },
+        "energy_fraction": {
+          "n": 500,
+          "mean": 0.0008944046104737953,
+          "median": 0.0007574614633730121,
+          "p05": 0.0004919985320516826,
+          "p95": 0.001586045503510486
+        },
+        "cap_violation_count": 0
+      },
+      "truncated": {
+        "count_0_1_to_1m": {
+          "n": 500,
+          "mean": 1188.0,
+          "median": 1188.0,
+          "p05": 1188.0,
+          "p95": 1188.0
+        },
+        "mass_0_1_to_1m_kg": {
+          "n": 500,
+          "mean": 1064.8395566808501,
+          "median": 1049.1104090735416,
+          "p05": 816.3327594105868,
+          "p95": 1368.9530372476138
+        },
+        "residual_before_reserve_kg": {
+          "n": 500,
+          "mean": 395.16044331915,
+          "median": 410.8895909264585,
+          "p05": 91.04696275238625,
+          "p95": 643.667240589413
+        }
+      },
+      "sensitivity": [
+        {
+          "reserve_fraction": 0.0,
+          "trial_large_count": 2,
+          "fraction_positive_mass_for_large": 0.978,
+          "fraction_trial_fits_budget": 0.962,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 395.16044331915,
+            "median": 410.8895909264585,
+            "p05": 91.04696275238625,
+            "p95": 643.667240589413
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 42.288158005752344,
+            "median": 17.079541753553944,
+            "p05": 5.712006965983517,
+            "p95": 160.83102299759355
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 489,
+            "mean": 0.15704101238898918,
+            "median": 0.04853814529739642,
+            "p05": 0.012879244633002832,
+            "p95": 0.5082821082105158
+          }
+        },
+        {
+          "reserve_fraction": 0.0,
+          "trial_large_count": 4,
+          "fraction_positive_mass_for_large": 0.978,
+          "fraction_trial_fits_budget": 0.948,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 395.16044331915,
+            "median": 410.8895909264585,
+            "p05": 91.04696275238625,
+            "p95": 643.667240589413
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 82.2408987944328,
+            "median": 58.28952316534365,
+            "p05": 15.16149984360058,
+            "p95": 236.82350521791977
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 489,
+            "mean": 0.2742032197598759,
+            "median": 0.15035679107802846,
+            "p05": 0.03357543888116714,
+            "p95": 0.8106547385727396
+          }
+        },
+        {
+          "reserve_fraction": 0.0,
+          "trial_large_count": 8,
+          "fraction_positive_mass_for_large": 0.978,
+          "fraction_trial_fits_budget": 0.87,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 395.16044331915,
+            "median": 410.8895909264585,
+            "p05": 91.04696275238625,
+            "p95": 643.667240589413
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 163.80212339475904,
+            "median": 136.58015542179996,
+            "p05": 43.8758798173419,
+            "p95": 363.3794281316116
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 489,
+            "mean": 0.5489683619838133,
+            "median": 0.3494262997776229,
+            "p05": 0.09385522987919023,
+            "p95": 1.446575503675884
+          }
+        },
+        {
+          "reserve_fraction": 0.1,
+          "trial_large_count": 2,
+          "fraction_positive_mass_for_large": 0.924,
+          "fraction_trial_fits_budget": 0.874,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 249.16044331914992,
+            "median": 264.8895909264585,
+            "p05": -54.95303724761374,
+            "p95": 497.66724058941304
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 42.288158005752344,
+            "median": 17.079541753553944,
+            "p05": 5.712006965983517,
+            "p95": 160.83102299759355
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 462,
+            "mean": 0.36562909349066763,
+            "median": 0.0762230101021942,
+            "p05": 0.017365921511670625,
+            "p95": 1.10760255401738
+          }
+        },
+        {
+          "reserve_fraction": 0.1,
+          "trial_large_count": 4,
+          "fraction_positive_mass_for_large": 0.924,
+          "fraction_trial_fits_budget": 0.828,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 249.16044331914992,
+            "median": 264.8895909264585,
+            "p05": -54.95303724761374,
+            "p95": 497.66724058941304
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 82.2408987944328,
+            "median": 58.28952316534365,
+            "p05": 15.16149984360058,
+            "p95": 236.82350521791977
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 462,
+            "mean": 0.7627083940232888,
+            "median": 0.21930944045520895,
+            "p05": 0.04588607890276754,
+            "p95": 1.834055425533416
+          }
+        },
+        {
+          "reserve_fraction": 0.1,
+          "trial_large_count": 8,
+          "fraction_positive_mass_for_large": 0.924,
+          "fraction_trial_fits_budget": 0.704,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 249.16044331914992,
+            "median": 264.8895909264585,
+            "p05": -54.95303724761374,
+            "p95": 497.66724058941304
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 163.80212339475904,
+            "median": 136.58015542179996,
+            "p05": 43.8758798173419,
+            "p95": 363.3794281316116
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 462,
+            "mean": 1.6337768181638122,
+            "median": 0.5046846805081303,
+            "p05": 0.13070503949127263,
+            "p95": 2.979281288603708
+          }
+        },
+        {
+          "reserve_fraction": 0.2,
+          "trial_large_count": 2,
+          "fraction_positive_mass_for_large": 0.752,
+          "fraction_trial_fits_budget": 0.666,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 103.16044331914992,
+            "median": 118.88959092645848,
+            "p05": -200.95303724761374,
+            "p95": 351.66724058941304
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 42.288158005752344,
+            "median": 17.079541753553944,
+            "p05": 5.712006965983517,
+            "p95": 160.83102299759355
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 376,
+            "mean": 0.6803524353097327,
+            "median": 0.13553931912341927,
+            "p05": 0.025087969198354213,
+            "p95": 1.9198151760919355
+          }
+        },
+        {
+          "reserve_fraction": 0.2,
+          "trial_large_count": 4,
+          "fraction_positive_mass_for_large": 0.752,
+          "fraction_trial_fits_budget": 0.58,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 103.16044331914992,
+            "median": 118.88959092645848,
+            "p05": -200.95303724761374,
+            "p95": 351.66724058941304
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 82.2408987944328,
+            "median": 58.28952316534365,
+            "p05": 15.16149984360058,
+            "p95": 236.82350521791977
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 376,
+            "mean": 1.563543139377861,
+            "median": 0.3634958636707075,
+            "p05": 0.06443729562040652,
+            "p95": 4.561426906615203
+          }
+        },
+        {
+          "reserve_fraction": 0.2,
+          "trial_large_count": 8,
+          "fraction_positive_mass_for_large": 0.752,
+          "fraction_trial_fits_budget": 0.414,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 103.16044331914992,
+            "median": 118.88959092645848,
+            "p05": -200.95303724761374,
+            "p95": 351.66724058941304
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 163.80212339475904,
+            "median": 136.58015542179996,
+            "p05": 43.8758798173419,
+            "p95": 363.3794281316116
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 376,
+            "mean": 2.6965269072871365,
+            "median": 0.844833088128748,
+            "p05": 0.19787676944442384,
+            "p95": 6.380103981003423
+          }
+        }
+      ]
+    },
+    {
+      "case": "fengyun_asat",
+      "inputs": {
+        "mass_a_kg": 880.0,
+        "mass_b_kg": 600.0,
+        "radius_a_m": 1.5,
+        "radius_b_m": 0.5,
+        "impact_speed_kms": 8.07
+      },
+      "catastrophic": true,
+      "emr_jg": 22201.670454545456,
+      "current": {
+        "tracked_count": {
+          "n": 500,
+          "mean": 1221.782,
+          "median": 1222.0,
+          "p05": 1219.0,
+          "p95": 1224.0
+        },
+        "tracked_mass_kg": {
+          "n": 500,
+          "mean": 1393.8160158090373,
+          "median": 1414.7213053294668,
+          "p05": 1222.7578948574776,
+          "p95": 1470.2376095243374
+        },
+        "large_count_ge_1m": {
+          "n": 500,
+          "mean": 18.344,
+          "median": 18.0,
+          "p05": 12.0,
+          "p95": 26.0
+        },
+        "large_mass_kg": {
+          "n": 500,
+          "mean": 379.8396754977509,
+          "median": 378.30269268481686,
+          "p05": 212.83198424920369,
+          "p95": 558.1051189583469
+        },
+        "aggregate_residual_kg": {
+          "n": 500,
+          "mean": 86.18398419096283,
+          "median": 65.27869467053324,
+          "p05": 9.762390475662587,
+          "p95": 257.2421051425223
+        },
+        "mass_budget_kg": {
+          "n": 500,
+          "mean": 1480.0,
+          "median": 1480.0,
+          "p05": 1480.0,
+          "p95": 1480.0
+        },
+        "mass_closure_error_kg": {
+          "n": 500,
+          "mean": 0.0,
+          "median": 0.0,
+          "p05": 0.0,
+          "p95": 0.0
+        },
+        "momentum_error_kg_kms": {
+          "n": 500,
+          "mean": 5.30223642374346e-15,
+          "median": 4.496912745345778e-15,
+          "p05": 1.449399940303055e-15,
+          "p95": 1.1818846143419908e-14
+        },
+        "energy_fraction": {
+          "n": 500,
+          "mean": 0.0017755995068193151,
+          "median": 0.0015547138158664437,
+          "p05": 0.0010155839388988855,
+          "p95": 0.00332628227444858
+        },
+        "cap_violation_count": 0
+      },
+      "truncated": {
+        "count_0_1_to_1m": {
+          "n": 500,
+          "mean": 1200.0,
+          "median": 1200.0,
+          "p05": 1200.0,
+          "p95": 1200.0
+        },
+        "mass_0_1_to_1m_kg": {
+          "n": 500,
+          "mean": 1082.394630325382,
+          "median": 1068.9566304766033,
+          "p05": 842.9598527394822,
+          "p95": 1388.4265017255077
+        },
+        "residual_before_reserve_kg": {
+          "n": 500,
+          "mean": 397.60536967461815,
+          "median": 411.0433695233967,
+          "p05": 91.57349827449208,
+          "p95": 637.0401472605178
+        }
+      },
+      "sensitivity": [
+        {
+          "reserve_fraction": 0.0,
+          "trial_large_count": 2,
+          "fraction_positive_mass_for_large": 0.974,
+          "fraction_trial_fits_budget": 0.954,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 397.60536967461815,
+            "median": 411.0433695233967,
+            "p05": 91.57349827449208,
+            "p95": 637.0401472605178
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 42.288158005752344,
+            "median": 17.079541753553944,
+            "p05": 5.712006965983517,
+            "p95": 160.83102299759355
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 487,
+            "mean": 0.48341097356980917,
+            "median": 0.04605503230816261,
+            "p05": 0.012000037415432789,
+            "p95": 0.5655885499940029
+          }
+        },
+        {
+          "reserve_fraction": 0.0,
+          "trial_large_count": 4,
+          "fraction_positive_mass_for_large": 0.974,
+          "fraction_trial_fits_budget": 0.936,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 397.60536967461815,
+            "median": 411.0433695233967,
+            "p05": 91.57349827449208,
+            "p95": 637.0401472605178
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 82.2408987944328,
+            "median": 58.28952316534365,
+            "p05": 15.16149984360058,
+            "p95": 236.82350521791977
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 487,
+            "mean": 0.6295342451320532,
+            "median": 0.14844216938725016,
+            "p05": 0.029958959431467317,
+            "p95": 0.892883434795482
+          }
+        },
+        {
+          "reserve_fraction": 0.0,
+          "trial_large_count": 8,
+          "fraction_positive_mass_for_large": 0.974,
+          "fraction_trial_fits_budget": 0.868,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 397.60536967461815,
+            "median": 411.0433695233967,
+            "p05": 91.57349827449208,
+            "p95": 637.0401472605178
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 163.80212339475904,
+            "median": 136.58015542179996,
+            "p05": 43.8758798173419,
+            "p95": 363.3794281316116
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 487,
+            "mean": 0.9778416502668359,
+            "median": 0.33609022703056196,
+            "p05": 0.09587714901496483,
+            "p95": 1.7138556164491507
+          }
+        },
+        {
+          "reserve_fraction": 0.1,
+          "trial_large_count": 2,
+          "fraction_positive_mass_for_large": 0.92,
+          "fraction_trial_fits_budget": 0.862,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 249.60536967461812,
+            "median": 263.0433695233967,
+            "p05": -56.42650172550791,
+            "p95": 489.04014726051776
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 42.288158005752344,
+            "median": 17.079541753553944,
+            "p05": 5.712006965983517,
+            "p95": 160.83102299759355
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 460,
+            "mean": 0.984173452994557,
+            "median": 0.07285595161572955,
+            "p05": 0.01592529665643842,
+            "p95": 1.1849433194988275
+          }
+        },
+        {
+          "reserve_fraction": 0.1,
+          "trial_large_count": 4,
+          "fraction_positive_mass_for_large": 0.92,
+          "fraction_trial_fits_budget": 0.806,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 249.60536967461812,
+            "median": 263.0433695233967,
+            "p05": -56.42650172550791,
+            "p95": 489.04014726051776
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 82.2408987944328,
+            "median": 58.28952316534365,
+            "p05": 15.16149984360058,
+            "p95": 236.82350521791977
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 460,
+            "mean": 2.2747361481855397,
+            "median": 0.2164336571264427,
+            "p05": 0.04059372582102306,
+            "p95": 1.7460525484750866
+          }
+        },
+        {
+          "reserve_fraction": 0.1,
+          "trial_large_count": 8,
+          "fraction_positive_mass_for_large": 0.92,
+          "fraction_trial_fits_budget": 0.7,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 249.60536967461812,
+            "median": 263.0433695233967,
+            "p05": -56.42650172550791,
+            "p95": 489.04014726051776
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 163.80212339475904,
+            "median": 136.58015542179996,
+            "p05": 43.8758798173419,
+            "p95": 363.3794281316116
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 460,
+            "mean": 3.2314843646873292,
+            "median": 0.5110085100759776,
+            "p05": 0.13724781433245922,
+            "p95": 3.5066321858235603
+          }
+        },
+        {
+          "reserve_fraction": 0.2,
+          "trial_large_count": 2,
+          "fraction_positive_mass_for_large": 0.774,
+          "fraction_trial_fits_budget": 0.664,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 101.60536967461812,
+            "median": 115.04336952339668,
+            "p05": -204.4265017255079,
+            "p95": 341.04014726051776
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 42.288158005752344,
+            "median": 17.079541753553944,
+            "p05": 5.712006965983517,
+            "p95": 160.83102299759355
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 387,
+            "mean": 0.6958736957544811,
+            "median": 0.13018334037150914,
+            "p05": 0.023677886742488514,
+            "p95": 2.121107575067351
+          }
+        },
+        {
+          "reserve_fraction": 0.2,
+          "trial_large_count": 4,
+          "fraction_positive_mass_for_large": 0.774,
+          "fraction_trial_fits_budget": 0.602,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 101.60536967461812,
+            "median": 115.04336952339668,
+            "p05": -204.4265017255079,
+            "p95": 341.04014726051776
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 82.2408987944328,
+            "median": 58.28952316534365,
+            "p05": 15.16149984360058,
+            "p95": 236.82350521791977
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 387,
+            "mean": 1.3151576642430831,
+            "median": 0.3713194739318113,
+            "p05": 0.06056210379683946,
+            "p95": 4.3649525643350575
+          }
+        },
+        {
+          "reserve_fraction": 0.2,
+          "trial_large_count": 8,
+          "fraction_positive_mass_for_large": 0.774,
+          "fraction_trial_fits_budget": 0.44,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 101.60536967461812,
+            "median": 115.04336952339668,
+            "p05": -204.4265017255079,
+            "p95": 341.04014726051776
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 163.80212339475904,
+            "median": 136.58015542179996,
+            "p05": 43.8758798173419,
+            "p95": 363.3794281316116
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 387,
+            "mean": 2.7589446225672187,
+            "median": 0.8276437295450652,
+            "p05": 0.20090019633637776,
+            "p95": 9.034466068744376
+          }
+        }
+      ]
+    },
+    {
+      "case": "krisko_cat_example",
+      "inputs": {
+        "mass_a_kg": 855.0,
+        "mass_b_kg": 45.0,
+        "radius_a_m": 1.5,
+        "radius_b_m": 0.5,
+        "impact_speed_kms": 9.0
+      },
+      "catastrophic": true,
+      "emr_jg": 2131.5789473684213,
+      "current": {
+        "tracked_count": {
+          "n": 500,
+          "mean": 840.108,
+          "median": 841.0,
+          "p05": 836.0,
+          "p95": 843.0
+        },
+        "tracked_mass_kg": {
+          "n": 500,
+          "mean": 850.6321901735276,
+          "median": 861.2798049963775,
+          "p05": 765.9349411568403,
+          "p95": 894.8360583596123
+        },
+        "large_count_ge_1m": {
+          "n": 500,
+          "mean": 11.948,
+          "median": 12.0,
+          "p05": 7.0,
+          "p95": 18.0
+        },
+        "large_mass_kg": {
+          "n": 500,
+          "mean": 200.8062002047607,
+          "median": 198.68535584984159,
+          "p05": 98.67263619425238,
+          "p95": 302.0801168094448
+        },
+        "aggregate_residual_kg": {
+          "n": 500,
+          "mean": 49.367809826472254,
+          "median": 38.72019500362251,
+          "p05": 5.163941640387697,
+          "p95": 134.06505884315956
+        },
+        "mass_budget_kg": {
+          "n": 500,
+          "mean": 900.0,
+          "median": 900.0,
+          "p05": 900.0,
+          "p95": 900.0
+        },
+        "mass_closure_error_kg": {
+          "n": 500,
+          "mean": 0.0,
+          "median": 0.0,
+          "p05": 0.0,
+          "p95": 0.0
+        },
+        "momentum_error_kg_kms": {
+          "n": 500,
+          "mean": 3.688673461169336e-15,
+          "median": 3.0945287849366143e-15,
+          "p05": 1.0300440592819223e-15,
+          "p95": 8.212677957496822e-15
+        },
+        "energy_fraction": {
+          "n": 500,
+          "mean": 0.008670446325108116,
+          "median": 0.006883847997692738,
+          "p05": 0.004334693777388921,
+          "p95": 0.016629045288780956
+        },
+        "cap_violation_count": 0
+      },
+      "truncated": {
+        "count_0_1_to_1m": {
+          "n": 500,
+          "mean": 826.0,
+          "median": 826.0,
+          "p05": 826.0,
+          "p95": 826.0
+        },
+        "mass_0_1_to_1m_kg": {
+          "n": 500,
+          "mean": 744.882262313613,
+          "median": 727.9376426894296,
+          "p05": 543.5664327979334,
+          "p95": 993.6170530391939
+        },
+        "residual_before_reserve_kg": {
+          "n": 500,
+          "mean": 155.1177376863869,
+          "median": 172.06235731057046,
+          "p05": -93.61705303919409,
+          "p95": 356.43356720206646
+        }
+      },
+      "sensitivity": [
+        {
+          "reserve_fraction": 0.0,
+          "trial_large_count": 2,
+          "fraction_positive_mass_for_large": 0.858,
+          "fraction_trial_fits_budget": 0.792,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 155.1177376863869,
+            "median": 172.06235731057046,
+            "p05": -93.61705303919409,
+            "p95": 356.43356720206646
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 42.288158005752344,
+            "median": 17.079541753553944,
+            "p05": 5.712006965983517,
+            "p95": 160.83102299759355
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 429,
+            "mean": 0.37013756840903483,
+            "median": 0.11881826840819686,
+            "p05": 0.025129848078628173,
+            "p95": 1.3278172905510346
+          }
+        },
+        {
+          "reserve_fraction": 0.0,
+          "trial_large_count": 4,
+          "fraction_positive_mass_for_large": 0.858,
+          "fraction_trial_fits_budget": 0.718,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 155.1177376863869,
+            "median": 172.06235731057046,
+            "p05": -93.61705303919409,
+            "p95": 356.43356720206646
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 82.2408987944328,
+            "median": 58.28952316534365,
+            "p05": 15.16149984360058,
+            "p95": 236.82350521791977
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 429,
+            "mean": 0.7344945504304667,
+            "median": 0.34625772107931013,
+            "p05": 0.06078116897387887,
+            "p95": 2.255624530043877
+          }
+        },
+        {
+          "reserve_fraction": 0.0,
+          "trial_large_count": 8,
+          "fraction_positive_mass_for_large": 0.858,
+          "fraction_trial_fits_budget": 0.54,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 155.1177376863869,
+            "median": 172.06235731057046,
+            "p05": -93.61705303919409,
+            "p95": 356.43356720206646
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 163.80212339475904,
+            "median": 136.58015542179996,
+            "p05": 43.8758798173419,
+            "p95": 363.3794281316116
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 429,
+            "mean": 1.4591831163534157,
+            "median": 0.765362232525116,
+            "p05": 0.2041247398993653,
+            "p95": 4.765194347942902
+          }
+        },
+        {
+          "reserve_fraction": 0.1,
+          "trial_large_count": 2,
+          "fraction_positive_mass_for_large": 0.724,
+          "fraction_trial_fits_budget": 0.608,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 65.11773768638692,
+            "median": 82.06235731057046,
+            "p05": -183.61705303919408,
+            "p95": 266.43356720206646
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 42.288158005752344,
+            "median": 17.079541753553944,
+            "p05": 5.712006965983517,
+            "p95": 160.83102299759355
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 362,
+            "mean": 0.8984460394851339,
+            "median": 0.1886578488357567,
+            "p05": 0.033807700165691984,
+            "p95": 2.5833239980595692
+          }
+        },
+        {
+          "reserve_fraction": 0.1,
+          "trial_large_count": 4,
+          "fraction_positive_mass_for_large": 0.724,
+          "fraction_trial_fits_budget": 0.512,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 65.11773768638692,
+            "median": 82.06235731057046,
+            "p05": -183.61705303919408,
+            "p95": 266.43356720206646
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 82.2408987944328,
+            "median": 58.28952316534365,
+            "p05": 15.16149984360058,
+            "p95": 236.82350521791977
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 362,
+            "mean": 3.9272986759015676,
+            "median": 0.5331889396427762,
+            "p05": 0.08404519789262235,
+            "p95": 4.2964307145877285
+          }
+        },
+        {
+          "reserve_fraction": 0.1,
+          "trial_large_count": 8,
+          "fraction_positive_mass_for_large": 0.724,
+          "fraction_trial_fits_budget": 0.314,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": 65.11773768638692,
+            "median": 82.06235731057046,
+            "p05": -183.61705303919408,
+            "p95": 266.43356720206646
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 163.80212339475904,
+            "median": 136.58015542179996,
+            "p05": 43.8758798173419,
+            "p95": 363.3794281316116
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 362,
+            "mean": 9.713942476535454,
+            "median": 1.140831017244752,
+            "p05": 0.29159952156410496,
+            "p95": 7.170985707808104
+          }
+        },
+        {
+          "reserve_fraction": 0.2,
+          "trial_large_count": 2,
+          "fraction_positive_mass_for_large": 0.47,
+          "fraction_trial_fits_budget": 0.37,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": -24.882262313613086,
+            "median": -7.937642689429538,
+            "p05": -273.6170530391941,
+            "p95": 176.43356720206643
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 42.288158005752344,
+            "median": 17.079541753553944,
+            "p05": 5.712006965983517,
+            "p95": 160.83102299759355
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 235,
+            "mean": 1.6315724988673697,
+            "median": 0.2854109005419508,
+            "p05": 0.05065142843050108,
+            "p95": 5.916607329881047
+          }
+        },
+        {
+          "reserve_fraction": 0.2,
+          "trial_large_count": 4,
+          "fraction_positive_mass_for_large": 0.47,
+          "fraction_trial_fits_budget": 0.276,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": -24.882262313613086,
+            "median": -7.937642689429538,
+            "p05": -273.6170530391941,
+            "p95": 176.43356720206643
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 82.2408987944328,
+            "median": 58.28952316534365,
+            "p05": 15.16149984360058,
+            "p95": 236.82350521791977
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 235,
+            "mean": 3.1066055661504786,
+            "median": 0.780330150039755,
+            "p05": 0.11829918512766843,
+            "p95": 9.955448709126827
+          }
+        },
+        {
+          "reserve_fraction": 0.2,
+          "trial_large_count": 8,
+          "fraction_positive_mass_for_large": 0.47,
+          "fraction_trial_fits_budget": 0.12,
+          "remaining_mass_kg": {
+            "n": 500,
+            "mean": -24.882262313613086,
+            "median": -7.937642689429538,
+            "p05": -273.6170530391941,
+            "p95": 176.43356720206643
+          },
+          "sampled_large_mass_kg": {
+            "n": 500,
+            "mean": 163.80212339475904,
+            "median": 136.58015542179996,
+            "p05": 43.8758798173419,
+            "p95": 363.3794281316116
+          },
+          "required_am_multiplier_given_positive_residual": {
+            "n": 235,
+            "mean": 6.849865091398563,
+            "median": 1.7274404808568884,
+            "p05": 0.36541557179771805,
+            "p95": 20.93986826357864
+          }
+        }
+      ]
+    },
+    {
+      "case": "krisko_noncat_example",
+      "inputs": {
+        "mass_a_kg": 855.0,
+        "mass_b_kg": 45.0,
+        "radius_a_m": 1.5,
+        "radius_b_m": 0.5,
+        "impact_speed_kms": 0.5
+      },
+      "catastrophic": false,
+      "emr_jg": 6.578947368421052,
+      "current": {
+        "tracked_count": {
+          "n": 500,
+          "mean": 29.652,
+          "median": 30.0,
+          "p05": 27.0,
+          "p95": 32.0
+        },
+        "tracked_mass_kg": {
+          "n": 500,
+          "mean": 9.165798686844868,
+          "median": 9.445860862507738,
+          "p05": 6.147175853663675,
+          "p95": 11.077177931178733
+        },
+        "large_count_ge_1m": {
+          "n": 500,
+          "mean": 0.036,
+          "median": 0.0,
+          "p05": 0.0,
+          "p95": 0.0
+        },
+        "large_mass_kg": {
+          "n": 500,
+          "mean": 0.09782964520852286,
+          "median": 0.0,
+          "p05": 0.0,
+          "p95": 0.0
+        },
+        "aggregate_residual_kg": {
+          "n": 500,
+          "mean": 890.8342013131552,
+          "median": 890.5541391374923,
+          "p05": 888.9228220688212,
+          "p95": 893.8528241463363
+        },
+        "mass_budget_kg": {
+          "n": 500,
+          "mean": 11.25,
+          "median": 11.25,
+          "p05": 11.25,
+          "p95": 11.25
+        },
+        "mass_closure_error_kg": {
+          "n": 500,
+          "mean": 0.0,
+          "median": 0.0,
+          "p05": 0.0,
+          "p95": 0.0
+        },
+        "momentum_error_kg_kms": {
+          "n": 500,
+          "mean": 7.662894943014376e-17,
+          "median": 5.551115123125783e-17,
+          "p05": 1.5899003276961254e-17,
+          "p95": 1.9594082314316018e-16
+        },
+        "energy_fraction": {
+          "n": 500,
+          "mean": 0.05425089443426561,
+          "median": 0.03112569677489272,
+          "p05": 0.010523228422763336,
+          "p95": 0.14810666870390493
+        },
+        "cap_violation_count": 0
+      },
+      "noncat_bookkeeping": {
+        "nominal_mass_outside_ejecta_budget_kg": {
+          "n": 500,
+          "mean": 888.75,
+          "median": 888.75,
+          "p05": 888.75,
+          "p95": 888.75
+        },
+        "unused_ejecta_budget_kg": {
+          "n": 500,
+          "mean": 2.0842013131551314,
+          "median": 1.8041391374922622,
+          "p05": 0.1728220688212665,
+          "p95": 5.102824146336323
+        }
+      }
+    },
+    {
+      "case": "synthetic_noncat_hypervelocity",
+      "inputs": {
+        "mass_a_kg": 1000.0,
+        "mass_b_kg": 0.1,
+        "radius_a_m": 1.5,
+        "radius_b_m": 0.05,
+        "impact_speed_kms": 10.0
+      },
+      "catastrophic": false,
+      "emr_jg": 5.0,
+      "current": {
+        "tracked_count": {
+          "n": 500,
+          "mean": 26.826,
+          "median": 27.0,
+          "p05": 24.0,
+          "p95": 29.0
+        },
+        "tracked_mass_kg": {
+          "n": 500,
+          "mean": 7.965065578434374,
+          "median": 8.297578970328315,
+          "p05": 5.096016185397809,
+          "p95": 9.799440526772022
+        },
+        "large_count_ge_1m": {
+          "n": 500,
+          "mean": 0.026,
+          "median": 0.0,
+          "p05": 0.0,
+          "p95": 0.0
+        },
+        "large_mass_kg": {
+          "n": 500,
+          "mean": 0.07174868682059626,
+          "median": 0.0,
+          "p05": 0.0,
+          "p95": 0.0
+        },
+        "aggregate_residual_kg": {
+          "n": 500,
+          "mean": 992.1349344215656,
+          "median": 991.8024210296717,
+          "p05": 990.300559473228,
+          "p95": 995.0039838146022
+        },
+        "mass_budget_kg": {
+          "n": 500,
+          "mean": 10.0,
+          "median": 10.0,
+          "p05": 10.0,
+          "p95": 10.0
+        },
+        "mass_closure_error_kg": {
+          "n": 500,
+          "mean": 1.5916157281026244e-15,
+          "median": 0.0,
+          "p05": 0.0,
+          "p95": 0.0
+        },
+        "momentum_error_kg_kms": {
+          "n": 500,
+          "mean": 6.34064425731e-17,
+          "median": 4.670582239140033e-17,
+          "p05": 1.2484731278127318e-17,
+          "p95": 1.511173304581045e-16
+        },
+        "energy_fraction": {
+          "n": 500,
+          "mean": 0.04619376374056368,
+          "median": 0.02884050095972509,
+          "p05": 0.00919777107703925,
+          "p95": 0.11515776737450022
+        },
+        "cap_violation_count": 0
+      },
+      "noncat_bookkeeping": {
+        "nominal_mass_outside_ejecta_budget_kg": {
+          "n": 500,
+          "mean": 990.1000000000003,
+          "median": 990.1,
+          "p05": 990.1,
+          "p95": 990.1
+        },
+        "unused_ejecta_budget_kg": {
+          "n": 500,
+          "mean": 2.034934421565625,
+          "median": 1.7024210296716848,
+          "p05": 0.20055947322797796,
+          "p95": 4.90398381460219
+        }
+      }
+    }
+  ]
+}

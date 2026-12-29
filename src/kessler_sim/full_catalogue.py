@@ -8,7 +8,7 @@ import numpy as np
 
 from . import orbits
 from .catalogue import CatalogueLoadReport, PROJECT_ROOT
-from .state import ObjectTable
+from .state import ObjectTable, catalogue_am_parent_type
 from .breakup import FRAGMENT_ID_BASE
 
 DEFAULT_FULL_CATALOGUE = PROJECT_ROOT / "data/local/full_catalogue/catalogue_full.json"
@@ -59,5 +59,6 @@ def load_full_catalogue(dataset: Path = DEFAULT_FULL_CATALOGUE, table: ObjectTab
     table = table if table is not None else ObjectTable()
     table.add(ids=ids, names=[o["name"] for o in rows], category=categories,
               mass_kg=mass, radius_m=radius, am_m2_per_kg=am, elements=orbits.Elements(*el.T),
-              t_ref=0., maneuverable=maneuverability_flags(rows, unknown_propulsion))
+              t_ref=0., maneuverable=maneuverability_flags(rows, unknown_propulsion),
+              am_parent_type=[catalogue_am_parent_type(o) for o in rows])
     return table, epoch, CatalogueLoadReport(dataset_objects=len(rows), loaded=len(rows))

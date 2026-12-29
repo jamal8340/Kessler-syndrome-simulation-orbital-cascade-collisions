@@ -89,7 +89,7 @@ For the 2,679 objects of the four debris groups:
 1. **Size**: drawn from the NASA breakup model's size distribution, N(>Lc) ∝ Lc^‑1.71,
    between 10 cm and 1 m, with a fixed seed per NORAD ID (the same object always gets
    the same size). Entries named after the parent (`COSMOS 2251`, `IRIDIUM 33`,
-   `FENGYUN 1C`) are the largest remnants: Lc = 1 m. Area = 0.540424 Lc², as in the model.
+   `FENGYUN 1C`) are the largest remnants: Lc = 1 m. The NASA SBM area law is piecewise: `A = 0.540424 Lc²` for `Lc <= 1.67 mm`, and `A = 0.556945 Lc^2.004707` above that transition (so a 1 m remnant has `A ≈ 0.556945 m²`).
 2. **A/M**: fitted to the object's observed decay; if the fit is unusable (21 objects),
    drawn from the breakup model's A/M distribution for that Lc. For catalogued sizes the
    model's A/M hardly depends on Lc, so the size cannot be inferred from A/M.

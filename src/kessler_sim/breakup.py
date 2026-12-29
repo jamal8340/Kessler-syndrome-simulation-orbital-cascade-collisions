@@ -29,6 +29,7 @@ from collision_physics import fragmentation as fr
 
 from . import orbits
 from .state import FRAGMENT_CATEGORY, ObjectTable
+from .residual_remnants import plan_remnants
 
 FRAGMENT_ID_BASE = 1_000_000
 FRAGMENT_IDS_PER_EVENT = 100_000
@@ -41,6 +42,8 @@ class BreakupConfig:
     max_fragments: int = 5000
     reentry_altitude_km: float = 150.0
     hypervelocity_threshold_kms: float | None = fr.HYPERVELOCITY_THRESHOLD_KMS
+    am_model: str = "legacy"  # opt-in homogeneous or parental sensitivity mode
+    track_residual_remnants: bool = False  # experimental; opt in for new comparisons
 
 
 @dataclass
@@ -188,6 +191,101 @@ def _speed_statistics(vectors_kms, masses_kg):
             "mass_weighted_rms_mps": weighted_rms}
 
 
+
+def _direction_resultant(vectors_kms):
+    """Length of the mean unit direction vector; 0 is isotropic-like, 1 aligned."""
+    vectors = np.asarray(vectors_kms, dtype=float)
+    speeds = np.linalg.norm(vectors, axis=1)
+    positive = speeds > 0.0
+    if not positive.any():
+        return None
+    directions = vectors[positive] / speeds[positive, None]
+    return float(np.linalg.norm(np.mean(directions, axis=0)))
+
+
+def _direction_tensor_diagnostics(vectors_kms):
+    """Second-moment direction tensor; isotropy gives eigenvalues near 1/3."""
+    vectors = np.asarray(vectors_kms, dtype=float)
+    speeds = np.linalg.norm(vectors, axis=1)
+    positive = speeds > 0.0
+    if not positive.any():
+        return {"count": 0, "tensor": None, "eigenvalues": None,
+                "anisotropy_frobenius": None}
+    directions = vectors[positive] / speeds[positive, None]
+    tensor = directions.T @ directions / len(directions)
+    eigenvalues = np.linalg.eigvalsh(tensor)
+    anisotropy = float(np.linalg.norm(tensor - np.eye(3) / 3.0, ord="fro"))
+    return {"count": int(len(directions)), "tensor": tensor.tolist(),
+            "eigenvalues": eigenvalues.tolist(),
+            "anisotropy_frobenius": anisotropy}
+
+
+def _cm_frame_diagnostics(fragment_velocity_kms, v_cm_kms, masses_kg,
+                          energy_cm_j, cap_kms=None, *,
+                          reservoir_velocity_kms=None, reservoir_mass_kg=None):
+    """Audit the complete post-breakup state in the pre-impact system CM frame.
+
+    Tracked fragments and the untracked mass reservoir are both included in the
+    cap check. Fragment-only speed, momentum and energy statistics remain
+    explicitly labelled as tracked-fragment quantities.
+    """
+    velocities = np.asarray(fragment_velocity_kms, dtype=float)
+    v_cm = np.asarray(v_cm_kms, dtype=float)
+    masses = np.asarray(masses_kg, dtype=float)
+    relative = velocities - v_cm
+    speeds = np.linalg.norm(relative, axis=1)
+    momentum = (
+        np.sum(masses[:, None] * relative, axis=0)
+        if len(masses) else np.zeros(3, dtype=float)
+    )
+    kinetic_energy = _kinetic_j(masses, relative)
+
+    if reservoir_velocity_kms is None:
+        reservoir_relative = np.empty((0, 3), dtype=float)
+        reservoir_masses = np.empty(0, dtype=float)
+    else:
+        reservoir_relative = np.asarray(reservoir_velocity_kms, dtype=float) - v_cm
+        reservoir_masses = np.asarray(reservoir_mass_kg, dtype=float)
+    reservoir_speeds = np.linalg.norm(reservoir_relative, axis=1)
+    cap_max_speed = max(
+        float(speeds.max()) if len(speeds) else 0.0,
+        float(reservoir_speeds.max()) if len(reservoir_speeds) else 0.0,
+    )
+    tolerance = max(1e-12, abs(float(cap_kms)) * 1e-12) if cap_kms is not None else None
+    violation = (
+        bool(cap_max_speed > float(cap_kms) + tolerance)
+        if cap_kms is not None else None
+    )
+    return {
+        "cm_frame_velocity_definition": (
+            "final_velocity_kms - pre_impact_two_parent_v_cm_kms"
+        ),
+        "cm_frame_fragment_speed_mps": _speed_statistics(relative, masses),
+        "cm_frame_fragment_direction_resultant": _direction_resultant(relative),
+        "cm_frame_fragment_direction_tensor": _direction_tensor_diagnostics(relative),
+        "cm_frame_tracked_fragment_kinetic_energy_j": float(kinetic_energy),
+        "cm_frame_tracked_fragment_energy_fraction_of_available_cm": (
+            float(kinetic_energy / energy_cm_j) if energy_cm_j > 0.0 else 0.0
+        ),
+        "cm_frame_tracked_fragment_momentum_kg_kms": momentum.tolist(),
+        "cm_frame_tracked_fragment_momentum_norm_kg_kms": float(
+            np.linalg.norm(momentum)
+        ),
+        "cm_frame_reservoir_speed_mps": _speed_statistics(
+            reservoir_relative, reservoir_masses
+        ),
+        "cm_frame_hypervelocity_cap_kms": (
+            float(cap_kms) if cap_kms is not None else None
+        ),
+        "cm_frame_hypervelocity_cap_max_speed_kms": cap_max_speed,
+        "cm_frame_hypervelocity_cap_violation": violation,
+        "cm_frame_hypervelocity_cap_margin_kms": (
+            float(cap_kms) - cap_max_speed if cap_kms is not None else None
+        ),
+        "cm_frame_hypervelocity_cap_tolerance_kms": tolerance,
+    }
+
+
 def _delta_v_diagnostics(kicks_kms, fragment_delta_v_kms, masses_kg, am_m2_per_kg,
                          energy_cm_j, sbm_energy_scale, *, catastrophic):
     """Summarise post-adjustment kicks without serialising per-fragment arrays.
@@ -232,12 +330,14 @@ def _delta_v_diagnostics(kicks_kms, fragment_delta_v_kms, masses_kg, am_m2_per_k
 
 
 def _cloud_velocities(masses, kicks, owner, parent_masses, parent_velocities, v_cm, energy_cm,
-                      max_delta_v_kms=None, return_cap_scale=False):
-    """Keep the SBM kick dispersion when possible, paying for it from bulk energy.
+                      max_cm_delta_v_kms=None, return_cap_scale=False):
+    """Reconstruct two fragment clouds within the CM energy and velocity limits.
 
-    Per-cloud centring makes the kick/bulk cross term zero. The same bulk scale
-    applies to both clouds, including their untracked mass, preserving total momentum.
-    The model does not resolve material heating, fracture work or ejecta below L_min.
+    Per-cloud centring makes each kick cloud's mass-weighted momentum zero. The
+    same bulk scale applies to both clouds and their untracked reservoirs. The
+    final hypervelocity envelope is applied in the *global pre-impact CM frame*:
+    tracked fragments and both reservoirs are contracted together about ``v_cm``.
+    This preserves total momentum and can only reduce CM-frame kinetic energy.
     """
     kicks = kicks.copy()
     for side in range(2):
@@ -245,7 +345,8 @@ def _cloud_velocities(masses, kicks, owner, parent_masses, parent_velocities, v_
         if sel.any():
             kicks[sel] -= np.sum(masses[sel, None] * kicks[sel], axis=0) / masses[sel].sum()
     kick_energy = _kinetic_j(masses, kicks)
-    # F9.1 already caps the raw CM kicks; the second check also protects this helper.
+    # F9.1 already caps the raw CM kicks; this second check protects the
+    # reconstructed two-cloud state in the same global CM reference frame.
     budget = energy_cm * (1.0 - 1e-12)
     if kick_energy > budget:
         kicks *= np.sqrt(budget / kick_energy)
@@ -257,17 +358,20 @@ def _cloud_velocities(masses, kicks, owner, parent_masses, parent_velocities, v_
     centres = v_cm + scale * bulk
     velocity = centres[owner] + kicks
     cap_scale = 1.0
-    if max_delta_v_kms is not None and len(masses):
-        parent_delta_v = velocity - parent_velocities[owner]
-        max_parent_delta_v = float(np.linalg.norm(parent_delta_v, axis=1).max())
-        if max_parent_delta_v > max_delta_v_kms:
-            cap_scale = max_delta_v_kms / max_parent_delta_v
-            # Contract each complete cloud (tracked fragments and its reservoir)
-            # toward its original parent velocity. Since this interpolates between
-            # two globally momentum-conserving states, total momentum is preserved
-            # and CM kinetic energy cannot exceed the pre-impact budget.
-            velocity = parent_velocities[owner] + cap_scale * parent_delta_v
-            centres = parent_velocities + cap_scale * (centres - parent_velocities)
+    if max_cm_delta_v_kms is not None:
+        max_fragment_speed = (
+            float(np.linalg.norm(velocity - v_cm, axis=1).max()) if len(masses) else 0.0
+        )
+        max_reservoir_speed = (
+            float(np.linalg.norm(centres - v_cm, axis=1).max()) if len(centres) else 0.0
+        )
+        max_cm_speed = max(max_fragment_speed, max_reservoir_speed)
+        if max_cm_speed > max_cm_delta_v_kms:
+            cap_scale = max_cm_delta_v_kms / max_cm_speed
+            # Apply one common contraction to every tracked fragment and both
+            # untracked reservoirs. Their total CM-frame momentum is already zero.
+            velocity = v_cm + cap_scale * (velocity - v_cm)
+            centres = v_cm + cap_scale * (centres - v_cm)
     if return_cap_scale:
         return velocity, centres, float(scale), float(cap_scale)
     return velocity, centres, float(scale)
@@ -306,7 +410,12 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
 
     l_min = float(params.l_min_m if params.l_min_m is not None else config.l_min_m)
     cap = int(params.max_fragments if params.max_fragments is not None else config.max_fragments)
-    l_min = capped_l_min(m_a, m_b, v_rel, l_min, min(cap, FRAGMENT_IDS_PER_EVENT - 1))
+    cap = min(cap, FRAGMENT_IDS_PER_EVENT - 1)
+    # Reserve up to two slots for structural proxies in catastrophic events.
+    # For very small caps, retain the original limit and report unavailable slots.
+    catastrophic = fr.collision_energetics(m_a, m_b, v_rel)[2]
+    sample_cap = cap - 2 if config.track_residual_remnants and catastrophic and cap > 2 else cap
+    l_min = capped_l_min(m_a, m_b, v_rel, l_min, sample_cap)
 
     hypervelocity_threshold = (
         params.hypervelocity_threshold_kms
@@ -320,11 +429,11 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
 
     seed = int(params.seed) if params.seed is not None else int(
         np.random.SeedSequence([config.seed, event_id]).generate_state(1)[0])
-    body_a = fr.Body(m_a, float(table.radius_m[row_a]), tuple(v_a))
-    body_b = fr.Body(m_b, float(table.radius_m[row_b]), tuple(v_b))
+    body_a = fr.Body(m_a, float(table.radius_m[row_a]), tuple(v_a), table.am_parent_type[row_a])
+    body_b = fr.Body(m_b, float(table.radius_m[row_b]), tuple(v_b), table.am_parent_type[row_b])
     res = fr.simulate_collision(
         body_a, body_b, l_min_m=l_min, seed=seed,
-        hypervelocity_threshold_kms=hypervelocity_threshold)
+        hypervelocity_threshold_kms=hypervelocity_threshold, am_model=config.am_model)
 
     v_cm = res.v_cm_kms
     parent_masses = np.array([m_a, m_b])
@@ -335,30 +444,69 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
     survivor = None
     bulk_scale = None
     remaining = None
-    cloud_cap_scale = 1.0
+    cm_cap_scale = 1.0
     centres = None
     assignment_rejected = 0
+    proxy_audit = []
+    proxy_count = 0
+    # SBM-sampled kicks in the initial two-parent CM frame, after the SBM cap
+    # and energy-budget scaling but before the two-cloud reconstruction.
+    raw_sbm_cm_kicks = np.asarray(res.velocity_kms - v_cm, dtype=float)
 
     if res.catastrophic:
-        owner, remaining = _assign_to_parents(res.mass_kg, m_a, m_b)
+        if res.fragment_parent_index is None:
+            owner, remaining = _assign_to_parents(res.mass_kg, m_a, m_b)
+        else:
+            owner = res.fragment_parent_index.copy()
+            assigned_mass = np.array([res.mass_kg[owner == side].sum() for side in range(2)])
+            remaining = parent_masses - assigned_mass
+            if np.any(remaining < -1e-9):
+                raise ValueError("parental sampling exceeded a parent mass budget")
+            remaining = np.maximum(remaining, 0.)
         accepted = owner >= 0
         assignment_rejected = int(np.sum(~accepted))
         owner = owner[accepted]
+        raw_sbm_cm_kicks = raw_sbm_cm_kicks[accepted]
         # A sampled piece that cannot fit either parent is represented by the
         # untracked reservoir, not by a negative mass or an impossible attribution.
         for attr in ("mass_kg", "lc_m", "am_m2_per_kg", "velocity_kms"):
             setattr(res, attr, getattr(res, attr)[accepted])
-        velocity, centres, bulk_scale, cloud_cap_scale = _cloud_velocities(
+        velocity, centres, bulk_scale, cm_cap_scale = _cloud_velocities(
             res.mass_kg, res.velocity_kms - v_cm, owner, parent_masses,
-            parent_velocities, v_cm, energy_cm, max_delta_v_kms=res.dv_cap_kms,
+            parent_velocities, v_cm, energy_cm, max_cm_delta_v_kms=res.dv_cap_kms,
             return_cap_scale=True)
         kick_vectors = velocity - centres[owner]
         origin = np.array([id_a, id_b], dtype=np.int64)[owner]
         # Wire semantics: actual velocity change relative to original parent.
         dv = velocity - parent_velocities[owner]
+        # Save SBM-only data before promoting any residual mass. A proxy moves
+        # at the already computed reservoir velocity, so the complete CM state
+        # has exactly the same momentum and kinetic energy as before promotion.
+        sampled_masses = res.mass_kg.copy()
+        if config.track_residual_remnants:
+            proxies, proxy_audit = plan_remnants(
+                parent_masses, table.radius_m[[row_a, row_b]],
+                # Preserve the parent's estimated area even when a what-if mass
+                # overrides the original catalogue mass.
+                table.am_m2_per_kg[[row_a, row_b]] * table.mass_kg[[row_a, row_b]] / parent_masses,
+                [body_a.am_type, body_b.am_type],
+                remaining, l_min, max(0, cap - res.n_fragments))
+            if proxies:
+                sides = np.array([p[0] for p in proxies], dtype=int)
+                masses = np.array([p[1] for p in proxies])
+                proxy_count = len(proxies)
+                remaining[sides] -= masses
+                res.mass_kg = np.concatenate([res.mass_kg, masses])
+                res.lc_m = np.concatenate([res.lc_m, [p[2] for p in proxies]])
+                res.am_m2_per_kg = np.concatenate([res.am_m2_per_kg, [p[3] for p in proxies]])
+                velocity = np.concatenate([velocity, centres[sides]])
+                kick_vectors = np.concatenate([kick_vectors, np.zeros((proxy_count, 3))])
+                origin = np.concatenate([origin, np.array([id_a, id_b], dtype=np.int64)[sides]])
+                dv = np.concatenate([dv, centres[sides] - parent_velocities[sides]])
         untracked = float(remaining.sum())
         reservoir_mass, reservoir_velocity = remaining, centres
     else:
+        sampled_masses = res.mass_kg
         velocity = res.velocity_kms
         kick_vectors = velocity - v_cm
         dv = velocity - v_cm
@@ -367,6 +515,7 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
         reservoir_velocity = v_cm[None, :]
 
     n = res.n_fragments
+    is_proxy = np.arange(n) >= n - proxy_count
     # Audit all generated mass, before removing escaping/re-entering fragments.
     relative = velocity - v_cm
     reservoir_relative = reservoir_velocity - v_cm
@@ -390,12 +539,14 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
         name_of = {int(id_a): str(table.names[row_a]), int(id_b): str(table.names[row_b])}
         table.add(
             frag_ids,
-            names=[f"{name_of[int(o)]} DEB #{k + 1}" for k, o in enumerate(origin[kept])],
+            names=[f"{name_of[int(origin[j])]} {'[STRUCTURAL PROXY]' if is_proxy[j] else 'DEB'} #{k + 1}"
+                   for k, j in enumerate(kept)],
             category=FRAGMENT_CATEGORY,
             mass_kg=res.mass_kg[kept], radius_m=res.lc_m[kept] / 2.0,
             elements=el.take(kept), t_ref=t, t_created=t,
             parent_event=event_id, parent_ids=(int(id_a), int(id_b)),
             am_m2_per_kg=res.am_m2_per_kg[kept],
+            maneuverable=~is_proxy[kept],
         )
 
     if not res.catastrophic:
@@ -405,6 +556,7 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
         table.add(
             [survivor], names=f"{table.names[target_row]} [REMNANT]",
             category=table.category[target_row], mass_kg=res.remnant_mass_kg,
+            am_parent_type=table.am_parent_type[target_row],
             radius_m=table.radius_m[target_row], elements=s_el, t_ref=t, t_created=t,
             parent_event=event_id, parent_ids=(int(id_a), int(id_b)),
         )
@@ -413,16 +565,45 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
     delta_v_diagnostics = _delta_v_diagnostics(
         kick_vectors, dv, res.mass_kg, res.am_m2_per_kg, energy_cm,
         res.dv_energy_scale, catastrophic=bool(res.catastrophic))
+    delta_v_diagnostics.update(_cm_frame_diagnostics(
+        velocity, v_cm, res.mass_kg, energy_cm, cap_kms=res.dv_cap_kms,
+        reservoir_velocity_kms=reservoir_velocity,
+        reservoir_mass_kg=reservoir_mass,
+    ))
+    delta_v_diagnostics.update({
+        "sbm_sampled_cm_kick_speed_mps": _speed_statistics(
+            raw_sbm_cm_kicks, sampled_masses
+        ),
+        "sbm_sampled_cm_kick_direction_resultant": _direction_resultant(
+            raw_sbm_cm_kicks
+        ),
+        "sbm_sampled_cm_kick_direction_tensor": _direction_tensor_diagnostics(
+            raw_sbm_cm_kicks
+        ),
+        "post_cloud_local_kick_direction_resultant": _direction_resultant(
+            kick_vectors
+        ),
+        "post_cloud_local_kick_direction_tensor": _direction_tensor_diagnostics(
+            kick_vectors
+        ),
+        "parent_relative_delta_v_direction_resultant": _direction_resultant(dv),
+    })
     cap_applicable = res.dv_cap_kms is not None
-    cap_applied = bool(res.dv_cap_applied or cloud_cap_scale < 1.0)
-    final_max_delta_v_kms = float(np.linalg.norm(dv, axis=1).max()) if len(dv) else 0.0
+    cap_applied = bool(res.dv_cap_applied or cm_cap_scale < 1.0)
+    final_max_delta_v_kms = float(np.linalg.norm(relative, axis=1).max()) if len(relative) else 0.0
+    final_max_parent_relative_delta_v_kms = (
+        float(np.linalg.norm(dv, axis=1).max()) if res.catastrophic and len(dv) else
+        (0.0 if res.catastrophic else None)
+    )
     cap_tolerance_kms = (
         max(1e-12, abs(float(res.dv_cap_kms)) * 1e-12)
         if cap_applicable else None
     )
+    final_max_cm_frame_state_speed_kms = float(
+        delta_v_diagnostics["cm_frame_hypervelocity_cap_max_speed_kms"]
+    )
     cap_violation = bool(
-        cap_applicable
-        and final_max_delta_v_kms > float(res.dv_cap_kms) + cap_tolerance_kms
+        cap_applicable and delta_v_diagnostics["cm_frame_hypervelocity_cap_violation"]
     )
     if hypervelocity_threshold is None:
         cap_status = "disabled"
@@ -434,6 +615,13 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
         cap_status = "not_needed"
 
     delta_v_diagnostics.update({
+        "am_model": config.am_model,
+        "am_model_effective": res.am_model_effective,
+        "am_parent_types": [body_a.am_type, body_b.am_type],
+        "sampled_count_above_cap_before": res.dv_count_above_cap_before,
+        "sampled_fraction_above_cap_before": (
+            res.dv_count_above_cap_before / sampled_fragment_count if sampled_fragment_count else 0.0
+        ),
         "hypervelocity_cap_kms": float(res.dv_cap_kms) if cap_applicable else None,
         "hypervelocity_cap_applicable": bool(cap_applicable),
         "hypervelocity_cap_status": cap_status,
@@ -444,24 +632,35 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
         "hypervelocity_cap_violation": cap_violation,
         "hypervelocity_cap_tolerance_kms": cap_tolerance_kms,
         "hypervelocity_cap_margin_kms": (
-            float(res.dv_cap_kms) - final_max_delta_v_kms if cap_applicable else None
+            delta_v_diagnostics["cm_frame_hypervelocity_cap_margin_kms"]
+            if cap_applicable else None
         ),
-        "cloud_parent_relative_cap_scale": float(cloud_cap_scale),
+        "cloud_cm_frame_cap_scale": float(cm_cap_scale),
         "hypervelocity_threshold_kms": hypervelocity_threshold,
         "sampled_max_delta_v_before_cap_kms": float(res.dv_max_before_cap_kms),
         "sampled_max_delta_v_after_sbm_cap_kms": float(res.dv_max_after_cap_kms),
         "hypervelocity_cap_factor": float(fr.HYPERVELOCITY_DV_CAP_FACTOR),
-        "hypervelocity_cap_reference": (
-            "original parent velocity" if res.catastrophic else "centre-of-mass velocity"
-        ),
+        "hypervelocity_cap_reference": "pre-impact two-parent centre-of-mass velocity",
         "final_max_delta_v_kms": final_max_delta_v_kms,
-        "final_max_parent_relative_delta_v_kms": (
-            final_max_delta_v_kms
-            if res.catastrophic else None
-        ),
+        "final_max_cm_frame_state_speed_kms": final_max_cm_frame_state_speed_kms,
+        "final_max_parent_relative_delta_v_kms": final_max_parent_relative_delta_v_kms,
     })
     delta_v_diagnostics.update({
+        "residual_remnants": {
+            "enabled": config.track_residual_remnants,
+            "applicable": bool(res.catastrophic),
+            "model": "self_similar_parent_proxy_v1",
+            "parents": proxy_audit,
+            "created_count": proxy_count,
+            "created_mass_kg": float(res.mass_kg[is_proxy].sum()),
+            "retained_ids": frag_ids[is_proxy[kept]].tolist(),
+            "retained_mass_kg": float(res.mass_kg[is_proxy & keep].sum()),
+            "reentered_count": int(np.sum(is_proxy & bound & ~perigee_ok)),
+            "escaped_count": int(np.sum(is_proxy & ~bound)),
+            "lost_mass_kg": float(res.mass_kg[is_proxy & ~keep].sum()),
+        },
         "sampled_fragments": int(sampled_fragment_count),
+        "assigned_sbm_fragments": int(n - proxy_count),
         "assigned_fragments": int(n),
         "assignment_untracked_count": int(assignment_rejected),
         "retained_in_orbit": int(len(kept)),

@@ -74,6 +74,28 @@ def test_reconcile_latest_and_age(tmp_path):
     assert catalog[100123]["OPS_STATUS_CODE"] == "+"
 
 
+
+
+def test_default_epoch_never_uses_future_gp_records(monkeypatch, tmp_path):
+    class FrozenDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 12, 28, 12, 0, 0, tzinfo=tz or timezone.utc)
+
+    monkeypatch.setattr(imp, "datetime", FrozenDateTime)
+    g = write(tmp_path / "gp.csv", [
+        gp(100123, epoch="2026-12-27T00:00:00.000000"),
+        gp(100124, epoch="2026-12-30T21:34:34.000000"),
+    ])
+    s = write(tmp_path / "satcat.csv", [meta(100123), meta(100124)])
+
+    rows, _, epoch, stats = imp.read_inputs(g, s)
+
+    assert epoch == FrozenDateTime(2026, 12, 28, 12, 0, 0, tzinfo=timezone.utc)
+    assert set(rows) == {100123}
+    assert stats["future_epoch"] == 1
+
+
 def test_reject_reserved_id_and_bad_headers(tmp_path):
     g = write(tmp_path / "gp.csv", [gp(1_000_000)])
     s = write(tmp_path / "satcat.csv", [meta(1)])

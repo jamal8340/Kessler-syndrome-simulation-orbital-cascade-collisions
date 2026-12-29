@@ -123,13 +123,13 @@ def test_noncatastrophic_delta_v_diagnostics_use_cm_reference():
     diag = ev.summary()["delta_v_diagnostics"]
     assert not ev.catastrophic
     assert diag["fragment_delta_v_reference"] == "centre-of-mass velocity"
-    assert diag["hypervelocity_cap_reference"] == "centre-of-mass velocity"
+    assert diag["hypervelocity_cap_reference"] == "pre-impact two-parent centre-of-mass velocity"
     assert diag["final_max_delta_v_kms"] >= 0.0
     assert diag["final_max_parent_relative_delta_v_kms"] is None
     assert diag["sampled_fragments"] == diag["assigned_fragments"]
 
 
-def test_cloud_parent_relative_delta_v_cap_preserves_energy_and_momentum():
+def test_cloud_cm_frame_delta_v_cap_preserves_energy_and_momentum():
     rng = np.random.default_rng(123)
     parent_mass = np.array([900.0, 560.0])
     parent_v = np.array([[7.0, 0.0, 0.0], [-3.0, 8.9, 0.0]])
@@ -144,8 +144,9 @@ def test_cloud_parent_relative_delta_v_cap_preserves_energy_and_momentum():
 
     velocity, centres, _, cap_scale = _cloud_velocities(
         masses, kicks, owner, parent_mass, parent_v, cm, energy_before,
-        max_delta_v_kms=cap, return_cap_scale=True)
-    actual_delta_v = velocity - parent_v[owner]
+        max_cm_delta_v_kms=cap, return_cap_scale=True)
+    actual_cm_delta_v = velocity - cm
+    reservoir_cm_delta_v = centres - cm
     energy_after = 0.5e6 * (
         np.sum(masses[:, None] * (velocity - cm) ** 2)
         + np.sum(remaining[:, None] * (centres - cm) ** 2))
@@ -153,12 +154,13 @@ def test_cloud_parent_relative_delta_v_cap_preserves_energy_and_momentum():
                       + np.sum(remaining[:, None] * centres, axis=0))
 
     assert cap_scale < 1.0
-    assert np.linalg.norm(actual_delta_v, axis=1).max() <= cap + 1e-12
+    assert np.linalg.norm(actual_cm_delta_v, axis=1).max() <= cap + 1e-12
+    assert np.linalg.norm(reservoir_cm_delta_v, axis=1).max() <= cap + 1e-12
     assert energy_after <= energy_before * (1.0 + 1e-12)
     assert np.allclose(momentum_after, parent_mass @ parent_v, atol=1e-8, rtol=1e-12)
 
 
-def test_catastrophic_event_caps_final_fragment_delta_v_relative_to_parent(monkeypatch):
+def test_catastrophic_event_caps_final_fragment_delta_v_in_global_cm_frame(monkeypatch):
     def extreme_kicks(chi, rng):
         kicks = np.zeros((len(chi), 3))
         kicks[::2, 0] = 20.0
@@ -176,8 +178,12 @@ def test_catastrophic_event_caps_final_fragment_delta_v_relative_to_parent(monke
     cap_kms = 1.3 * ev.v_rel_kms
     assert diag["hypervelocity_cap_kms"] == pytest.approx(cap_kms)
     assert diag["hypervelocity_cap_applied"]
-    assert diag["hypervelocity_cap_reference"] == "original parent velocity"
-    assert diag["final_max_parent_relative_delta_v_kms"] <= cap_kms + 1e-12
+    assert diag["hypervelocity_cap_reference"] == "pre-impact two-parent centre-of-mass velocity"
+    assert diag["final_max_delta_v_kms"] <= cap_kms + 1e-12
+    assert diag["cm_frame_hypervelocity_cap_violation"] is False
+    assert diag["hypervelocity_cap_violation"] is False
+    assert diag["cm_frame_hypervelocity_cap_max_speed_kms"] <= cap_kms + 1e-12
+    assert diag["final_max_cm_frame_state_speed_kms"] <= cap_kms + 1e-12
     assert ev.cm_energy_after_j <= ev.cm_energy_before_j * (1.0 + 1e-12)
     assert ev.cm_momentum_error_kg_kms < 1e-8
 
@@ -246,3 +252,22 @@ def test_hypervelocity_cap_audit_reports_disabled_when_threshold_is_none():
     assert not diag["hypervelocity_cap_applied"]
     assert not diag["hypervelocity_cap_violation"]
     assert diag["hypervelocity_cap_margin_kms"] is None
+
+
+def test_seed_8_cloud_reconstruction_reapplies_global_cm_cap():
+    sim = make_sim(reentry_altitude_km=-6000.0)
+    ev = sim.trigger_breakup(
+        1, 2, T_HIT,
+        BreakupParams(impact_speed_kms=8.0, hypervelocity_threshold_kms=4.0, seed=8),
+    )
+    diag = ev.summary()["delta_v_diagnostics"]
+    cap_kms = 1.3 * ev.v_rel_kms
+
+    assert ev.catastrophic
+    assert diag["cm_frame_hypervelocity_cap_violation"] is False
+    assert diag["hypervelocity_cap_violation"] is False
+    assert diag["cm_frame_hypervelocity_cap_max_speed_kms"] <= cap_kms + 1e-12
+    assert diag["final_max_cm_frame_state_speed_kms"] <= cap_kms + 1e-12
+    assert diag["final_max_delta_v_kms"] <= cap_kms + 1e-12
+    assert ev.cm_energy_after_j <= ev.cm_energy_before_j * (1.0 + 1e-12)
+    assert ev.cm_momentum_error_kg_kms < 1e-8

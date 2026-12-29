@@ -20,7 +20,9 @@ Scenariusz `catalogue` nadal używa pierwotnego zestawu (listopad 2026), a
 `catalogue_full.summary.json`. Istniejący snapshot nie jest nadpisywany bez
 `--force`. Opcjonalne `--epoch` ustala epokę UTC, `--max-age-days` ogranicza
 wiek wejściowych elementów (domyślnie 10 dni). Domyślna epoka to najnowsza epoka GP
-w pliku. Zapis alternatywny przez `--output` (tylko w katalogu lokalnym) pozwala
+niepóźniejsza niż bieżący czas UTC; rekordy z przyszłą epoką są pomijane i liczone
+w `future_epoch`. Jeśli potrzebujesz innej epoki, podaj ją jawnie przez `--epoch`.
+Zapis alternatywny przez `--output` (tylko w katalogu lokalnym) pozwala
 zachować kopię snapshotu, ale scenariusz domyślnie czyta standardową nazwę.
 
 Dane źródłowe i pochodne zawierające elementy orbitalne/identyfikatory pozostają
