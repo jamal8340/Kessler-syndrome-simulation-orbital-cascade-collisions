@@ -91,6 +91,7 @@ def load_scenario(name_or_path) -> Simulation:
         raise ValueError("track_residual_remnants must be a boolean")
     config = BreakupConfig(
         track_residual_remnants=track_remnants,
+        max_proxy_fraction=float(spec.get("max_proxy_fraction", 1.)),
         am_model=am_model,
         seed=int(spec.get("seed", BreakupConfig.seed)),
         l_min_m=float(spec.get("l_min_m", BreakupConfig.l_min_m)),

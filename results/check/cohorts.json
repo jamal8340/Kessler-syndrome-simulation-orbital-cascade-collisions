@@ -1,0 +1,20 @@
+{
+  "mu_log10_am": -0.2113373115563393,
+  "sigma_log10_am": 1.1999999999999997,
+  "median_grid_prior_m2_kg": 0.6146992573728393,
+  "train_clouds": [
+    "IRIDIUM 33",
+    "COSMOS 2251"
+  ],
+  "calibration": "Jan 2013 to Jan 2020",
+  "test": "Jan 2021 to Jan 2026",
+  "satcat": "https://celestrak.org/pub/satcat.csv",
+  "gcat": "https://planet4589.org/space/gcat/tsv/cat/satcat.tsv",
+  "seeds": 10,
+  "step_days": 30.0,
+  "hashes": {
+    "sat": "f793a0377c13435f47329900aab1a39a990ff071b2371abe7e0e22c614e86467",
+    "gcat": "0198096810d3a201d5e50d8ee1e6ad60007f4a9d1dcd449dd0c3db6822d166eb",
+    "solar": "085db4a1769198a5a4d985e6c6191ab735f96b7c3e95de4ad07e9b26e6d76a31"
+  }
+}

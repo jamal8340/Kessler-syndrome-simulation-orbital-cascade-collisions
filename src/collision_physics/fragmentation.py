@@ -5,7 +5,7 @@ import numpy as np
 # constants
 CATASTROPHIC_EMR_JG = 40.0          # próg katastroficzności [J/g]
 L_MIN_DEFAULT_M = 0.10              # dolna granica generowanych fragmentów [m]
-AM_MODELS = ("legacy", "SC", "RB", "parental")
+AM_MODELS = ("legacy", "SC", "RB", "parental", "parental_v2")
 AM_PARENT_TYPES = ("unknown", "SC", "RB")
 LC_AM_VALIDITY_M = 0.11             # dolna granica ważności bimodalnego A/M [m]
 
@@ -241,16 +241,16 @@ def simulate_collision(a: Body, b: Body, l_min_m=L_MIN_DEFAULT_M, seed=None, *,
     energy_j, emr, cata = collision_energetics(target.mass_kg, projectile.mass_kg, v_rel)
     m_inv = mass_involved(target.mass_kg, projectile.mass_kg, v_rel, cata)
     effective = am_model
-    if am_model == "parental":
+    if am_model in ("parental", "parental_v2"):
         if a.am_type not in AM_PARENT_TYPES or b.am_type not in AM_PARENT_TYPES:
             raise ValueError(f"am_type must be one of {AM_PARENT_TYPES}")
         # Non-catastrophic ejecta provenance is not yet resolved. Unknown bodies
         # are not silently classified as spacecraft or rocket stages.
         if not cata:
             effective = "legacy_noncat_fallback"
-        elif "unknown" in (a.am_type, b.am_type):
+        elif am_model == "parental" and "unknown" in (a.am_type, b.am_type):
             effective = "legacy_unknown_fallback"
-    parental = effective == "parental"
+    parental = effective in ("parental", "parental_v2")
     if hypervelocity_threshold_kms is not None:
         hypervelocity_threshold_kms = float(hypervelocity_threshold_kms)
         if not np.isfinite(hypervelocity_threshold_kms) or hypervelocity_threshold_kms <= 0.0:
@@ -286,7 +286,19 @@ def simulate_collision(a: Body, b: Body, l_min_m=L_MIN_DEFAULT_M, seed=None, *,
         chi = np.empty(n)
         for side, body in ((target_index, target), (1 - target_index, projectile)):
             sel = owner == side
-            chi[sel] = sample_nasa_log_am(lc[sel], body.am_type, rng)
+            if effective == "parental_v2" and 2 * body.radius_m < l_max:
+                # The smaller parent cannot supply a piece larger than itself.
+                # When it is below cutoff its share stays untracked.
+                upper = 2 * body.radius_m
+                if upper < l_min_m:
+                    owner[sel] = -1
+                    chi[sel] = 0.
+                    continue
+                lc[sel] = sample_lengths(sel.sum(), l_min_m, upper, rng)
+            # Unknown material affects only this cloud, never the provenance
+            # or A/M law of the other parent. Also works on later generations.
+            chi[sel] = (sample_log_area_to_mass(lc[sel], rng) if body.am_type == "unknown"
+                        else sample_nasa_log_am(lc[sel], body.am_type, rng))
     else:
         chi = (sample_log_area_to_mass(lc, rng) if effective.startswith("legacy")
                else sample_nasa_log_am(lc, effective, rng))

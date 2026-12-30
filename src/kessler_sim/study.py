@@ -57,10 +57,26 @@ CASES = {
 }
 START = 600.
 SCENARIO = 'catalogue_full_remnants'
+V2 = 'catalogue_full_v2'
 
 
-def prepare(case, seed, fast=False):
-    sim = load_scenario(SCENARIO)
+def study_options(parser):
+    parser.add_argument('--v2', action='store_true',
+                        help='use per-parent unknown A/M and a 50 percent proxy limit')
+    parser.add_argument('--out', type=Path)
+
+
+def study_paths(args):
+    if args.v2:
+        out = args.out or Path('results/nine_v2')
+        if out.resolve() == Path('results/nine').resolve():
+            raise ValueError('choose a separate --out for v2')
+        return V2, out
+    return SCENARIO, args.out or Path('results/nine')
+
+
+def prepare(case, seed, fast=False, scenario=SCENARIO):
+    sim = load_scenario(scenario)
     # Disable secular extrapolation of one-day measured ndot for high, passive orbits too.
     sim.table.elements.ndot[:] = 0.
     sim.config = replace(sim.config, max_fragments=60000)
@@ -84,8 +100,8 @@ def prepare(case, seed, fast=False):
     return sim, cfg, schedule_info
 
 
-def simulate(case, seed, years, fast=False):
-    sim, cfg, (new, disposed, ends, abandoned) = prepare(case, seed, fast)
+def simulate(case, seed, years, fast=False, scenario=SCENARIO):
+    sim, cfg, (new, disposed, ends, abandoned) = prepare(case, seed, fast, scenario)
     observer = Exposure()
     report = run_batch(sim, cfg, years*YEAR, start_s=START, record_every_days=365.25,
                        progress_every_days=0, observer=observer)
@@ -104,15 +120,15 @@ def simulate(case, seed, years, fast=False):
                     alive_by_generation=np.bincount(gen.astype(int)).tolist())
         if len(alive) != snap['alive'] or len(gen) != snap['fragments_alive']:
             raise RuntimeError("population accounting failed")
-    report.update(case=asdict(case), scenario=SCENARIO, fast=fast,
+    report.update(case=asdict(case), scenario=scenario, fast=fast,
                   effective_min_fragment_size_m=case.minimum,
                   effective_max_fragments=sim.config.max_fragments)
     return sim, report
 
 
-def provenance():
+def provenance(scenario=SCENARIO):
     root = Path(__file__).parent
-    files = [DEFAULT_FULL_CATALOGUE, SOLAR_ACTIVITY_FILE, resolve(SCENARIO),
+    files = [DEFAULT_FULL_CATALOGUE, SOLAR_ACTIVITY_FILE, resolve(scenario),
              root.parent/'collision_physics/fragmentation.py', root/'fast_drag.cpp']
     files += [root/(name+'.py') for name in ('study','measurements','scenario','catalogue','missions','cascade','engine','state','orbits',
               'drag','fast_drag','breakup','full_catalogue','failures','residual_remnants','cascade_preview')]
@@ -124,7 +140,7 @@ def provenance():
 
 
 def run_job(job):
-    name, seed, years, fast, out, hashes = job
+    name, seed, years, fast, out, hashes, scenario = job
     path = out/'runs'/f'{name}-{seed}.json.gz'
     meta = dict(case_name=name, seed=seed, years=years, fast=fast, case=asdict(CASES[name]),
                 sha256=hashes, numpy=np.__version__)
@@ -134,7 +150,7 @@ def run_job(job):
         if report['study'] != meta:
             raise ValueError(f'Incompatible cached file {path}, choose a new --out')
     else:
-        _, report = simulate(CASES[name],seed,years,fast)
+        _, report = simulate(CASES[name],seed,years,fast,scenario)
         report['study'] = meta
         temp = path.with_suffix('.tmp')
         with gzip.open(temp,'wt',encoding='utf-8') as f:
@@ -152,18 +168,19 @@ def main():
     p.add_argument('--years',type=int,default=100)
     p.add_argument('--workers',type=int,default=1)
     p.add_argument('--fast', action='store_true')
-    p.add_argument('--out',type=Path,default=Path('results/nine'))
+    study_options(p)
     args = p.parse_args()
     if args.years < 1 or args.workers < 1 or len(set(args.cases)) != len(args.cases):
         p.error('positive years/workers and distinct cases required')
-    hashes = provenance()
+    scenario, args.out = study_paths(args)
+    hashes = provenance(scenario)
     (args.out/'runs').mkdir(parents=True,exist_ok=True)
-    jobs = [(name,seed,args.years,args.fast,args.out,hashes)
+    jobs = [(name,seed,args.years,args.fast,args.out,hashes,scenario)
             for seed in args.seeds for name in args.cases]
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         paths = list(pool.map(run_job,jobs))
     from .study_report import write_report
-    write_report(sorted((args.out/'runs').glob('*.json.gz')),args.out)
+    write_report(sorted((args.out/'runs').glob('*.json.gz')),args.out,scenario)
 
 
 if __name__ == '__main__':

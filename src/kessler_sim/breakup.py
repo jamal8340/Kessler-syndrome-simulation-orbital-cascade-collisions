@@ -44,6 +44,11 @@ class BreakupConfig:
     hypervelocity_threshold_kms: float | None = fr.HYPERVELOCITY_THRESHOLD_KMS
     am_model: str = "legacy"  # opt-in homogeneous or parental sensitivity mode
     track_residual_remnants: bool = False  # experimental; opt in for new comparisons
+    max_proxy_fraction: float = 1.0
+
+    def __post_init__(self):
+        if not 0 <= self.max_proxy_fraction <= 1:
+            raise ValueError("max_proxy_fraction must lie in [0,1]")
 
 
 @dataclass
@@ -511,7 +516,8 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
                 # overrides the original catalogue mass.
                 table.am_m2_per_kg[[row_a, row_b]] * table.mass_kg[[row_a, row_b]] / parent_masses,
                 [body_a.am_type, body_b.am_type],
-                remaining, l_min, max(0, cap - res.n_fragments))
+                remaining, l_min, max(0, cap - res.n_fragments),
+                max_fraction=config.max_proxy_fraction)
             if proxies:
                 sides = np.array([p[0] for p in proxies], dtype=int)
                 masses = np.array([p[1] for p in proxies])
@@ -670,6 +676,7 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
     delta_v_diagnostics.update({
         "residual_remnants": {
             "enabled": config.track_residual_remnants,
+            "max_proxy_fraction": config.max_proxy_fraction,
             "applicable": bool(res.catastrophic),
             "model": "self_similar_parent_proxy_v1",
             "parents": proxy_audit,

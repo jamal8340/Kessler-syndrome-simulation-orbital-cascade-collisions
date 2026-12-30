@@ -1,0 +1,178 @@
+{
+  "observed_reference": [
+    {
+      "cloud": "IRIDIUM 33",
+      "year": 2013,
+      "nasa": 479,
+      "fixed": 477,
+      "difference": -2
+    },
+    {
+      "cloud": "IRIDIUM 33",
+      "year": 2016,
+      "nasa": 364,
+      "fixed": 330,
+      "difference": -34
+    },
+    {
+      "cloud": "COSMOS 2251",
+      "year": 2013,
+      "nasa": 1342,
+      "fixed": 1333,
+      "difference": -9
+    },
+    {
+      "cloud": "COSMOS 2251",
+      "year": 2016,
+      "nasa": 1141,
+      "fixed": 1049,
+      "difference": -92
+    },
+    {
+      "cloud": "FENGYUN 1C",
+      "year": 2013,
+      "nasa": 3076,
+      "fixed": 3045,
+      "difference": -31
+    },
+    {
+      "cloud": "FENGYUN 1C",
+      "year": 2016,
+      "nasa": 2880,
+      "fixed": 2789,
+      "difference": -91
+    }
+  ],
+  "metrics_checked": 39,
+  "synthetic_rows": 120,
+  "cadence_runs": 30,
+  "impacts": 360,
+  "maxima": {
+    "mass_error_kg": 9.777068044058979e-12,
+    "momentum_error_kg_kms": 2.3652933371341747e-11,
+    "energy_ratio": 0.9999999999990006,
+    "cap_violation": 0.0
+  },
+  "means": [
+    {
+      "types": "unknown+unknown",
+      "mode": "parental",
+      "limit": 1.0,
+      "smaller_share": 0.3383303425363537,
+      "proxy_kg": 575.8624622439571,
+      "max_proxy_fraction": 0.48153825120279975,
+      "unresolved_excess_kg": 0.0,
+      "untracked_kg": 677.9278857797894
+    },
+    {
+      "types": "unknown+unknown",
+      "mode": "parental_v2",
+      "limit": 1.0,
+      "smaller_share": 0.100127536214901,
+      "proxy_kg": 716.8439208425183,
+      "max_proxy_fraction": 0.23582355896155874,
+      "unresolved_excess_kg": 0.0,
+      "untracked_kg": 903.7378311781707
+    },
+    {
+      "types": "unknown+unknown",
+      "mode": "parental_v2",
+      "limit": 0.5,
+      "smaller_share": 0.100127536214901,
+      "proxy_kg": 716.8439208425183,
+      "max_proxy_fraction": 0.23582355896155874,
+      "unresolved_excess_kg": 0.0,
+      "untracked_kg": 903.7378311781707
+    },
+    {
+      "types": "unknown+unknown",
+      "mode": "parental_v2",
+      "limit": 0.25,
+      "smaller_share": 0.100127536214901,
+      "proxy_kg": 666.2881045513196,
+      "max_proxy_fraction": 0.1852677426703601,
+      "unresolved_excess_kg": 50.55581629119863,
+      "untracked_kg": 954.2936474693694
+    },
+    {
+      "types": "RB+unknown",
+      "mode": "parental",
+      "limit": 1.0,
+      "smaller_share": 0.3383303425363537,
+      "proxy_kg": 584.6071663296539,
+      "max_proxy_fraction": 0.48153825120279975,
+      "unresolved_excess_kg": 0.0,
+      "untracked_kg": 669.1831816940927
+    },
+    {
+      "types": "RB+unknown",
+      "mode": "parental_v2",
+      "limit": 1.0,
+      "smaller_share": 0.1123128757296027,
+      "proxy_kg": 4717.2569615374805,
+      "max_proxy_fraction": 0.5035939717827185,
+      "unresolved_excess_kg": 0.0,
+      "untracked_kg": 1007.424177054895
+    },
+    {
+      "types": "RB+unknown",
+      "mode": "parental_v2",
+      "limit": 0.5,
+      "smaller_share": 0.1123128757296027,
+      "proxy_kg": 4441.057464721162,
+      "max_proxy_fraction": 0.47290513880312757,
+      "unresolved_excess_kg": 276.1994968163177,
+      "untracked_kg": 1283.6236738712128
+    },
+    {
+      "types": "RB+unknown",
+      "mode": "parental_v2",
+      "limit": 0.25,
+      "smaller_share": 0.1123128757296027,
+      "proxy_kg": 2406.17457101111,
+      "max_proxy_fraction": 0.25,
+      "unresolved_excess_kg": 2311.0823905263705,
+      "untracked_kg": 3318.5065675812657
+    },
+    {
+      "types": "RB+SC",
+      "mode": "parental",
+      "limit": 1.0,
+      "smaller_share": 0.11223563663021756,
+      "proxy_kg": 4662.501673966356,
+      "max_proxy_fraction": 0.5056607970752119,
+      "unresolved_excess_kg": 0.0,
+      "untracked_kg": 997.8848367065153
+    },
+    {
+      "types": "RB+SC",
+      "mode": "parental_v2",
+      "limit": 1.0,
+      "smaller_share": 0.11237967306529983,
+      "proxy_kg": 4752.258116590142,
+      "max_proxy_fraction": 0.5035939717827185,
+      "unresolved_excess_kg": 0.0,
+      "untracked_kg": 1011.3628064548456
+    },
+    {
+      "types": "RB+SC",
+      "mode": "parental_v2",
+      "limit": 0.5,
+      "smaller_share": 0.11237967306529983,
+      "proxy_kg": 4476.058619773824,
+      "max_proxy_fraction": 0.47290513880312757,
+      "unresolved_excess_kg": 276.1994968163177,
+      "untracked_kg": 1287.5623032711633
+    },
+    {
+      "types": "RB+SC",
+      "mode": "parental_v2",
+      "limit": 0.25,
+      "smaller_share": 0.11237967306529983,
+      "proxy_kg": 2431.586289698626,
+      "max_proxy_fraction": 0.25,
+      "unresolved_excess_kg": 2320.6718268915156,
+      "untracked_kg": 3332.0346333463613
+    }
+  ]
+}

@@ -30,7 +30,7 @@ def expected_small_mass(m_total, parent_mass, cutoff_m, parent_radius_m, kind):
 
 
 def plan_remnants(parent_masses, parent_radii, parent_am, parent_types,
-                  remaining, cutoff_m, slots):
+                  remaining, cutoff_m, slots, *, max_fraction=1.):
     """Return proxy rows (side, mass, Lc, A/M) and accounting per parent.
 
     Keep up to the expected sub-threshold mass in the reservoir. Transfer only
@@ -38,6 +38,8 @@ def plan_remnants(parent_masses, parent_radii, parent_am, parent_types,
     and a fragment slot is available. If cutoff > 1 m the small-band model is
     insufficient; leave the reservoir unchanged and report this explicitly.
     """
+    if not 0 <= max_fraction <= 1:
+        raise ValueError("max_fraction must lie in [0,1]")
     proxies, audit = [], []
     total = float(np.sum(parent_masses))
     for side in range(2):
@@ -45,7 +47,9 @@ def plan_remnants(parent_masses, parent_radii, parent_am, parent_types,
         expected = expected_small_mass(total, mass, cutoff_m, radius, parent_types[side])
         reserve = min(residual, expected)
         excess = max(0., residual - reserve)
-        lc = 2. * radius * np.cbrt(excess / mass)
+        # Sensitivity bound, not an empirical largest-fragment law.
+        candidate = min(excess, mass * max_fraction)
+        lc = 2. * radius * np.cbrt(candidate / mass)
         am = float(parent_am[side])
         if not np.isfinite(am) or am <= 0.:
             am = np.pi * radius**2 / mass
@@ -54,6 +58,8 @@ def plan_remnants(parent_masses, parent_radii, parent_am, parent_types,
             status = 'cutoff_above_model_range'
         elif excess <= 0.:
             status = 'no_excess_after_small_reserve'
+        elif candidate == 0.:
+            status = 'proxy_disabled_by_limit'
         elif not np.isfinite(lc) or lc < cutoff_m or lc <= 0. or am <= 0.:
             status = 'proxy_below_tracking_threshold'
         elif len(proxies) >= slots:
@@ -61,8 +67,8 @@ def plan_remnants(parent_masses, parent_radii, parent_am, parent_types,
         if status == 'created':
             # Same effective density and shape factor as parent. A scales as
             # mass^(2/3). This is a geometric proxy, not a sampled SBM fragment.
-            proxies.append((side, excess, float(lc), float(am / np.cbrt(excess / mass))))
-        promoted = excess if status == 'created' else 0.
+            proxies.append((side, candidate, float(lc), float(am / np.cbrt(candidate / mass))))
+        promoted = candidate if status == 'created' else 0.
         audit.append(dict(parent_index=side, residual_before_kg=residual,
                           expected_small_mass_kg=expected, small_reserve_kg=reserve,
                           small_mass_shortfall_kg=max(0., expected-residual),

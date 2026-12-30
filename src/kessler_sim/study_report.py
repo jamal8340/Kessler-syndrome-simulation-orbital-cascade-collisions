@@ -131,10 +131,10 @@ def save_csv(path, rows):
             writer.writerows(rows)
 
 
-def write_report(paths,out):
+def write_report(paths, out, scenario=None):
     runs, annual, altitude, events = [], [], [], []
-    from .study import provenance
-    current = provenance()
+    from .study import provenance, SCENARIO
+    current = provenance(scenario or SCENARIO)
     meta, settings, seen = None, {}, set()
     groups = {}
     for path in paths:
@@ -192,6 +192,8 @@ def write_report(paths,out):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--out',type=Path,default=Path('results/nine'))
+    from .study import study_options, study_paths
+    study_options(parser)
     args = parser.parse_args()
-    write_report(sorted((args.out/'runs').glob('*.json.gz')),args.out)
+    scenario, out = study_paths(args)
+    write_report(sorted((out/'runs').glob('*.json.gz')), out, scenario)

@@ -33,3 +33,4 @@ results/experiments/*/runs/
 /results/nine/runs/
 /results/nine_corrected/
 /results/nine_before_parent_fix/
+/results/nine_v2/**/runs/
