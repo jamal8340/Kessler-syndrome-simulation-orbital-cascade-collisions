@@ -1,0 +1,224 @@
+{
+  "engine": {
+    "catalogue_full.json": "0afb4a088c8db9c2125c20585628f6375e42077bb94e7511de63091156a68904",
+    "msfc_solar_activity_dec2026.csv": "db07a04b15474c38180e687c5de14141ee34b0bde6ca1daa9ad0d0eab672cf5f",
+    "catalogue_full_remnants.json": "4ac22fcec590babd94b61cc71d2f944bed34a3938fd508c67e2dff2832609b5a",
+    "fragmentation.py": "ed185fc33242fc6fe516123e7530bfda60c420482f4d308af9ab26918faa66e2",
+    "fast_drag.cpp": "f1a1b1e6b9d6782635c75fdf89c8a598f07bac8031994aa30393db9adc6e3d58",
+    "study.py": "98d52528b707945ddd0675a3e24bc16acf1932bf5a8f3a60107e229aa3d45b35",
+    "measurements.py": "69ab00ba81961541c0eccf605cf5d87d55b1fca0cef7ad55a5ad45888550bb9e",
+    "scenario.py": "1b268533bc1ae237c65f8ec8915378833b17fc8473725542840bc39646fbce0e",
+    "catalogue.py": "efb68ecb70c94de7ff9b22623d014049d6d0173fde407306923d7f8e7b8d774d",
+    "missions.py": "a3d6a8c3c6c207e432a52e4f640dc0c008e3cc13646338b90244149c79b749b0",
+    "cascade.py": "436b8c1eaadc4cf6f17b6ac1dafe8b29bac600c0b93d9d0e659964d16343c733",
+    "engine.py": "b3526eaf774d1b142c6f6e7f134d0715a487a73602f149b892e9e47ac11cc909",
+    "state.py": "2f4c6d9fab773694418b4beac800b1286a5dfecbe1645b7f520d3145b9bbf61b",
+    "orbits.py": "4d8705df966ac884f69a8a5c6ec049cdd2ed79971f5b5e9c64b0d5c216786bb7",
+    "drag.py": "231a01570806031c182072539fd4f8a7b97569f7f82b2d1d58214c4b3be31aa4",
+    "fast_drag.py": "9254893f40bc50d725fc380c055143979ac641015fff97be5a93789f5fab4ed4",
+    "breakup.py": "6f5f9bff2679b51ed1e86c60f9f34d5458b259bc92ae550fea297c0c7c23fc9e",
+    "full_catalogue.py": "7de416eef6816cf7d2e5b1d45a116f13dddbf45a0ad1f09115844ab0949670c9",
+    "failures.py": "6c976a8f0fbda1dcdd3d80fb1862cc35377582034c5eebaf68c1107dbc219575",
+    "residual_remnants.py": "24ce2ed56db32e707ed3985ba64d26d90f2fb8b9ca5391113a03a79a62f0e8da",
+    "cascade_preview.py": "d0aadeee2d3cab495b5a4f5df0f8800409f4a6b4853788db442a1824a6ae958e"
+  },
+  "script_sha256": "15d6f38cdeb43219d499c6a4e6e926027e61aac24af8552032a8ab05add1472b",
+  "fast": false,
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "months": 1200,
+  "altitude_km": 800,
+  "masses_kg": [
+    9000,
+    1000
+  ],
+  "v_rel_kms": 10,
+  "l_min_m": 0.1,
+  "interactions": false,
+  "summary": {
+    "low": {
+      "initial": {
+        "n": 10,
+        "mean": 4165.4,
+        "sd": 60.48544361157393,
+        "min": 4093.0,
+        "max": 4294.0
+      },
+      "rmst100_y": {
+        "n": 10,
+        "mean": 57.81718506514365,
+        "sd": 1.6058620703937485,
+        "min": 54.90891894389239,
+        "max": 59.255934165151146
+      },
+      "rmst20_y": {
+        "n": 10,
+        "mean": 15.977921378674463,
+        "sd": 0.16623359639118548,
+        "min": 15.692573073953627,
+        "max": 16.253327563903063
+      },
+      "remaining_1": {
+        "n": 10,
+        "mean": 3713.7,
+        "sd": 70.01277661176486,
+        "min": 3613.0,
+        "max": 3877.0
+      },
+      "remaining_10": {
+        "n": 10,
+        "mean": 3274.9,
+        "sd": 82.27926699830144,
+        "min": 3143.0,
+        "max": 3435.0
+      },
+      "remaining_25": {
+        "n": 10,
+        "mean": 2859.5,
+        "sd": 89.02340516216321,
+        "min": 2690.0,
+        "max": 3002.0
+      },
+      "remaining_50": {
+        "n": 10,
+        "mean": 2327.7,
+        "sd": 104.0694746578244,
+        "min": 2140.0,
+        "max": 2465.0
+      },
+      "remaining_100": {
+        "n": 10,
+        "mean": 1550.3,
+        "sd": 92.43141601569603,
+        "min": 1398.0,
+        "max": 1662.0
+      }
+    },
+    "nominal": {
+      "initial": {
+        "n": 10,
+        "mean": 4165.4,
+        "sd": 60.48544361157393,
+        "min": 4093.0,
+        "max": 4294.0
+      },
+      "rmst100_y": {
+        "n": 10,
+        "mean": 38.71237082373786,
+        "sd": 1.6410474893695237,
+        "min": 36.13191275296077,
+        "max": 40.49958372956052
+      },
+      "rmst20_y": {
+        "n": 10,
+        "mean": 14.33356134023929,
+        "sd": 0.24544504720380403,
+        "min": 13.869546746198525,
+        "max": 14.626887791607205
+      },
+      "remaining_1": {
+        "n": 10,
+        "mean": 3660.0,
+        "sd": 70.14429572119334,
+        "min": 3566.0,
+        "max": 3825.0
+      },
+      "remaining_10": {
+        "n": 10,
+        "mean": 2799.8,
+        "sd": 95.52637797430033,
+        "min": 2617.0,
+        "max": 2948.0
+      },
+      "remaining_25": {
+        "n": 10,
+        "mean": 2118.3,
+        "sd": 111.67218891818042,
+        "min": 1922.0,
+        "max": 2255.0
+      },
+      "remaining_50": {
+        "n": 10,
+        "mean": 1392.6,
+        "sd": 93.77893627509799,
+        "min": 1245.0,
+        "max": 1513.0
+      },
+      "remaining_100": {
+        "n": 10,
+        "mean": 690.4,
+        "sd": 55.16681772386167,
+        "min": 617.0,
+        "max": 763.0
+      }
+    },
+    "high": {
+      "initial": {
+        "n": 10,
+        "mean": 4165.4,
+        "sd": 60.48544361157393,
+        "min": 4093.0,
+        "max": 4294.0
+      },
+      "rmst100_y": {
+        "n": 10,
+        "mean": 19.352494295211297,
+        "sd": 0.9731358864236581,
+        "min": 17.90068887828893,
+        "max": 20.393147997012214
+      },
+      "rmst20_y": {
+        "n": 10,
+        "mean": 11.018652175870915,
+        "sd": 0.3131444462372549,
+        "min": 10.475953744073104,
+        "max": 11.33766010357513
+      },
+      "remaining_1": {
+        "n": 10,
+        "mean": 3580.0,
+        "sd": 68.25117011613956,
+        "min": 3492.0,
+        "max": 3741.0
+      },
+      "remaining_10": {
+        "n": 10,
+        "mean": 1798.4,
+        "sd": 108.66175858036615,
+        "min": 1614.0,
+        "max": 1926.0
+      },
+      "remaining_25": {
+        "n": 10,
+        "mean": 963.6,
+        "sd": 78.47462434868144,
+        "min": 846.0,
+        "max": 1053.0
+      },
+      "remaining_50": {
+        "n": 10,
+        "mean": 462.8,
+        "sd": 45.491879617258185,
+        "min": 389.0,
+        "max": 524.0
+      },
+      "remaining_100": {
+        "n": 10,
+        "mean": 168.7,
+        "sd": 23.884211428379956,
+        "min": 131.0,
+        "max": 203.0
+      }
+    }
+  }
+}

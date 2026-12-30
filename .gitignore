@@ -28,3 +28,8 @@ results/experiments/*/runs/
 
 # Local restricted-source GP catalogue and derived object-level data
 /data/local/
+/src/kessler_sim/_fast_drag.so
+/src/kessler_sim/_fast_drag.dll
+/results/nine/runs/
+/results/nine_corrected/
+/results/nine_before_parent_fix/

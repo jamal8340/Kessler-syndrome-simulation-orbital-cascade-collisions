@@ -73,8 +73,8 @@ class DragConfig:
             raise ValueError("drag altitude limits must satisfy 150 <= reentry < maximum <= 2000 km")
         if self.f107 is not None and not (np.isfinite(self.f107) and _F107[0] <= self.f107 <= _F107[-1]):
             raise ValueError("f107 must be within 70-250 sfu")
-        if self.solar_cycle is not None and self.solar_cycle not in SOLAR_CYCLES:
-            raise ValueError(f"solar_cycle must be one of {sorted(SOLAR_CYCLES)}")
+        if self.solar_cycle is not None and self.solar_cycle not in (*SOLAR_CYCLES, "observed"):
+            raise ValueError(f"solar_cycle must be observed or one of {sorted(SOLAR_CYCLES)}")
         if self.f107 is not None and self.solar_cycle is not None:
             raise ValueError("use either a constant f107 or the solar cycle, not both")
         if self.epoch_jd is not None and not np.isfinite(self.epoch_jd):
@@ -93,6 +93,21 @@ def solar_cycle_table():
     return years, {level: np.array(data[name], float) for level, name in SOLAR_CYCLES.items()}
 
 
+OBS_FILE = SOLAR_ACTIVITY_FILE.with_name("f107_obs.csv")
+
+
+@lru_cache(maxsize=1)
+def observed_table():
+    """Centred 81-day mean computed from historical OBS and INT dates, UTC, no padding."""
+    dates, values, flags = np.loadtxt(OBS_FILE, delimiter=",", skiprows=1, dtype=str).T
+    days = dates.astype("datetime64[D]").astype(int)
+    flux = values.astype(float)
+    if (len(days) < 81 or not np.isin(flags, ["OBS","INT"]).all() or np.any(np.diff(days) != 1) or
+            not np.all(np.isfinite(flux) & (flux > 0))):
+        raise ValueError("invalid historical solar table")
+    return days[40:-40] + 2440587.5, np.convolve(flux, np.ones(81)/81, mode="valid")
+
+
 def decimal_year(jd):
     return 2000.0 + (np.asarray(jd, float) - _J2000_YEAR_START_JD) / 365.25
 
@@ -107,6 +122,12 @@ def solar_flux(config: DragConfig, t=None):
         return config.f107
     if t is None or config.epoch_jd is None:
         raise ValueError("a solar-cycle atmosphere needs the simulation time and epoch_jd")
+    if config.solar_cycle == "observed":
+        jd, series = observed_table()
+        at = config.epoch_jd + np.asarray(t, float)/DAY
+        if not np.all(np.isfinite(at) & (at >= jd[0]) & (at <= jd[-1])):
+            raise ValueError("F10.7 outside observed interval (including midpoint look-ahead)")
+        return np.interp(at, jd, series)
     years, curves = solar_cycle_table()
     nominal = curves["nominal"]
     first = years[np.argmin(nominal[:np.argmax(nominal)])]        # minimum before the last maximum

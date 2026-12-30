@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaskady kolizji na orbicie Ziemi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#142c40;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}header{color:white;background:#0d2439;position:relative;overflow:hidden}main,.wrap{max-width:1220px;margin:auto;padding:28px 36px}header .wrap{padding-top:35px;padding-bottom:32px;position:relative}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.045em;line-height:1.13;margin:13px 0}h2{font-size:21px;letter-spacing:-.025em}header p{max-width:720px;color:#c5d5e0;font-size:16px}.cap{font:600 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.6px;color:#487086}header .cap{color:#74e9cf}.orbit{position:absolute;right:0;top:-40px;width:345px;opacity:.8}section{background:white;border:1px solid #dfe5eb;border-radius:13px;padding:22px;margin-bottom:18px}.tools,.split,.numbers,.row,.legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.tools{margin-bottom:20px;align-items:flex-end}.tools label{flex:1;min-width:215px}.tools label:first-child{border-top:3px solid #007b74;padding-top:8px}.tools label:nth-child(2){border-top:3px solid #ca5d24;padding-top:8px}select,button{background:white;border:1px solid #c8d3dd;border-radius:7px;padding:10px;font:inherit;color:inherit;cursor:pointer}select{width:100%;margin-top:5px}button:hover,select:hover{border-color:#0a696a}button.on{background:#18364f;color:white;border-color:#18364f}button:disabled{opacity:.55;cursor:default}.years{display:flex;gap:4px;margin-top:5px}.years button{min-width:43px}.numbers{gap:0;align-items:stretch;margin-bottom:20px}.number{flex:1;padding:0 20px;min-width:152px;border-right:1px solid #dfe5eb}.number:first-child{padding-left:0}.number:last-child{border:none}.number strong{font-size:30px;font-weight:650;letter-spacing:-1px;display:block;margin:4px 0}.note,small,.number span,.legend{color:#516779;font-size:13px}.row{justify-content:space-between}.row select{width:auto;max-width:100%;font-size:14px}.legend{gap:19px;margin:12px 0 2px}.legend i{display:inline-block;width:17px;height:4px;vertical-align:middle;margin-right:6px;border-radius:2px}.chart svg{width:100%;display:block;overflow:visible}.chart{margin:12px 0;position:relative}.tip{position:absolute;display:none;background:#0c2439;color:white;font-size:13px;padding:10px 13px;border-radius:8px;pointer-events:none;z-index:1}.split{align-items:stretch;gap:18px}.split>section{flex:1;min-width:0}table{border-collapse:collapse;width:100%;text-align:right;font-size:14px;white-space:nowrap;margin:14px 0}td,th{padding:9px 10px;border-bottom:1px solid #e3eaf0}td:first-child,th:first-child{text-align:left;padding-left:4px}th{font-weight:550;color:#526b80;font-size:12px}tr.chosen{background:#e5f6f2}tr.other{background:#fff1e9}.scroll{overflow:auto}#context{padding:12px 16px;border-left:3px solid #007b74;background:#eef8f7;margin-top:15px;font-size:14px}.chips{margin-top:14px;line-height:1.7}.foot{padding:0 2px 24px}details{margin-top:12px}summary{cursor:pointer;font-weight:600}li{margin:8px 0}a{color:#006d71}.sub{color:#007b74;font-size:14px;font-weight:650;margin-bottom:16px}#quality{background:#fff5da;padding:12px;margin:0 0 18px;font-size:14px;border-radius:8px}#quality:empty{display:none}
+@media(max-width:980px){.orbit{display:none}.split>section{flex-basis:100%}.number{padding:5px 10px}.number strong{font-size:24px}}
+@media(max-width:690px){main,.wrap{padding:18px 13px}section{padding:15px}.number{flex-basis:50%;padding:5px 4px;min-width:0}.number:nth-child(even){border:0}.number:first-child{padding-left:4px}.tools{gap:11px}.tools label{flex-basis:100%}.years button{flex:1}.row select{width:100%}.split{gap:0}.legend{gap:7px}.cap{font-size:10px}td,th{padding:8px}h2{font-size:19px}.chart{margin:12px 0}}
+</style></head>
+<body>
+<header><div class="wrap"><svg class="orbit" viewBox="0 0 350 280" fill="none" stroke="#468699"><g transform="rotate(-27 200 146)">
+<circle cx="200" cy="146" r="77" fill="#143a52"/><ellipse cx="200" cy="146" rx="77" ry="33"/><ellipse cx="200" cy="146" rx="35" ry="77"/><path d="M123 146h154M200 69v154"/><ellipse cx="200" cy="146" rx="156" ry="46" stroke="#6de5ce" stroke-width="1.6"/><ellipse cx="200" cy="146" rx="112" ry="105" stroke-dasharray="3 6"/><circle cx="61" cy="167" r="5" fill="#78f6df" stroke="none"/><circle cx="278" cy="70" r="6" fill="#ffa260" stroke="none"/></g></svg>
+<div class="cap" id="meta"></div><h1>Kaskady kolizji na orbicie Ziemi</h1>
+<p>Jak długo pozostają odłamki i kiedy uczestniczą w kolejnych zderzeniach? Porównaj przebiegi dla tej samej populacji początkowej.</p></div></header>
+<main><div class="tools">
+<label>Wariant A<select id="a"></select></label><label>Wariant B<select id="b"></select></label>
+<div>Horyzont w latach<div class="years" id="years"></div></div></div>
+<div id="quality"></div>
+<section><div class="sub" id="caption"></div><div class="numbers" id="stats"></div>
+<div class="row"><h2>Ewolucja populacji</h2><select id="metric" aria-label="Miara na wykresie"></select></div>
+<div class="legend" id="legend"></div>
+<div class="chart" id="line"></div>
+<p class="note">Linie pokazują średnie. Pasma obejmują wyniki od minimum do maksimum wśród przebiegów, które osiągnęły dany rok. To rozrzut symulacji, bez szacowania przedziału ufności.</p>
+<div id="context"></div><p class="note chips" id="matched"></p></section>
+<div class="split"><section><h2>Wysokość orbity w wariancie A</h2><p class="note" id="altSub"></p><div class="chart" id="bars"></div>
+<p class="note">Średnia liczba obiektów w pasmach po 50 km według półosi wielkiej pomniejszonej o średni promień Ziemi. Uwzględniono wszystkie śledzone rozmiary.</p></section>
+<section><h2>Pokolenia kolizji w wariancie A</h2><p class="note" id="eventSub"></p><div class="chart" id="dots"></div>
+<div class="legend"><span><i style="background:#68839a"></i>G1</span><span><i style="background:#ca5d24"></i>G2</span><span><i style="background:#8c48a8"></i>G3 i dalsze</span></div>
+<p class="note">Duże punkty oznaczają kolizje katastroficzne. G2+ oznacza udział produktu wcześniejszej kolizji, w tym pozostałości konstrukcyjnej.</p></section></div>
+<section><h2 id="tblTitle"></h2><p class="note">Średnie dla każdego wariantu. Wymuszone zderzenie na początku przebiegu jest wyłączone z liczników kolizji.</p>
+<div class="scroll"><table><thead><tr><th>Scenariusz</th><th>Próby</th><th>LEO ≥10 cm</th><th>Zakres</th><th>Zderzenia</th><th>G2+</th><th>Katastroficzne na LEO / rok</th><th>Masa łącznie [t]</th></tr></thead><tbody id="table"></tbody></table></div>
+<p class="note">W pracy J.-C. Liou <a href="https://ntrs.nasa.gov/citations/20140000478">NASA NTRS 20140000478</a> przytoczono prognozę jednej katastroficznej kolizji na LEO co 5–9 lat (0,11–0,20 rocznie). Różnice epoki i ruchu na orbicie ograniczają porównanie do rzędu wielkości.</p></section>
+<section id="frozen" hidden><h2>Jak bardzo wynik zależy od próbkowania?</h2>
+<p class="chips">W teście na niezmiennej populacji początkowej porównujemy te same chwile na orbitach. Tabela pokazuje oczekiwaną liczbę katastroficznych kolizji na LEO w przeliczeniu na rok. Pomija nowe obiekty, awarie i opór.</p>
+<div class="scroll"><table><thead><tr><th>Metoda</th><th>6 próbek / rok</th><th>12 próbek / rok</th><th>Próbka dzienna</th><th>Intensywność</th></tr></thead><tbody id="kernels"></tbody></table></div>
+<p class="note">Pierwsze trzy kolumny wykorzystują prawdopodobieństwo Poissona dla wskazanego kroku. Ostatnia pokazuje roczną intensywność przed przeliczeniem na prawdopodobieństwo. To kontrola numeryczna, odrębna od symulacji stulecia.</p></section>
+<section id="validation" hidden><h2>Jak model odtwarza dawne kolizje?</h2><p class="note">Próg 10 cm i historyczny strumień F10.7. Stosunek liczebności w 2026 i 2016 roku może uwzględniać zmiany kompletności katalogu.</p><div class="scroll"><table><thead><tr><th>Chmura</th><th>Katalog 2026</th><th>Model 2026</th><th>Katalog 2026 / 2016</th><th>Model 2026 / 2016</th></tr></thead><tbody id="hist"></tbody></table></div>
+<p class="note">Symulowane populacje zanikają wolniej. Porównanie uwzględnia wpisy DEB i pomija identyfikatory satelitów macierzystych. Rozbieżności ograniczają wiarygodność bezwzględnej liczby odłamków.</p></section>
+<section><h2>Co oznacza sygnał kaskady?</h2><p class="chips" id="signal"></p>
+<details><summary>Założenia i ograniczenia</summary><ul>
+<li>Wariant bazowy pozostawia obecny katalog bez nowych startów. Model końca misji dotyczy sterowalnych satelitów LEO. Pozostały czas misji jest jednostajny od zera do 7 lat. Prawdopodobieństwo skutecznego usunięcia sprawnego satelity wynosi 90%.</li>
+<li>Warianty ze startami dodają satelity przez 10 lat, po czym dopływ ustaje. Średnie roczne wartości przyjmują rok długości 365,25 dnia.</li>
+<li>Unikanie zmniejsza intensywność spotkań. Niepewność pozycji, skuteczność manewrów i fragmentacja ograniczają wnioski. Wyniki służą do porównywania założeń, a konkretne zderzenia są losowe.</li>
+<li>LEO obejmuje tutaj średnie wysokości do 2000 km. Dla zdarzeń używana jest wysokość zderzenia. Masa obejmuje wszystkie śledzone orbity. Liczebność ≥10 cm jest oceniana według średnicy zastępczej.</li>
+<li>Atmosfera korzysta z tabeli NRLMSIS 2.1 i powtarzanego cyklu po 2041 r. Zdarzenia historyczne korzystają z <a href="https://celestrak.org/SpaceData/SW-All.csv">danych CelesTrak</a>. Drobniejsze odłamki i eksplozje nie są w pełni reprezentowane.</li>
+</ul></details></section>
+<p class="note foot">Badanie scenariuszowe • Dane osadzone w pliku • Wszystkie wykresy działają bez połączenia z internetem</p></main>
+<script>
+const D=/*DATA*/;
+const $=id=>document.getElementById(id);
+const names={closed:"Bez startów · I-CUBE",cube:"Bez startów · CUBE",impact:"Zderzenie na 800 km",no_avoidance:"Bez unikania kolizji",avoid_50:"Unikanie 50%",avoid_90:"Unikanie 90%",avoid_99:"Unikanie 99%",avoid_999:"Unikanie 99,9%",blackout:"Awaria globalna",impact_500:"Zderzenie na 500 km",impact_1000:"Zderzenie na 1000 km",failures:"Awarie 5% rocznie",low_sun:"Niska aktywność Słońca",high_sun:"Wysoka aktywność Słońca",launches:"1 500 satelitów rocznie",growth:"3 000 satelitów rocznie",radius_15:"Promień I-CUBE 15 km"};
+const metrics={leo_10cm:"Obiekty ≥10 cm na LEO",generated:"Nowe odłamki od początku",drag_new:"Wejścia w atmosferę od startu",controlled:"Sterowalne satelity",alive:"Wszystkie obiekty",collisions:"Zderzenia od początku",catastrophic_leo:"Katastroficzne kolizje na LEO",g2plus:"Kolizje G2+",g3plus:"Kolizje G3+",alive_mass_kg:"Masa na orbicie [t]",fragments_alive:"Produkty kolizji na orbicie",failed:"Awarie",launched:"Wprowadzone satelity",disposed:"Udane deorbitacje",expected_collisions:"Suma prawdopodobieństw"};
+const cases=Object.keys(names).filter(k=>D.series[k]),colors=['#007b74','#ca5d24'];
+const maxYear=Math.max(...D.runs.map(r=>Math.floor(r.years))),years=[1,10,25,50,100].filter(y=>y<=maxYear);
+if(!years.length)years.push(1);
+let year=years.at(-1);
+for(const id of ['a','b'])for(const k of cases)$(id).add(new Option(names[k],k));
+$('b').value=cases.includes('impact')?'impact':cases.at(-1);
+for(const k in metrics)$('metric').add(new Option(metrics[k],k));
+$('meta').textContent='LEO   /   '+cases.length+' wariantów   /   '+D.runs.length+' symulacji';
+const fmt=(x,n=0)=>x==null?'—':x.toLocaleString('pl-PL',{minimumFractionDigits:n,maximumFractionDigits:n});
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+function vals(k,m,y=year){return Object.values(D.series[k]).filter(r=>r[y]).map(r=>r[y][D.keys.indexOf(m)]).filter(x=>x!=null).map(x=>m=='alive_mass_kg'?x/1000:x)}
+const mean=(k,m,y=year)=>avg(vals(k,m,y)), coverage=k=>vals(k,'alive').length+'/'+Object.keys(D.series[k]).length;
+function frame(id,xmax,ymax,xlabel,draw,step=5){
+ const div=$(id),w=Math.max(270,div.clientWidth),h=id=='line'?(w>680?288:232):224,L=54,B=h-34,R=w-13,T=13;
+ const X=x=>L+(R-L)*x/xmax,Y=y=>B-(B-T)*y/ymax;
+ let s='<svg role="img" aria-label="'+div.parentElement.querySelector('h2').textContent+'" viewBox="0 0 '+w+' '+h+'">';
+ for(let q=0;q<5;q++){let y=ymax*q/4;s+='<path stroke="#e0e7eb" d="M'+L+' '+Y(y)+'H'+R+'"/><text font-size="11" fill="#587085" x="'+(L-8)+'" y="'+(Y(y)+4)+'" text-anchor="end">'+fmt(y,ymax<8?1:0)+'</text>'}
+ for(let i=0;i<=step;i++)s+='<text x="'+X(xmax*i/step)+'" y="'+(B+19)+'" text-anchor="middle" fill="#587085" font-size="11">'+xlabel(i/step)+'</text>';
+ div.innerHTML=s+draw(X,Y,B)+'</svg><div class="tip"></div>';return {L,R,w,X};
+}
+function ceiling(v){let n=10**Math.floor(Math.log10(Math.max(1,v)));return Math.ceil(v/n*2)*n/2||1}
+function line(keys,m){
+ let data=keys.map(k=>Array.from({length:year+1},(_,i)=>vals(k,m,i)).filter(v=>v.length));
+ let top=ceiling(Math.max(...data.flat(2))*1.03);
+ let f=frame('line',year,top,x=>fmt(x*year), (X,Y)=>data.map((d,k)=>{
+ let path=fn=>d.map((v,i)=>X(i)+','+Y(fn(v)));
+ return '<polygon fill="'+colors[k]+'" opacity=".11" points="'+[...path(v=>Math.max(...v)),...path(v=>Math.min(...v)).reverse()].join(' ')+'"/><polyline stroke-linejoin="round" fill="none" stroke="'+colors[k]+'" stroke-width="2.6" points="'+path(avg).join(' ')+'"/>'}).join('')+'<line id="guide" stroke="#52758b" stroke-dasharray="4 4" visibility="hidden" y1="10" y2="86%"/>',year==1?1:5);
+ const tip=$('line').lastChild;
+ $('line').onpointermove=e=>{let i=Math.max(0,Math.min(year,Math.round((e.clientX-$('line').getBoundingClientRect().left-f.L)*year/(f.R-f.L))));
+ tip.style.display='block';tip.style.top='12px';tip.style.left=Math.max(0,Math.min(f.w-160,f.X(i)-68))+'px';
+ tip.innerHTML='Rok '+i+'<br>'+keys.map((k,j)=>(j?'B':'A')+'   '+fmt(avg(data[j][i]||[]),1)).join('<br>');
+ let g=$('guide');g.setAttribute('x1',f.X(i));g.setAttribute('x2',f.X(i));g.setAttribute('visibility','visible')};
+ $('line').onpointerleave=()=>{tip.style.display='none';$('guide').setAttribute('visibility','hidden')};
+}
+function draw(){
+ const a=$('a').value,b=$('b').value,m=$('metric').value,c=D.settings[a];
+ $('years').innerHTML=years.map(v=>'<button class="'+(v==year?'on':'')+'" aria-pressed="'+(v==year)+'" onclick="year='+v+';draw()">'+v+'</button>').join('');
+ $('caption').textContent='A   /   '+names[a]+'   ·   rok '+year+'   ·   próby '+coverage(a);
+ const cards=[['LEO ≥10 cm','leo_10cm',0],['Zderzenia','collisions',1],['Zderzenia G2+','g2plus',1],['Masa na orbicie [t]','alive_mass_kg',0]];
+ $('stats').innerHTML=cards.map(([label,metric,n])=>'<div class="number"><span>'+label+'</span><strong>'+fmt(mean(a,metric),n)+'</strong><span>B &nbsp; '+fmt(mean(b,metric),n)+'</span></div>').join('');
+ $('legend').innerHTML=[a,b].map((k,i)=>'<span><i style="background:'+colors[i]+'"></i>'+(i?'B':'A')+' &nbsp; '+names[k]+' · '+coverage(k)+'</span>').join('')+'<span>Oś pozioma w latach</span>';
+ $('quality').textContent=D.runs.some(r=>r.years<year)?'Część prób zakończyła się wcześniej. Średnie pomijają brakujące lata i mogą zaniżać skutki szybkiego wzrostu.':'';
+ line([a,b],m);
+ $('context').textContent='A   ·   '+(c.kernel=='cube'?'CUBE, bok '+fmt(Math.cbrt(4*Math.PI/3)*c.radius,2):'I-CUBE, promień '+c.radius)+' km   ·   '+c.ticks+' próbek/rok   ·   próg '+fmt(100*c.minimum,1)+' cm   ·   redukcja intensywności dla pary sterowalnej '+fmt(100*c.avoid_two,2)+'%, dla mieszanej '+fmt(100*c.avoid_one,1)+'%   ·   '+(c.blackout?'utrata kontroli na wszystkich orbitach w chwili początkowej':'awarie '+fmt(100*c.missions.annual_failure,0)+'% rocznie na LEO')+(c.impact?'   ·   wymuszone zderzenie 9 t i 1 t przy 10 km/s':'');
+ const common=Object.keys(D.series[a]).filter(id=>D.series[a][id][year] && D.series[b][id]?.[year]);
+ const dif=common.map(id=>(D.series[b][id][year][D.keys.indexOf(m)]-D.series[a][id][year][D.keys.indexOf(m)])/(m=="alive_mass_kg"?1000:1));
+ $('matched').textContent=common.length?'Różnica B − A dla tej samej grupy seedów ('+common.length+'). Średnia dla miary „'+metrics[m]+'” wynosi '+fmt(avg(dif),1)+', a zakres różnic od '+fmt(Math.min(...dif),1)+' do '+fmt(Math.max(...dif),1)+'. Po pierwszych rozbieżnych zdarzeniach przebiegi mogą mieć różne losowania.':'Brak wspólnych prób dla tego roku.';
+ const bins=Object.values(D.bins[a]).map(r=>r[year]).filter(Boolean);
+ $('altSub').textContent='Rok '+year+'   ·   wysokość w km';
+ if(!bins.length)$('bars').textContent='Brak pomiaru dla tego roku.';
+ else{
+ let heights=bins[0].map((_,i)=>avg(bins.map(b=>b[i])));
+ frame('bars',37,ceiling(Math.max(...heights)),x=>fmt(150+x*1850),(X,Y,B)=>heights.map((v,i)=>'<rect x="'+(X(i)+.5)+'" width="'+(X(1)-X(0)-1)+'" y="'+Y(v)+'" height="'+(B-Y(v))+'" fill="#117d78"><title>'+(150+50*i)+'–'+(200+50*i)+' km · '+fmt(v,1)+'</title></rect>').join(''),4);
+ }
+ let events=D.events.filter(e=>e[0]===a && e[2]<=year && e[3]>=0 && e[3]<=2000 && D.series[a][e[1]][year]);
+ $('eventSub').textContent='LEO   ·   '+events.length+' zdarzeń ze wszystkich dostępnych prób   ·   czas [lata] i wysokość [km]';
+ frame('dots',year,2000,x=>fmt(x*year),(X,Y)=>events.map(e=>'<circle cx="'+X(e[2])+'" cy="'+Y(e[3])+'" r="'+(e[5]?4:2.1)+'" fill="'+['','#68839a','#ca5d24','#8c48a8'][Math.min(3,e[4])]+'" opacity=".77"><title>Próba '+e[1]+' · rok '+fmt(e[2],2)+' · '+fmt(e[3])+' km · G'+e[4]+'</title></circle>').join(''),year==1?1:5);
+ $('tblTitle').textContent='Wszystkie scenariusze po '+year+(year==1?' roku':' latach');
+ $('table').innerHTML=cases.map(k=>{const v=vals(k,'leo_10cm'),range=v.length?fmt(Math.min(...v))+'–'+fmt(Math.max(...v)):'—';
+ return '<tr class="'+(k==a?'chosen':k==b?'other':'')+'">'+[names[k],coverage(k),fmt(avg(v)),range,fmt(mean(k,'collisions'),1),fmt(mean(k,'g2plus'),1),fmt(v.length?mean(k,'catastrophic_leo')/year:null,2),fmt(mean(k,'alive_mass_kg'))].map(x=>'<td>'+x+'</td>').join('')+'</tr>'}).join('');
+ const hits=D.runs.filter(r=>r.case==a && r.years>=year && r.signal_year!=null && r.signal_year<=year);
+ $('signal').textContent='Wariant A, rok '+year+' — '+hits.length+' z '+vals(a,'alive').length+' prób spełnia kryterium'+(hits.length?' (lata potwierdzenia w poszczególnych próbach: '+hits.map(r=>r.signal_year).join(', ')+')':'')+'. Szukamy dwóch kolejnych dekad po ustaniu startów ze wzrostem liczby obiektów ≥10 cm na LEO między końcami dekad. W pierwszej musi wystąpić katastroficzna kolizja G2+ na LEO, w drugiej G3+. To umowny sygnał do dalszego badania. Sam nie rozstrzyga, czy kaskada jest samopodtrzymująca.';
+}
+if(D.benchmark){
+ $('frozen').hidden=false;
+ $('kernels').innerHTML=Object.entries(D.benchmark).map(([k,v])=>'<tr><td>'+({cube:'CUBE · bok 32,24 km',closed:'I-CUBE · 20 km',radius_15:'I-CUBE · 15 km'})[k]+'</td>'+['cat_6','cat_12','cat_daily','catastrophic_LEO'].map(key=>'<td>'+fmt(v[key].mean,3)+'</td>').join('')+'</tr>').join('');
+}
+if(D.validation){
+ $('validation').hidden=false;
+ $('hist').innerHTML=Object.entries(D.validation).map(([k,v])=>'<tr>'+[{'24946':'Iridium 33','22675':'Cosmos 2251','25730':'Fengyun-1C'}[k],fmt(v[0]),fmt(v[1],1),fmt(v[2]*100,1)+'%',fmt(v[3]*100,1)+'%'].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+}
+for(const id of ['a','b','metric'])$(id).onchange=draw;
+window.addEventListener('resize',draw);draw();
+</script></body></html>

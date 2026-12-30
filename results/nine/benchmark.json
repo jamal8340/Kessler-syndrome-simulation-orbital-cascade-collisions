@@ -1,0 +1,227 @@
+{
+  "source": {
+    "catalogue_full.json": "0afb4a088c8db9c2125c20585628f6375e42077bb94e7511de63091156a68904",
+    "msfc_solar_activity_dec2026.csv": "db07a04b15474c38180e687c5de14141ee34b0bde6ca1daa9ad0d0eab672cf5f",
+    "catalogue_full_remnants.json": "4ac22fcec590babd94b61cc71d2f944bed34a3938fd508c67e2dff2832609b5a",
+    "fragmentation.py": "ed185fc33242fc6fe516123e7530bfda60c420482f4d308af9ab26918faa66e2",
+    "fast_drag.cpp": "f1a1b1e6b9d6782635c75fdf89c8a598f07bac8031994aa30393db9adc6e3d58",
+    "study.py": "a368231dc2ac9d178f46d19096f7c636928eec251d21a564496491677dedfbb2",
+    "measurements.py": "69ab00ba81961541c0eccf605cf5d87d55b1fca0cef7ad55a5ad45888550bb9e",
+    "scenario.py": "1b268533bc1ae237c65f8ec8915378833b17fc8473725542840bc39646fbce0e",
+    "catalogue.py": "efb68ecb70c94de7ff9b22623d014049d6d0173fde407306923d7f8e7b8d774d",
+    "missions.py": "a3d6a8c3c6c207e432a52e4f640dc0c008e3cc13646338b90244149c79b749b0",
+    "cascade.py": "436b8c1eaadc4cf6f17b6ac1dafe8b29bac600c0b93d9d0e659964d16343c733",
+    "engine.py": "b3526eaf774d1b142c6f6e7f134d0715a487a73602f149b892e9e47ac11cc909",
+    "state.py": "2f4c6d9fab773694418b4beac800b1286a5dfecbe1645b7f520d3145b9bbf61b",
+    "orbits.py": "4d8705df966ac884f69a8a5c6ec049cdd2ed79971f5b5e9c64b0d5c216786bb7",
+    "drag.py": "231a01570806031c182072539fd4f8a7b97569f7f82b2d1d58214c4b3be31aa4",
+    "fast_drag.py": "9254893f40bc50d725fc380c055143979ac641015fff97be5a93789f5fab4ed4",
+    "breakup.py": "6f5f9bff2679b51ed1e86c60f9f34d5458b259bc92ae550fea297c0c7c23fc9e",
+    "full_catalogue.py": "7de416eef6816cf7d2e5b1d45a116f13dddbf45a0ad1f09115844ab0949670c9",
+    "failures.py": "6c976a8f0fbda1dcdd3d80fb1862cc35377582034c5eebaf68c1107dbc219575",
+    "residual_remnants.py": "24ce2ed56db32e707ed3985ba64d26d90f2fb8b9ca5391113a03a79a62f0e8da",
+    "cascade_preview.py": "49ac6612ffcd5e1362ec7148abe6b2ac1f99deb5d743f794bb615d7d591b3bc6"
+  },
+  "comparison": {
+    "source": "https://ntrs.nasa.gov/citations/20140000478",
+    "definition": "Catastrophic collisions in LEO, different projected traffic and epoch",
+    "low_per_year": 0.1111111111111111,
+    "high_per_year": 0.2
+  },
+  "one_year": {
+    "years": 1,
+    "seed": 1,
+    "scenario": "closed",
+    "reference_seconds": 12.019223431001592,
+    "fast_seconds": 2.7901366949990916,
+    "live_ids_identical": true,
+    "collisions": 1,
+    "alive": 30831,
+    "reentries": 599,
+    "max_decay_error_s": 5.3979456424713135e-06,
+    "max_axis_error_km": 4.6829882194288075e-09,
+    "exposure_delta": 0.0
+  },
+  "frozen": {
+    "n": 32589,
+    "samples": 720,
+    "seed": 912,
+    "measure": "Annualized on fixed initial orbits. cat_6/12/daily use Poisson weights. SE describes scatter across stratified time samples, not calibration uncertainty.",
+    "kernels": {
+      "cube": {
+        "raw_all": {
+          "mean": 74.4201392751849,
+          "se": 0.46317126339619785
+        },
+        "after_avoidance_all": {
+          "mean": 0.4627357270252631,
+          "se": 0.010349864510181602
+        },
+        "catastrophic_LEO": {
+          "mean": 0.33289081029970485,
+          "se": 0.00851578680363617
+        },
+        "cat_passive_passive": {
+          "mean": 0.12046429767836102,
+          "se": 0.007572229463477129
+        },
+        "cat_mixed": {
+          "mean": 0.14030412181582075,
+          "se": 0.004243904253272281
+        },
+        "cat_controlled_controlled": {
+          "mean": 0.07212239080552307,
+          "se": 0.00046134891006417
+        },
+        "cat_6": {
+          "mean": 0.32825167471750605,
+          "se": 0.008147563901385912
+        },
+        "cat_12": {
+          "mean": 0.3305368791140371,
+          "se": 0.008325594649339022
+        },
+        "cat_daily": {
+          "mean": 0.33281234090833567,
+          "se": 0.008509331885203652
+        },
+        "raw_both_controlled": {
+          "mean": 72.58829717730289,
+          "se": 0.4616033809130219
+        },
+        "raw_controlled_same_family": {
+          "mean": 68.01748637674866,
+          "se": 0.45248688541750476
+        },
+        "raw_6": {
+          "mean": 63.51429955569666,
+          "se": 0.378614857609019
+        },
+        "raw_12": {
+          "mean": 68.59351206388067,
+          "se": 0.41712903622405706
+        },
+        "raw_daily": {
+          "mean": 74.21528346995518,
+          "se": 0.46150563534775113
+        }
+      },
+      "closed": {
+        "raw_all": {
+          "mean": 79.66359520545703,
+          "se": 0.47134387827252133
+        },
+        "after_avoidance_all": {
+          "mean": 0.4653232560672185,
+          "se": 0.010360892612460933
+        },
+        "catastrophic_LEO": {
+          "mean": 0.34112611673659515,
+          "se": 0.00861998520126551
+        },
+        "cat_passive_passive": {
+          "mean": 0.12767211448379065,
+          "se": 0.007807508086024573
+        },
+        "cat_mixed": {
+          "mean": 0.13616570429347144,
+          "se": 0.004181605368937011
+        },
+        "cat_controlled_controlled": {
+          "mean": 0.07728829795933306,
+          "se": 0.0004699300950632585
+        },
+        "cat_6": {
+          "mean": 0.33648055004026484,
+          "se": 0.008279644550066573
+        },
+        "cat_12": {
+          "mean": 0.33877229996863933,
+          "se": 0.008445406565514981
+        },
+        "cat_daily": {
+          "mean": 0.34104776768979794,
+          "se": 0.008614102750817905
+        },
+        "raw_both_controlled": {
+          "mean": 77.88075284549745,
+          "se": 0.47025311989975205
+        },
+        "raw_controlled_same_family": {
+          "mean": 73.37570277138619,
+          "se": 0.4675080257647698
+        },
+        "raw_6": {
+          "mean": 67.85755530894971,
+          "se": 0.38681440660031025
+        },
+        "raw_12": {
+          "mean": 73.35484491921896,
+          "se": 0.4255717822212922
+        },
+        "raw_daily": {
+          "mean": 79.44188165056964,
+          "se": 0.46971256380930376
+        }
+      },
+      "radius_15": {
+        "raw_all": {
+          "mean": 95.89816766399585,
+          "se": 0.8158820450396765
+        },
+        "after_avoidance_all": {
+          "mean": 0.47069232249363685,
+          "se": 0.015826627872426974
+        },
+        "catastrophic_LEO": {
+          "mean": 0.3579053566786007,
+          "se": 0.013644098219608358
+        },
+        "cat_passive_passive": {
+          "mean": 0.1276445125782286,
+          "se": 0.012041917262958798
+        },
+        "cat_mixed": {
+          "mean": 0.13692620691922125,
+          "se": 0.006641131794175253
+        },
+        "cat_controlled_controlled": {
+          "mean": 0.09333463718115075,
+          "se": 0.0008091914427436554
+        },
+        "cat_6": {
+          "mean": 0.34715109342214767,
+          "se": 0.012443108031041622
+        },
+        "cat_12": {
+          "mean": 0.3523574014935265,
+          "se": 0.013005941812601942
+        },
+        "cat_daily": {
+          "mean": 0.3577172417046362,
+          "se": 0.013621789119817028
+        },
+        "raw_both_controlled": {
+          "mean": 94.10265450234365,
+          "se": 0.8092842850386247
+        },
+        "raw_controlled_same_family": {
+          "mean": 89.69178394501581,
+          "se": 0.8029401091013844
+        },
+        "raw_6": {
+          "mean": 67.09815709439575,
+          "se": 0.5254178353804302
+        },
+        "raw_12": {
+          "mean": 79.25771691779747,
+          "se": 0.643644221510919
+        },
+        "raw_daily": {
+          "mean": 95.25919414460174,
+          "se": 0.8090601657128055
+        }
+      }
+    }
+  }
+}

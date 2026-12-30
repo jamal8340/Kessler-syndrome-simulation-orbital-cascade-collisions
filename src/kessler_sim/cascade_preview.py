@@ -45,7 +45,8 @@ def initial_impact(sim, *, altitude_km=800., mass_a_kg=9000., mass_b_kg=1000.,
     if len(ids)!=2:
         raise ValueError('no free synthetic object IDs')
     sim.table.add(ids, ['SYNTHETIC ROCKET BODY', 'SYNTHETIC PAYLOAD'], ['rocket_body','active'],
-                  [mass_a_kg,mass_b_kg], [radius_a_m,radius_b_m], el, t_ref=t)
+                  [mass_a_kg,mass_b_kg], [radius_a_m,radius_b_m], el, t_ref=t,
+                  am_parent_type=["RB", "SC"], maneuverable=[False, True])
     ev = sim.trigger_breakup(*ids, t, BreakupParams(seed=seed, l_min_m=l_min_m, max_fragments=max_fragments))
     sim.name = 'cascade_initial_impact'
     sim.description = 'Full catalogue plus two synthetic intersecting circular orbits; controlled initial collision.'

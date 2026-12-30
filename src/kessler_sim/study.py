@@ -1,0 +1,170 @@
+"""Replicated, resumable Kessler study. Each horizon is read from the same trajectory."""
+import argparse
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import asdict, dataclass, replace
+import gzip
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+
+from . import load_scenario, orbits
+from .measurements import Exposure
+from .failures import schedule_failures
+from .cascade import CubeConfig, YEAR, run_batch
+from .cascade_preview import initial_impact
+from .drag import DragConfig, SOLAR_ACTIVITY_FILE
+from .ensemble import parse_seeds
+from .full_catalogue import DEFAULT_FULL_CATALOGUE
+from .missions import Missions, schedule
+from .scenario import resolve
+
+
+@dataclass(frozen=True)
+class Case:
+    missions: Missions = Missions()
+    avoid_two: float = .999
+    avoid_one: float = .9
+    radius: float = 20.
+    kernel: str = 'sphere'
+    ticks: int = 6
+    solar: str = 'nominal'
+    minimum: float = .10
+    impact: bool = False
+    impact_km: float = 800.
+    blackout: bool = False
+
+
+CASES = {
+    'closed': Case(),
+    'cube': Case(kernel='cube'),
+    'impact': Case(impact=True),
+    'no_avoidance': Case(avoid_one=0., avoid_two=0.),
+    'avoid_50': Case(avoid_one=.50, avoid_two=.50),
+    'avoid_90': Case(avoid_one=.90, avoid_two=.90),
+    'avoid_99': Case(avoid_one=.99, avoid_two=.99),
+    'avoid_999': Case(avoid_one=.999, avoid_two=.999),
+    'blackout': Case(blackout=True, missions=Missions(annual_failure=1.)),
+    'impact_500': Case(impact=True, impact_km=500.),
+    'impact_1000': Case(impact=True, impact_km=1000.),
+    'failures': Case(missions=Missions(annual_failure=.05)),
+    'low_sun': Case(solar='low'),
+    'high_sun': Case(solar='high'),
+    'launches': Case(missions=Missions(launches=1500)),
+    'growth': Case(missions=Missions(launches=3000)),
+    'radius_15': Case(radius=15.),
+}
+START = 600.
+SCENARIO = 'catalogue_full_remnants'
+
+
+def prepare(case, seed, fast=False):
+    sim = load_scenario(SCENARIO)
+    # Disable secular extrapolation of one-day measured ndot for high, passive orbits too.
+    sim.table.elements.ndot[:] = 0.
+    sim.config = replace(sim.config, max_fragments=60000)
+    if case.impact:
+        initial_impact(sim, altitude_km=case.impact_km, t=START, seed=seed, l_min_m=case.minimum)
+    if case.blackout:
+        if case.missions.launches or case.missions.annual_failure != 1.:
+            raise ValueError('blackout requires 100% failure without launches')
+        schedule_failures(sim, 1., seed=seed, start_s=START)
+        sim.failure_config['scope'] = 'all controlled, all orbits at t0'
+        empty = np.array([], dtype=int)
+        schedule_info = empty, empty, empty.astype(float), empty
+    else:
+        schedule_info = schedule(sim, case.missions, seed, START)
+    sim.fast_forward = fast
+    sim.enable_drag(DragConfig(solar_cycle=case.solar), t=START)
+    cfg = CubeConfig(seed=seed, cube_km=float(np.cbrt(4*np.pi/3)*case.radius),
+                     encounter_radius_km=case.radius if case.kernel == 'sphere' else None,
+                     step_s=YEAR/case.ticks, probability='poisson', min_fragment_size_m=case.minimum,
+                     active_pair_avoidance=case.avoid_two, single_avoidance=case.avoid_one)
+    return sim, cfg, schedule_info
+
+
+def simulate(case, seed, years, fast=False):
+    sim, cfg, (new, disposed, ends, abandoned) = prepare(case, seed, fast)
+    observer = Exposure()
+    report = run_batch(sim, cfg, years*YEAR, start_s=START, record_every_days=365.25,
+                       progress_every_days=0, observer=observer)
+    observer.finish(sim, report)
+    tb = sim.table
+    generations = np.array([ev['generation'] for ev in report['initial_event_details']+report['events']])
+    for snap in report['history']:
+        t = snap['t']
+        alive = tb.alive_rows(t)
+        parents = tb.parent_event[alive]
+        gen = generations[parents[parents>=0]] if len(generations) else np.array([],dtype=int)
+        snap.update(launched=int(np.sum(tb.t_created[new]<=t)),
+                    disposed=int(np.sum((ends<=t) & (tb.t_destroyed[disposed]==ends))),
+                    retired_passive=int(np.sum((tb.t_retired[abandoned]<=t) &
+                                               (tb.t_retired[abandoned]<tb.t_destroyed[abandoned]))),
+                    alive_by_generation=np.bincount(gen.astype(int)).tolist())
+        if len(alive) != snap['alive'] or len(gen) != snap['fragments_alive']:
+            raise RuntimeError("population accounting failed")
+    report.update(case=asdict(case), scenario=SCENARIO, fast=fast,
+                  effective_min_fragment_size_m=case.minimum,
+                  effective_max_fragments=sim.config.max_fragments)
+    return sim, report
+
+
+def provenance():
+    root = Path(__file__).parent
+    files = [DEFAULT_FULL_CATALOGUE, SOLAR_ACTIVITY_FILE, resolve(SCENARIO),
+             root.parent/'collision_physics/fragmentation.py', root/'fast_drag.cpp']
+    files += [root/(name+'.py') for name in ('study','measurements','scenario','catalogue','missions','cascade','engine','state','orbits',
+              'drag','fast_drag','breakup','full_catalogue','failures','residual_remnants','cascade_preview')]
+    # Git for Windows may check out text files with CRLF. This does not
+    # change the model. The private catalogue is still hashed byte for byte.
+    return {f.name: hashlib.sha256(f.read_bytes() if f == DEFAULT_FULL_CATALOGUE
+                                  else f.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+            for f in files}
+
+
+def run_job(job):
+    name, seed, years, fast, out, hashes = job
+    path = out/'runs'/f'{name}-{seed}.json.gz'
+    meta = dict(case_name=name, seed=seed, years=years, fast=fast, case=asdict(CASES[name]),
+                sha256=hashes, numpy=np.__version__)
+    if path.exists():
+        with gzip.open(path,'rt',encoding='utf-8') as f:
+            report = json.load(f)
+        if report['study'] != meta:
+            raise ValueError(f'Incompatible cached file {path}, choose a new --out')
+    else:
+        _, report = simulate(CASES[name],seed,years,fast)
+        report['study'] = meta
+        temp = path.with_suffix('.tmp')
+        with gzip.open(temp,'wt',encoding='utf-8') as f:
+            json.dump(report,f,allow_nan=False)
+        temp.replace(path)
+    print(name,seed,report['status'],report['simulated_years'],report['final_alive'],
+          report['secondary_collisions'],round(report['elapsed_s'],1),flush=True)
+    return path
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--cases',nargs='+',choices=CASES,default=list(CASES))
+    p.add_argument('--seeds',type=parse_seeds,default='1-10')
+    p.add_argument('--years',type=int,default=100)
+    p.add_argument('--workers',type=int,default=1)
+    p.add_argument('--fast', action='store_true')
+    p.add_argument('--out',type=Path,default=Path('results/nine'))
+    args = p.parse_args()
+    if args.years < 1 or args.workers < 1 or len(set(args.cases)) != len(args.cases):
+        p.error('positive years/workers and distinct cases required')
+    hashes = provenance()
+    (args.out/'runs').mkdir(parents=True,exist_ok=True)
+    jobs = [(name,seed,args.years,args.fast,args.out,hashes)
+            for seed in args.seeds for name in args.cases]
+    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+        paths = list(pool.map(run_job,jobs))
+    from .study_report import write_report
+    write_report(sorted((args.out/'runs').glob('*.json.gz')),args.out)
+
+
+if __name__ == '__main__':
+    main()

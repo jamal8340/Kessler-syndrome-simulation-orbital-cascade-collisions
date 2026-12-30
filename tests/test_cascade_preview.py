@@ -129,3 +129,20 @@ def test_sampled_event_replay_and_origin():
         finally:
             await server.close()
     asyncio.run(run())
+
+
+@pytest.mark.parametrize('altitude',[500,800,1000])
+@pytest.mark.parametrize('seed',[1,2])
+def test_parental_synthetic_impact_uses_both_physical_classes(altitude,seed):
+    from kessler_sim.breakup import BreakupConfig
+    s=Simulation(config=BreakupConfig(am_model='parental',track_residual_remnants=True,
+                                     max_fragments=60000))
+    ev=initial_impact(s,altitude_km=altitude,seed=seed,l_min_m=.1)
+    assert ev.delta_v_diagnostics['am_parent_types']==['RB','SC']
+    assert ev.delta_v_diagnostics['am_model_effective']=='parental'
+    assert not s.table.maneuverable[s.table.row(ev.id_a)]
+    for parent in (ev.id_a,ev.id_b):
+        assert np.count_nonzero(ev.fragment_origin_ids==parent)>10
+    assert ev.tracked_mass_kg+ev.lost_mass_kg+ev.untracked_mass_kg==pytest.approx(10000.)
+    assert ev.cm_energy_after_j<=ev.cm_energy_before_j*(1+1e-8)
+    assert ev.cm_momentum_error_kg_kms<1e-6

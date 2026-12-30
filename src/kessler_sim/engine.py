@@ -60,6 +60,7 @@ class Simulation:
         self.events: list[BreakupEvent] = []
         self.drag_config: drag.DragConfig | None = None
         self.failure_config: dict | None = None   # failures.schedule_failures
+        self.fast_forward = False  # study only, does not retain historical segments
         self.drag_start: float | None = None
         self.drag_time: float | None = None
         self.reentries: dict[int, float] = {}  # drag re-entries only, not immediate breakup losses
@@ -205,7 +206,7 @@ class Simulation:
         if not np.isfinite(t) or t < self.drag_time:
             raise ValueError("drag time must advance monotonically; truncate history first")
         tb = self.table
-        before = set(self.reentries)
+        before = len(self.reentries)
         threshold = orbits.R_MEAN + cfg.reentry_altitude_km
         rows = np.flatnonzero((tb.t_created <= t) & (tb.t_destroyed > self.drag_time))
         # Include scheduled births inside this interval, and new collision fragments.
@@ -227,7 +228,7 @@ class Simulation:
             if maintained.any():
                 kept = born[maintained]
                 tb.orbit_history.append(tb.ids, kept, drag.maintained_segments(
-                    el.take(maintained), start, end=tb.t_failure[kept]))
+                    el.take(maintained), start, end=np.minimum(tb.t_failure[kept], tb.t_retired[kept])))
             use = ~reentry & ~maintained & (peri <= orbits.R_MEAN + cfg.max_perigee_altitude_km)
             if use.any():
                 selected = born[use]
@@ -242,6 +243,10 @@ class Simulation:
             latest = tb.orbit_history.latest
             due = rows[(latest[rows, drag.END] <= t) & (tb.t_destroyed[rows] > self.drag_time)]
             if not len(due):
+                break
+            if self.fast_forward:
+                from .fast_drag import advance
+                advance(self, due, t)
                 break
             ends = latest[due, drag.END].copy()
             el = drag.segment_elements(latest[due], ends)
@@ -262,7 +267,9 @@ class Simulation:
                     segments = drag.plan_segments(el.take(~high), ends[~high], am, cfg)
                     tb.orbit_history.append(tb.ids, selected, segments)
         self.drag_time = t
-        return sorted(((oid, time) for oid, time in self.reentries.items() if oid not in before),
+        from itertools import islice
+        added = list(islice(reversed(self.reentries), len(self.reentries) - before))
+        return sorted(((oid, self.reentries[oid]) for oid in added),
                       key=lambda item: (item[1], item[0]))
 
     # -- events ------------------------------------------------------------------
@@ -273,6 +280,8 @@ class Simulation:
         if not np.isfinite(t):
             raise ValueError("history time must be finite")
         if self.drag_time is not None and t < self.drag_time:
+            if self.fast_forward:
+                raise ValueError("forward-only study cannot rewind")
             self.table.orbit_history.truncate_after(self.table.ids, t)
             for oid, time in list(self.reentries.items()):
                 if time > t:

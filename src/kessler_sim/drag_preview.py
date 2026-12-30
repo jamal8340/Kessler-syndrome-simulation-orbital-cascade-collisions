@@ -92,7 +92,7 @@ class DragPreviewServer(SimulationServer):
             info["initial_perigee_alt_km"] = perigee
             # Station keeping lasts until the satellite fails (failures.py), then drag acts.
             maintained = (sim.drag_config.stationkeeping and bool(sim.table.controlled(start, [row])[0])
-                          and t < sim.table.t_failure[row])
+                          and bool(sim.table.controlled(t, [row])[0]))
             info["drag_mode"] = ("stationkeeping" if maintained else "passive"
                                  if perigee <= sim.drag_config.max_perigee_altitude_km else "outside_model")
         else:

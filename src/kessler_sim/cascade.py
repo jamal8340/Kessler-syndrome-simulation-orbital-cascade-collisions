@@ -33,12 +33,27 @@ class CubeConfig:
     min_fragment_size_m: float | None = None
     max_fragments: int | None = None
     active_pair_avoidance: float = 0.  # sensitivity only, not calibrated
+    # None preserves the original Cube method. Explicit radius selects I-CUBE.
+    encounter_radius_km: float | None = None
+    # Experimental bound for deviations from the frozen mean ellipses, for
+    # controlled-controlled pairs only. None disables the geometric screen.
+    controlled_geometry_margin_km: float | None = None
+    single_avoidance: float = 0.  # exactly one controlled object
 
     def __post_init__(self):
+        if not np.isfinite(self.single_avoidance) or not 0 <= self.single_avoidance <= 1:
+            raise ValueError("single avoidance must be in [0, 1]")
         if not np.isfinite(self.active_pair_avoidance) or not 0 <= self.active_pair_avoidance <= 1:
             raise ValueError("active pair avoidance must be in [0, 1]")
         if any(not np.isfinite(x) or x <= 0 for x in (self.cube_km, self.step_s)):
             raise ValueError('cube size and step must be finite and positive')
+        if self.encounter_radius_km is not None and (not np.isfinite(self.encounter_radius_km) or self.encounter_radius_km <= 0):
+            raise ValueError('encounter radius must be finite and positive')
+        if self.controlled_geometry_margin_km is not None:
+            if self.encounter_radius_km is None:
+                raise ValueError('geometry screening requires an explicit encounter radius')
+            if not np.isfinite(self.controlled_geometry_margin_km) or self.controlled_geometry_margin_km < 0:
+                raise ValueError('controlled geometry margin must be finite and nonnegative')
         if not isinstance(self.seed, (int, np.integer)) or self.seed < 0:
             raise ValueError('seed must be a nonnegative integer')
         if self.sampling not in ('random', 'endpoint') or self.grid not in ('random', 'fixed') or self.probability not in ('linear', 'poisson'):
@@ -82,10 +97,153 @@ class CubeSample:
     drawn_count: int = 0
     sibling_excluded_count: int = 0
     pair_intensities: tuple[float, ...] = ()
+    geometry_excluded_count: int = 0
+
+
+def sphere_pairs(ids, positions_km, radius_km):
+    """All unordered pairs within a sphere, in stable object-ID order.
+
+    Exact Euclidean query, including neighbouring cells and duplicate positions.
+    A KD tree avoids an all-pairs distance matrix. No arbitrary grid enters
+    the collision kernel. Caller validates unique IDs and finite states.
+    """
+    from scipy.spatial import cKDTree
+
+    order = np.argsort(ids, kind='stable')
+    pairs = cKDTree(np.asarray(positions_km, float)[order]).query_pairs(
+        radius_km, eps=0., output_type='ndarray')
+    if len(pairs):
+        pairs = pairs[np.lexsort((pairs[:, 1], pairs[:, 0]))]
+    return order[pairs[:, 0]], order[pairs[:, 1]]
+
+
+def sphere_intensity(v_rel_kms, radius_a_m, radius_b_m, dt_s, encounter_radius_km):
+    """I-CUBE exposure using sphere volume, not the bounding cube volume."""
+    radius = np.asarray(encounter_radius_km, float)
+    if not np.isfinite(radius).all() or (radius <= 0).any():
+        raise ValueError('invalid encounter radius')
+    return collision_intensity(v_rel_kms, radius_a_m, radius_b_m, dt_s,
+                               np.cbrt(4. * np.pi / 3.) * radius)
+
+
+def controlled_radial_exclusion(i, j, active, rp, ra, radii_m, margin_km):
+    """Sufficient non-overlap condition for frozen nominal Kepler ellipses.
+
+    The margin is a bound on *relative* radial deviations, not measured TLE
+    uncertainty. Never apply this optional approximation to uncontrolled pairs.
+    """
+    gap = np.maximum(rp[i] - ra[j], rp[j] - ra[i])
+    hard_body = (radii_m[i] + radii_m[j]) / 1000.
+    return active[i] & active[j] & (gap > hard_body + margin_km)
+
+
+def controlled_geometry_exclusion(i, j, active, r, v, rp, ra, radii_m, margin_km):
+    """Conservative separation bound for two frozen nominal Kepler ellipses.
+
+    If points on the two orbital planes can approach within D, each point
+    must lie within asin(D / (rp * sin(I))) of a mutual node. Bound the
+    radial intervals in both node neighbourhoods, and check opposite nodes
+    using their projections along the node line. Degenerate/co-planar cases
+    fall back to the radial-range bound. D includes hard-body radius and an
+    *assumed bound on relative 3D position deviations*, not a covariance.
+    No filtering of a pair involving an uncontrolled object.
+    """
+    # A small numerical guard makes exclusion conservative at equality.
+    margin = margin_km + 1e-6
+    excluded = controlled_radial_exclusion(i,j,active,rp,ra,radii_m,margin)
+    selected = np.flatnonzero(active[i] & active[j] & ~excluded)
+    if not len(selected):
+        return excluded
+    a,b = i[selected],j[selected]
+    h1,h2 = np.cross(r[a],v[a]),np.cross(r[b],v[b])
+    hmag1,hmag2 = np.linalg.norm(h1,axis=1),np.linalg.norm(h2,axis=1)
+    rmag1,rmag2 = np.linalg.norm(r[a],axis=1),np.linalg.norm(r[b],axis=1)
+    good = (hmag1>0)&(hmag2>0)&(rmag1>0)&(rmag2>0)
+    n1 = h1/np.where(good,hmag1,1.)[:,None]
+    n2 = h2/np.where(good,hmag2,1.)[:,None]
+    e1 = np.cross(v[a],h1)/orbits.MU-r[a]/np.where(good,rmag1,1.)[:,None]
+    e2 = np.cross(v[b],h2)/orbits.MU-r[b]/np.where(good,rmag2,1.)[:,None]
+    p1,p2 = hmag1**2/orbits.MU,hmag2**2/orbits.MU
+    em1,em2 = np.linalg.norm(e1,axis=1),np.linalg.norm(e2,axis=1)
+    # Standalone callers can supply arbitrary states. Do not extrapolate a
+    # node bound unless their supplied radial ranges agree with these conics.
+    good &= (em1<1.)&(em2<1.)
+    good &= np.isclose(p1,rp[a]*(1.+em1),rtol=1e-9,atol=1e-6)
+    good &= np.isclose(p2,rp[b]*(1.+em2),rtol=1e-9,atol=1e-6)
+    good &= np.isclose(p1,ra[a]*(1.-em1),rtol=1e-9,atol=1e-6)
+    good &= np.isclose(p2,ra[b]*(1.-em2),rtol=1e-9,atol=1e-6)
+    line = np.cross(n1,n2)
+    sin_i = np.linalg.norm(line,axis=1)
+    good &= sin_i>1e-8
+    unit = line/np.where(good,sin_i,1.)[:,None]
+    distance = (radii_m[a]+radii_m[b])/1000.+margin
+    q1 = distance/(rp[a]*np.where(good,sin_i,1.))
+    q2 = distance/(rp[b]*np.where(good,sin_i,1.))
+    good &= (q1<1.)&(q2<1.)
+    q1,q2 = np.minimum(q1,1.),np.minimum(q2,1.)
+    c1,c2 = np.sqrt(1.-q1*q1),np.sqrt(1.-q2*q2)
+    good &= rp[a]*c1+rp[b]*c2>distance  # opposite nodes cannot meet
+    def intervals(e,n,p,q,c):
+        dot = np.einsum('ij,ij->i',e,unit)
+        tang = np.einsum('ij,ij->i',e,np.cross(n,unit))
+        variation = np.abs(dot)*(1.-c)+np.abs(tang)*q
+        # When a denominator bound is nonpositive, decline to screen.
+        out=[]
+        for sign in (-1.,1.):
+            lo,hi = 1.+sign*dot-variation,1.+sign*dot+variation
+            valid = (lo>0.)&(hi>0.)
+            out.append((p/np.where(valid,hi,1.),p/np.where(valid,lo,1.),valid))
+        return out
+    for (lo1,hi1,ok1),(lo2,hi2,ok2) in zip(intervals(e1,n1,p1,q1,c1),intervals(e2,n2,p2,q2,c2)):
+        good &= ok1&ok2&(np.maximum(lo1-hi2,lo2-hi1)>distance)
+    excluded[selected[good]]=True
+    return excluded
+
+
+def _sample_sphere(ids, r, v, radii, parents, ages, active, cfg, rng, dt, radial_ranges_km, finder=sphere_pairs):
+    i, j = finder(ids, r, cfg.encounter_radius_km)
+    excluded = geometry_excluded = 0
+    if cfg.exclude_siblings:
+        young = ages < cfg.sibling_cooldown_s
+        skip = (parents[i] >= 0) & (parents[i] == parents[j]) & (young[i] | young[j])
+        excluded = int(skip.sum())
+        i, j = i[~skip], j[~skip]
+    if cfg.controlled_geometry_margin_km is not None:
+        if radial_ranges_km is None:
+            raise ValueError('geometry screening requires perigee/apogee radii')
+        ranges = np.asarray(radial_ranges_km, float)
+        if (ranges.shape != (len(ids), 2) or not np.isfinite(ranges).all()
+                or (ranges[:, 0] <= 0).any() or (ranges[:, 1] < ranges[:, 0]).any()):
+            raise ValueError('invalid radial ranges')
+        skip = controlled_geometry_exclusion(i, j, active, r, v, ranges[:, 0], ranges[:, 1],
+                                             radii, cfg.controlled_geometry_margin_km)
+        geometry_excluded = int(skip.sum())
+        i, j = i[~skip], j[~skip]
+    lam = sphere_intensity(np.linalg.norm(v[i] - v[j], axis=1), radii[i], radii[j],
+                           dt, cfg.encounter_radius_km)
+    return _draw(ids, i, j, lam, active, cfg, rng, excluded, geometry_excluded)
+
+
+def _draw(ids, i, j, lam, active, cfg, rng, excluded, geometry_excluded=0):
+    lam *= np.where(active[i] & active[j], 1. - cfg.active_pair_avoidance, 1.)
+    lam *= np.where(active[i] ^ active[j], 1. - cfg.single_avoidance, 1.)
+    p = np.minimum(1., lam) if cfg.probability == 'linear' else -np.expm1(-lam)
+    draw = np.flatnonzero(rng.random(len(p)) < p)
+    chosen, chosen_intensities, used = [], [], set()
+    for k in rng.permutation(draw):
+        a, b = int(ids[i[k]]), int(ids[j[k]])
+        if a not in used and b not in used:
+            chosen.append((a, b))
+            chosen_intensities.append(float(lam[k]))
+            used.update((a, b))
+    return CubeSample(np.asarray(chosen, dtype=np.int64).reshape(-1, 2), len(p),
+                      float(p.sum()), int(np.count_nonzero(lam >= 1.)),
+                      float(lam.sum()), len(draw), excluded, tuple(chosen_intensities),
+                      geometry_excluded)
 
 
 def sample_pairs(ids, positions_km, velocities_kms, radii_m, parent_events, config, rng, *,
-                 dt_s=None, ages_s=None, grid_offset_km=None, intact_active=None):
+                 dt_s=None, ages_s=None, grid_offset_km=None, intact_active=None, radial_ranges_km=None, finder=sphere_pairs):
     """One draw per unordered eligible pair. Ages are measured at the sample time.
 
     A shared parent_event is excluded only while either sibling is younger than
@@ -101,14 +259,18 @@ def sample_pairs(ids, positions_km, velocities_kms, radii_m, parent_events, conf
     active = np.zeros(n, dtype=bool) if intact_active is None else np.asarray(intact_active, bool)
     if active.shape != (n,):
         raise ValueError("invalid intact_active shape")
-    if config.active_pair_avoidance and intact_active is None:
-        raise ValueError("avoidance sensitivity requires intact-active flags")
+    if (config.single_avoidance or config.active_pair_avoidance or config.controlled_geometry_margin_km is not None) and intact_active is None:
+        raise ValueError("avoidance or geometry screening requires intact-active flags")
     if ids.shape != (n,) or r.shape != (n, 3) or v.shape != (n, 3) or radii.shape != (n,) or parents.shape != (n,) or ages.shape != (n,):
         raise ValueError('invalid sample shapes')
     if len(np.unique(ids)) != n or not np.isfinite(r).all() or not np.isfinite(v).all() or not np.isfinite(radii).all() or (radii < 0).any() or np.isnan(ages).any() or (ages < 0).any():
         raise ValueError('invalid sample values')
     if not np.isfinite(dt) or not 0 < dt <= config.step_s:
         raise ValueError('invalid sample interval')
+    if config.encounter_radius_km is not None:
+        # I-CUBE does not consume grid randomness and does not use cube_km.
+        return _sample_sphere(ids, r, v, radii, parents, ages, active, config, rng,
+                              dt, radial_ranges_km, finder)
     if grid_offset_km is None:
         grid_offset_km = rng.uniform(0., config.cube_km, 3) if config.grid == 'random' else np.zeros(3)
     offset = np.asarray(grid_offset_km, float)
@@ -121,6 +283,24 @@ def sample_pairs(ids, positions_km, velocities_kms, radii_m, parent_events, conf
     order = np.lexsort((ids, cells[:, 2], cells[:, 1], cells[:, 0]))
     ordered = cells[order]
     bounds = np.r_[0, np.flatnonzero(np.any(ordered[1:] != ordered[:-1], axis=1)) + 1, n]
+    # Vectorise small cells without changing the order of pairs or random draws.
+    # Retain the streaming path for dense cells (e.g. a newborn cloud).
+    sizes = np.diff(bounds)
+    if sizes.max(initial=0) <= 32:
+        left = np.flatnonzero(np.all(ordered[1:] == ordered[:-1], axis=1))
+        lengths = bounds[np.searchsorted(bounds, left, side='right')] - left - 1
+        starts = np.cumsum(lengths) - lengths
+        a = np.repeat(left, lengths)
+        b = a + 1 + np.arange(len(a)) - np.repeat(starts, lengths)
+        i, j = order[a], order[b]
+        excluded = 0
+        if config.exclude_siblings:
+            skip = ((parents[i] >= 0) & (parents[i] == parents[j]) &
+                    (np.minimum(ages[i], ages[j]) < config.sibling_cooldown_s))
+            excluded = int(skip.sum())
+            i, j = i[~skip], j[~skip]
+        lam = collision_intensity(np.linalg.norm(v[j]-v[i], axis=1), radii[i], radii[j], dt, config.cube_km)
+        return _draw(ids, i, j, lam, active, config, rng, excluded)
     hits = []
     count = saturated = excluded = 0
     expected = intensity = 0.
@@ -141,6 +321,8 @@ def sample_pairs(ids, positions_km, velocities_kms, radii_m, parent_events, conf
             lam = collision_intensity(np.linalg.norm(v[j]-v[i], axis=1), radii[i], radii[j], dt, config.cube_km)
             if config.active_pair_avoidance and active[i]:
                 lam = lam * np.where(active[j], 1.-config.active_pair_avoidance, 1.)
+            if config.single_avoidance:
+                lam = lam * np.where(active[i] ^ active[j], 1.-config.single_avoidance, 1.)
             p = np.minimum(1., lam) if config.probability == 'linear' else -np.expm1(-lam)
             count += len(j)
             expected += float(p.sum())
@@ -170,6 +352,7 @@ class CascadeSampler:
         self.sim, self.config, self.time = sim, config, start
         streams = np.random.SeedSequence(config.seed).spawn(4)
         self.time_rng, self.grid_rng, self.rng, self.breakup_rng = [np.random.default_rng(s) for s in streams]
+        self.observer = None
         self.last_sample_time = None
         if sim.drag_time is not None:
             sim.advance_drag(start)
@@ -198,11 +381,22 @@ class CascadeSampler:
         rows = tb.alive_rows(at)
         if cfg.sampling == 'endpoint':
             rows = rows[tb.t_created[rows] <= self.time]
-        r, v = tb.states(at, rows)
+        radial_ranges = None
+        if cfg.controlled_geometry_margin_km is not None:
+            el = tb.elements_at(at, rows)
+            r, v = orbits.elements_to_state(el, 0.)
+            radial_ranges = np.column_stack((orbits.perigee_radius(el), orbits.apogee_radius(el)))
+        else:
+            r, v = tb.states(at, rows)
+        if self.observer is not None:
+            self.observer(at, dt, r)
         offset = self.grid_rng.uniform(0., cfg.cube_km, 3) if cfg.grid == 'random' else np.zeros(3)
+        finder = sphere_pairs
+        if sim.fast_forward:
+            from .fast_drag import sphere_pairs as finder
         sample = sample_pairs(tb.ids[rows], r, v, tb.radius_m[rows], tb.parent_event[rows], cfg, self.rng,
                               dt_s=dt, ages_s=at-tb.t_created[rows], grid_offset_km=offset,
-                              intact_active=tb.controlled(at, rows))
+                              intact_active=tb.controlled(at, rows), radial_ranges_km=radial_ranges, finder=finder)
         events = []
         for a, b in sample.pairs:
             seed = int(self.breakup_rng.integers(0, 2**32, dtype=np.uint64))
@@ -215,7 +409,7 @@ class CascadeSampler:
 
 
 def run_batch(sim, cfg, duration, *, start_s=0., max_objects=100_000, max_catalogue=250_000,
-              progress_every_days=30., record_every_days=30., progress=None):
+              progress_every_days=30., record_every_days=30., progress=None, observer=None):
     """Run and return JSON-compatible statistics; limits are checked after each tick.
 
     This is a report, not a serialized simulation/replay. Limit stops preserve
@@ -229,9 +423,10 @@ def run_batch(sim, cfg, duration, *, start_s=0., max_objects=100_000, max_catalo
     if not np.isfinite(progress_every_days) or progress_every_days < 0 or not np.isfinite(record_every_days) or record_every_days <= 0:
         raise ValueError('invalid reporting interval')
     sampler = CascadeSampler(sim, cfg, start_s=start_s)
+    sampler.observer = observer
     initial_events = len(sim.events)
     began = perf_counter()
-    count = saturated = ticks = drawn = excluded = conflicts = 0
+    count = saturated = ticks = drawn = excluded = conflicts = geometry_excluded = 0
     expected = intensity = 0.
     end = start_s + duration
     initial_alive = len(sim.table.alive_rows(start_s))
@@ -245,11 +440,16 @@ def run_batch(sim, cfg, duration, *, start_s=0., max_objects=100_000, max_catalo
     def snapshot():
         tb, t = sim.table, sampler.time
         rows = tb.alive_rows(t)
-        categories, counts = np.unique(tb.category[rows], return_counts=True)
+        from collections import Counter
+        categories = Counter(tb.category[rows])
         mean_alt = tb.elements_at(t, rows).a - orbits.R_MEAN
         fragment = tb.parent_event[rows] >= 0
         return dict(t=t, days=(t-start_s)/DAY, alive=len(rows),
-                    catalogue_rows=len(tb), by_category={str(k): int(v) for k,v in zip(categories,counts)},
+                    catalogue_rows=len(tb), by_category=dict(categories),
+                    expected_collisions=expected, expected_intensity=intensity, saturated_pairs=saturated,
+                    fragments_alive=int(fragment.sum()),
+                    leo_alive=int(np.count_nonzero(mean_alt <= 2000.)),
+                    leo_10cm=int(np.count_nonzero((mean_alt <= 2000.) & (tb.radius_m[rows] >= .05))),
                     alive_mass_kg=float(tb.mass_kg[rows].sum()),
                     # characteristic size Lc = 2 * radius (fragments: NASA SBM Lc)
                     alive_10cm=int(np.count_nonzero(2. * tb.radius_m[rows] >= 0.1)),
@@ -284,10 +484,14 @@ def run_batch(sim, cfg, duration, *, start_s=0., max_objects=100_000, max_catalo
         saturated += sample.saturated_count
         drawn += sample.drawn_count
         excluded += sample.sibling_excluded_count
+        geometry_excluded += sample.geometry_excluded_count
         conflicts += sample.drawn_count-len(hits)
         for ev, pair_lam in zip(hits, sample.pair_intensities):
             summary = ev.summary()
             summary['origin'] = 'statistical_cube'
+            pair_rows = [sim.table.row(oid) for oid in (ev.id_a,ev.id_b)]
+            summary['controlled_count'] = int(sim.table.controlled(ev.t, pair_rows).sum())
+            summary['encounter_kernel'] = 'sphere' if cfg.encounter_radius_km is not None else 'cube'
             summary['cube_intensity'] = pair_lam
             summary['cube_probability'] = float(min(1., pair_lam) if cfg.probability == 'linear' else -np.expm1(-pair_lam))
             events.append(summary)
@@ -319,6 +523,8 @@ def run_batch(sim, cfg, duration, *, start_s=0., max_objects=100_000, max_catalo
                 secondary_collisions=len(events), drag_reentries=len(sim.reentries), candidate_pairs=count,
                 expected_collisions=expected, expected_intensity=intensity, saturated_pairs=saturated,
                 drawn_collisions=drawn, conflict_rejections=conflicts, sibling_excluded_pairs=excluded,
+                geometry_excluded_pairs=geometry_excluded,
+                encounter_kernel='sphere' if cfg.encounter_radius_km is not None else 'cube',
                 elapsed_s=perf_counter()-began, history=history, events=events)
     from .cascade_preview import annotate_report
     return annotate_report(sim, report)
@@ -334,7 +540,9 @@ def build_parser():
     parser.add_argument('--scenario', default='catalogue')
     parser.add_argument('--years', type=float, default=1.)
     parser.add_argument('--step-s', type=float, default=DAY)
-    parser.add_argument('--cube-km', type=float, default=10.)
+    parser.add_argument('--cube-km', type=float, default=10., help='legacy Cube cell width; ignored with --encounter-radius-km')
+    parser.add_argument('--encounter-radius-km', type=float, default=None, help='experimental I-CUBE sphere radius; no grid dependence, physical smoothing scale remains uncalibrated')
+    parser.add_argument('--controlled-geometry-margin-km', type=float, default=None, help='experimental frozen-ellipse radial/node screen for controlled pairs; assumed relative position bound in km; omitted = disabled')
     parser.add_argument('--seed', type=int, default=1)
     parser.add_argument('--sampling', choices=['random','endpoint'], default='random')
     parser.add_argument('--grid', choices=['random','fixed'], default='random')
@@ -354,6 +562,7 @@ def build_parser():
     parser.add_argument('--record-every-days', type=float, default=30., help='minimum requested history cadence (at tick boundaries)')
     parser.add_argument('--output', type=Path, help='save report JSON (not a replay archive)')
     parser.add_argument('--active-pair-avoidance', type=float, default=DEFAULT_ACTIVE_PAIR_AVOIDANCE, help='experimental hazard reduction for two controlled satellites, 0..1; not calibrated')
+    parser.add_argument('--single-avoidance', type=float, default=0., help='hazard reduction with exactly one controlled body, 0..1')
     parser.add_argument('--initial-impact', action='store_true', help='add controlled synthetic collision to fresh catalogue')
     parser.add_argument('--impact-altitude-km', type=float, default=800.)
     parser.add_argument('--impact-mass-a-kg', type=float, default=9000.)
@@ -377,12 +586,13 @@ def check_args(args):
 
     cfg = CubeConfig(args.cube_km, args.step_s, args.seed, not args.include_siblings,
                      args.sampling, args.grid, args.probability, args.sibling_cooldown_s,
-                     args.min_fragment_size_m, args.max_fragments, args.active_pair_avoidance)
+                     args.min_fragment_size_m, args.max_fragments, args.active_pair_avoidance,
+                     args.encounter_radius_km, args.controlled_geometry_margin_km, args.single_avoidance)
     drag_cfg = DragConfig(stationkeeping=not args.no_stationkeeping, density_scale=args.density_scale,
                           f107=args.f107, solar_cycle=args.solar_cycle)
     if not np.isfinite(args.failure_rate) or not 0 <= args.failure_rate <= 1:
         raise ValueError('--failure-rate must be within 0-1 (annual probability)')
-    if args.initial_impact and args.scenario not in {'catalogue', 'catalogue_full'}:
+    if args.initial_impact and args.scenario not in {'catalogue', 'catalogue_full', 'catalogue_full_remnants', 'catalogue_full_conservative', 'catalogue_full_uncapped'}:
         raise ValueError('--initial-impact requires catalogue or catalogue_full')
     if args.impact_seed < 0 or not np.isfinite(args.rate) or args.rate <= 0 or not np.isfinite(args.speed) or not 0 <= args.port <= 65535:
         raise ValueError('invalid impact seed or replay parameters')

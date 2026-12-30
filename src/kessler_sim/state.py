@@ -59,6 +59,7 @@ class ObjectTable:
         self.parent_event = np.empty(0, dtype=np.int64)
         self.parent_ids = np.empty(0, dtype=object)  # tuple of parent IDs ( () for catalogue )
         self.maneuverable = np.empty(0, dtype=bool)  # has propulsion: can keep its orbit and avoid
+        self.t_retired = np.empty(0)  # loss of control at planned end of service
         self.t_failure = np.empty(0)                 # loses control at this time (inf: never)
         self._row_of: dict[int, int] = {}
         self.orbit_history = OrbitHistory()
@@ -66,7 +67,7 @@ class ObjectTable:
 
     _COLUMNS = ("ids", "names", "category", "am_parent_type", "constellation", "mass_kg", "radius_m", "am_m2_per_kg",
                 "t_ref", "t_created", "t_destroyed", "parent_event", "parent_ids", "maneuverable",
-                "t_failure")
+                "t_failure", "t_retired")
 
     def __len__(self):
         return len(self.ids)
@@ -120,6 +121,7 @@ class ObjectTable:
         self.parent_event = np.concatenate([self.parent_event, col(parent_event, np.int64)])
         self.parent_ids = np.concatenate([self.parent_ids, col(tuple(parent_ids), object)])
         self.maneuverable = np.concatenate([self.maneuverable, col(maneuverable, bool)])
+        self.t_retired = np.concatenate([self.t_retired, np.full(n, np.inf)])
         self.t_failure = np.concatenate([self.t_failure, np.full(n, np.inf)])
         rows = np.arange(start, start + n)
         self._row_of.update(zip(ids.tolist(), rows.tolist()))
@@ -165,7 +167,7 @@ class ObjectTable:
         """
         rows = slice(None) if rows is None else rows
         return ((self.category[rows] == "active") & (self.parent_event[rows] == NO_EVENT)
-                & self.maneuverable[rows] & (self.t_failure[rows] > t))
+                & self.maneuverable[rows] & (self.t_failure[rows] > t) & (self.t_retired[rows] > t))
 
     def alive_mask(self, t: float) -> np.ndarray:
         return (self.t_created <= t) & (t < self.t_destroyed)
@@ -179,9 +181,11 @@ class ObjectTable:
     def elements_at(self, t: float, rows=None):
         """Mean elements at t, including any valid drag segment (angles at t)."""
         rows = np.arange(len(self.ids)) if rows is None else np.asarray(rows, dtype=np.int64)
-        el = orbits.rebase(self.elements.take(rows), t - self.t_ref[rows])
         segments = self.orbit_history.at(self.ids, rows, t)
         use = np.isfinite(segments[:, drag.START])
+        if use.all():
+            return drag.segment_elements(segments, t)
+        el = orbits.rebase(self.elements.take(rows), t - self.t_ref[rows])
         if use.any():
             current = drag.segment_elements(segments[use], t)
             for field in orbits.Elements.FIELDS:
