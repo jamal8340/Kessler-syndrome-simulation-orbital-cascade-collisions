@@ -34,3 +34,6 @@ results/experiments/*/runs/
 /results/nine_corrected/
 /results/nine_before_parent_fix/
 /results/nine_v2/**/runs/
+
+# V4 campaigns: run records and identifier lists stay local
+/results/v4/

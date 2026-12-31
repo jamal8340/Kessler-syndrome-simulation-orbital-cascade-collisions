@@ -30,3 +30,40 @@ def use(setattr_, path):
     """Point the loader and the provenance hash at the synthetic file."""
     setattr_(full_catalogue, 'DEFAULT_FULL_CATALOGUE', path)
     setattr_(study, 'DEFAULT_FULL_CATALOGUE', path)
+
+
+def atmosphere(directory, setattr_=setattr):
+    """SYNTHETIC forecast and F10.7 x Ap density tables, independent of the data files."""
+    from pathlib import Path
+
+    from kessler_sim import drag
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    forecast = directory / 'synthetic_solar_forecast.csv'
+    years = 2026.5 + np.arange(184) / 12.
+    cycle = 130. - 50. * np.cos(2. * np.pi * (years - 2030.5) / 11.)
+    lines = ['# SYNTHETIC test data, not NASA MSFC',
+             'decimal_year,f107_p5,f107_p50,f107_p95,ap_p5,ap_p50,ap_p95']
+    lines += [f'{y:.4f},{f - 10:.1f},{f:.1f},{f + 30:.1f},7,10,18' for y, f in zip(years, cycle)]
+    forecast.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    density = directory / 'synthetic_density_f107_ap.csv'
+    rows = ['SYNTHETIC f107,ap,' + ','.join(f'h{h:.0f}' for h in drag._HEIGHT)]
+    for k, f107 in enumerate(drag._F107):
+        for ap in (5., 15., 50.):
+            values = np.exp(drag._MSIS_LOG_DENSITY[k]) * (1. + .004 * (ap - 10.))
+            rows.append(','.join([repr(float(f107)), repr(ap), *(repr(float(v)) for v in values)]))
+    density.write_text('\n'.join(rows) + '\n', encoding='utf-8')
+    setattr_(drag, 'SOLAR_ACTIVITY_FILE', forecast)
+    setattr_(drag, 'AP_DENSITY_FILE', density)
+    setattr_(study, 'SOLAR_ACTIVITY_FILE', forecast)
+    setattr_(study, 'AP_DENSITY_FILE', density)
+    for table in (drag.solar_cycle_table, drag.forecast_ap_table, drag.ap_density_table):
+        table.cache_clear()
+    from kessler_sim import fast_drag
+    fast_drag.parameters.cache_clear()
+
+
+def worker_setup(catalogue_path, atmosphere_directory):
+    """Process pool initializer: the substitutions do not survive into new processes."""
+    use(setattr, catalogue_path)
+    atmosphere(atmosphere_directory)

@@ -16,10 +16,10 @@ class Exposure:
     def __init__(self):
         self.steps = []
 
-    def __call__(self, t, dt, r):
+    def __call__(self, t, dt, r, year=None):
         h = np.sqrt(np.einsum('ij,ij->i',r,r))-orbits.R_MEAN
         counts = np.bincount(band(h), minlength=len(EDGES))
-        self.steps.append((float(t), dt/YEAR, counts.tolist()))
+        self.steps.append((float(t), dt/YEAR, counts.tolist(), year))
 
     def finish(self, sim, report):
         tb, start, end = sim.table, report['start_s'], report['end_s']
@@ -39,9 +39,12 @@ class Exposure:
                 remaining={str(y):int(np.sum(deaths>ev.t+y*YEAR)) for y in (1,10,20,25,50,100) if age>=y},
                 final=int(np.sum(deaths>end)), years_observed=age,
                 mean_observed=float(durations.mean()) if len(rows) else None))
-        shell_years = np.zeros((int(np.ceil(years)),len(EDGES)))
-        for t, weight, counts in self.steps:
-            i = min(len(shell_years)-1, int((t-start)/YEAR))
+        # The V4 clock names the year of each interval; a sample at its right end
+        # still belongs to it. Older runs infer the year from the sample time.
+        size = max([int(np.ceil(years))] + [y+1 for *_, y in self.steps if y is not None])
+        shell_years = np.zeros((size,len(EDGES)))
+        for t, weight, counts, year in self.steps:
+            i = min(size-1, int((t-start)/YEAR)) if year is None else year
             shell_years[i] += np.array(counts)*weight
         report.update(shell_edges_km=EDGES, object_years_by_year=shell_years.tolist(),
                       cohorts=cohorts, follow_years=FOLLOW)

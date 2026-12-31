@@ -28,11 +28,29 @@ def test_elements_keep_the_published_orbit_and_meeting_point(northbound, phase):
     assert (v[2] > 0) == northbound
 
 
+def assert_objects_match(stored, built, path='objects'):
+    """Structure, classes, IDs and times exactly; computed elements and vectors to 1e-10
+    in their stored units (libm differs between platforms)."""
+    assert type(stored) is type(built), path
+    if isinstance(stored, dict):
+        assert stored.keys() == built.keys(), path
+        for key in stored:
+            assert_objects_match(stored[key], built[key], f'{path}.{key}')
+    elif isinstance(stored, list):
+        assert len(stored) == len(built), path
+        for k, pair in enumerate(zip(stored, built)):
+            assert_objects_match(*pair, f'{path}[{k}]')
+    elif isinstance(stored, float) and not path.endswith('_s'):
+        assert stored == pytest.approx(built, rel=0, abs=1e-10), path
+    else:
+        assert stored == built, path
+
+
 @pytest.mark.parametrize('name', list(ho.EVENTS))
 def test_committed_files_match_the_builder_and_run(name):
     spec = ho.specification(name)
     stored = json.loads(resolve(spec['name']).read_text(encoding='utf-8'))
-    assert stored['objects'] == json.loads(json.dumps(spec['objects']))
+    assert_objects_match(stored['objects'], json.loads(json.dumps(spec['objects'])))
     assert stored['velocity_cap'] == 'per_fragment' and 'EXPERIMENTAL' in stored['description']
     ev = load_scenario(spec['name']).events[0]
     assert ev.catastrophic and ev.n_fragments > 300

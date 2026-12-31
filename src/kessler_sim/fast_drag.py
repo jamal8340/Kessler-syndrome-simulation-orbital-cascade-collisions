@@ -29,6 +29,10 @@ def _load():
     return lib
 
 
+# Times the native search gave up and the Python reference was used instead.
+FALLBACKS = dict(sphere_pairs=0)
+
+
 def sphere_pairs(ids, positions, radius):
     r = np.ascontiguousarray(positions, dtype=np.float64)
     if r.shape != (len(ids), 3) or radius <= 0 or not np.isfinite(radius):
@@ -36,6 +40,7 @@ def sphere_pairs(ids, positions, radius):
     pairs = np.empty((max(len(r), 32), 2), np.int32)
     count = _load().neighbours(len(r), r, radius, len(pairs), pairs)
     if count < 0:
+        FALLBACKS['sphere_pairs'] += 1
         from .cascade import sphere_pairs as reference
         return reference(ids, r, radius)
     a, b = pairs[:count].T

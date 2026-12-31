@@ -66,6 +66,27 @@ class CubeConfig:
             raise ValueError(f'max_fragments must be in [1, {FRAGMENT_IDS_PER_EVENT - 1}]')
 
 
+def year_tick(start_s, year, j, k):
+    """Node j of year `year` on the V4 clock; node k is the exact year boundary.
+
+    Every node is computed from the start of its year, so rounding cannot accumulate
+    into extra or missing ticks.
+    """
+    if j == k:
+        return start_s + (year + 1) * YEAR
+    return start_s + year * YEAR + j * YEAR / k
+
+
+def step_slack(t_right):
+    """Largest rounding excess of an interval over its nominal length [s]."""
+    return 8. * np.spacing(max(1., abs(t_right)))
+
+
+def sample_time(t0, t1, u):
+    """Sample instant in (t0, t1] for a uniform number u in [0, 1)."""
+    return float(min(t1, max(np.nextafter(t0, t1), t0 + (t1 - t0) * u)))
+
+
 def collision_intensity(v_rel_kms, radius_a_m, radius_b_m, dt_s, cube_km):
     """Dimensionless exposure; real radii in metres, other distances in km."""
     v, a, b, dt, cube = np.broadcast_arrays(*[np.asarray(x, float) for x in (v_rel_kms, radius_a_m, radius_b_m, dt_s, cube_km)])
@@ -243,7 +264,8 @@ def _draw(ids, i, j, lam, active, cfg, rng, excluded, geometry_excluded=0):
 
 
 def sample_pairs(ids, positions_km, velocities_kms, radii_m, parent_events, config, rng, *,
-                 dt_s=None, ages_s=None, grid_offset_km=None, intact_active=None, radial_ranges_km=None, finder=sphere_pairs):
+                 dt_s=None, ages_s=None, grid_offset_km=None, intact_active=None, radial_ranges_km=None, finder=sphere_pairs,
+                 dt_slack_s=0.):
     """One draw per unordered eligible pair. Ages are measured at the sample time.
 
     A shared parent_event is excluded only while either sibling is younger than
@@ -265,7 +287,7 @@ def sample_pairs(ids, positions_km, velocities_kms, radii_m, parent_events, conf
         raise ValueError('invalid sample shapes')
     if len(np.unique(ids)) != n or not np.isfinite(r).all() or not np.isfinite(v).all() or not np.isfinite(radii).all() or (radii < 0).any() or np.isnan(ages).any() or (ages < 0).any():
         raise ValueError('invalid sample values')
-    if not np.isfinite(dt) or not 0 < dt <= config.step_s:
+    if not np.isfinite(dt) or not 0 < dt <= config.step_s + dt_slack_s:
         raise ValueError('invalid sample interval')
     if config.encounter_radius_km is not None:
         # I-CUBE does not consume grid randomness and does not use cube_km.
@@ -357,23 +379,26 @@ class CascadeSampler:
         if sim.drag_time is not None:
             sim.advance_drag(start)
 
-    def step(self, t):
+    def step(self, t, *, year=None):
         """Sample within (time,t], commit collisions there, then advance drag to t.
 
         The full interval is the quadrature weight. Alive-at-sample is the
         integrand indicator (including scheduled births/deaths); do not also
         multiply by partial lifetimes in random mode. Newborns from a hit can
         only be sampled in a later interval. Endpoint mode is a biased baseline.
+
+        `year` (V4 clock only) is the index of the year the interval belongs to. The
+        interval may then exceed step_s by rounding and is passed on unclipped.
         """
         t = float(t)
         dt = t - self.time
-        if not np.isfinite(t) or not 0 < dt <= self.config.step_s:
+        slack = 0. if year is None else step_slack(t)
+        if not np.isfinite(t) or not 0 < dt <= self.config.step_s + slack:
             raise ValueError('steps must advance by at most step_s')
         sim, cfg = self.sim, self.config
         if (sim.events and sim.events[-1].t > self.time) or (sim.drag_time is not None and sim.drag_time > self.time):
             raise ValueError('simulation was advanced externally')
-        at = t if cfg.sampling == 'endpoint' else max(np.nextafter(self.time, t), self.time + dt * self.time_rng.random())
-        at = min(t, float(at))
+        at = t if cfg.sampling == 'endpoint' else sample_time(self.time, t, self.time_rng.random())
         self.last_sample_time = at
         if sim.drag_time is not None:
             sim.advance_drag(at)
@@ -389,14 +414,18 @@ class CascadeSampler:
         else:
             r, v = tb.states(at, rows)
         if self.observer is not None:
-            self.observer(at, dt, r)
+            if year is None:
+                self.observer(at, dt, r)
+            else:
+                self.observer(at, dt, r, year=year)
         offset = self.grid_rng.uniform(0., cfg.cube_km, 3) if cfg.grid == 'random' else np.zeros(3)
         finder = sphere_pairs
         if sim.fast_forward:
             from .fast_drag import sphere_pairs as finder
         sample = sample_pairs(tb.ids[rows], r, v, tb.radius_m[rows], tb.parent_event[rows], cfg, self.rng,
                               dt_s=dt, ages_s=at-tb.t_created[rows], grid_offset_km=offset,
-                              intact_active=tb.controlled(at, rows), radial_ranges_km=radial_ranges, finder=finder)
+                              intact_active=tb.controlled(at, rows), radial_ranges_km=radial_ranges, finder=finder,
+                              dt_slack_s=slack)
         events = []
         for a, b in sample.pairs:
             seed = int(self.breakup_rng.integers(0, 2**32, dtype=np.uint64))
@@ -409,11 +438,17 @@ class CascadeSampler:
 
 
 def run_batch(sim, cfg, duration, *, start_s=0., max_objects=100_000, max_catalogue=250_000,
-              progress_every_days=30., record_every_days=30., progress=None, observer=None):
+              progress_every_days=30., record_every_days=30., progress=None, observer=None,
+              ticks_per_year=None, on_year_end=None):
     """Run and return JSON-compatible statistics; limits are checked after each tick.
 
     This is a report, not a serialized simulation/replay. Limit stops preserve
     all completed events; no objects are silently deleted to meet a limit.
+
+    ticks_per_year selects the V4 clock: whole years only, exactly that many ticks per
+    year, one history record at every year boundary (record_every_days is ignored) and
+    the limits checked also after the last tick. on_year_end(sim, year, t) is called
+    after the collisions, drag and limit check of year 1, 2, ..., before its record.
     """
     from time import perf_counter
     if not np.isfinite(duration) or duration <= 0 or not np.isfinite(start_s + duration) or start_s + duration <= start_s:
@@ -422,13 +457,25 @@ def run_batch(sim, cfg, duration, *, start_s=0., max_objects=100_000, max_catalo
         raise ValueError('limits must be nonnegative integers (0 disables)')
     if not np.isfinite(progress_every_days) or progress_every_days < 0 or not np.isfinite(record_every_days) or record_every_days <= 0:
         raise ValueError('invalid reporting interval')
+    k = ticks_per_year
+    if k is None:
+        if on_year_end is not None:
+            raise ValueError('on_year_end needs ticks_per_year')
+    else:
+        if not isinstance(k, (int, np.integer)) or k <= 0:
+            raise ValueError('ticks_per_year must be a positive integer')
+        if abs(cfg.step_s - YEAR / k) > np.spacing(YEAR / k):
+            raise ValueError('step_s must equal one year divided by ticks_per_year')
+        horizon = int(round(duration / YEAR))
+        if horizon < 1 or abs(duration - horizon * YEAR) > 1e-6:
+            raise ValueError('the V4 clock runs whole years only')
     sampler = CascadeSampler(sim, cfg, start_s=start_s)
     sampler.observer = observer
     initial_events = len(sim.events)
     began = perf_counter()
     count = saturated = ticks = drawn = excluded = conflicts = geometry_excluded = 0
     expected = intensity = 0.
-    end = start_s + duration
+    end = start_s + duration if k is None else year_tick(start_s, horizon - 1, k, k)
     initial_alive = len(sim.table.alive_rows(start_s))
     peak_alive = initial_alive
     history, events = [], []
@@ -470,13 +517,17 @@ def run_batch(sim, cfg, duration, *, start_s=0., max_objects=100_000, max_catalo
     history.append(snapshot())
     status = limit_reason(initial_alive) or 'completed'
     while status == 'completed' and sampler.time < end:
-        target = min(end, sampler.time + cfg.step_s)
-        # Floating-point rounding can make (target-time) slightly larger than step_s.
-        if target - sampler.time > cfg.step_s:
-            target = np.nextafter(target, sampler.time)
+        if k is None:
+            year, target = None, min(end, sampler.time + cfg.step_s)
+            # Floating-point rounding can make (target-time) slightly larger than step_s.
+            if target - sampler.time > cfg.step_s:
+                target = np.nextafter(target, sampler.time)
+        else:
+            year, j = divmod(ticks, k)
+            target = year_tick(start_s, year, j + 1, k)
         if target <= sampler.time:
             raise ValueError('time step too small to advance clock')
-        sample, hits = sampler.step(target)
+        sample, hits = sampler.step(target, year=year)
         ticks += 1
         count += sample.candidate_count
         expected += sample.expected_collisions
@@ -497,8 +548,15 @@ def run_batch(sim, cfg, duration, *, start_s=0., max_objects=100_000, max_catalo
             events.append(summary)
         alive = len(sim.table.alive_rows(sampler.time))
         peak_alive = max(peak_alive, alive)
-        status = (limit_reason(alive) or 'completed') if sampler.time < end else 'completed'
-        if sampler.time >= next_record or sampler.time == end or status != 'completed':
+        if k is None:
+            status = (limit_reason(alive) or 'completed') if sampler.time < end else 'completed'
+            due = sampler.time >= next_record or sampler.time == end
+        else:
+            status = limit_reason(alive) or 'completed'
+            due = ticks % k == 0
+            if due and status == 'completed' and on_year_end is not None:
+                on_year_end(sim, ticks // k, sampler.time)
+        if due or status != 'completed':
             history.append(snapshot())
             next_record = start_s + (np.floor((sampler.time-start_s)/(record_every_days*DAY))+1)*record_every_days*DAY
         if sampler.time >= next_progress:
@@ -526,6 +584,10 @@ def run_batch(sim, cfg, duration, *, start_s=0., max_objects=100_000, max_catalo
                 geometry_excluded_pairs=geometry_excluded,
                 encounter_kernel='sphere' if cfg.encounter_radius_km is not None else 'cube',
                 elapsed_s=perf_counter()-began, history=history, events=events)
+    if k is not None:
+        report['ticks_per_year'] = int(k)
+        if report['completed']:
+            report['years'] = report['simulated_years'] = float(horizon)
     from .cascade_preview import annotate_report
     return annotate_report(sim, report)
 
@@ -623,7 +685,9 @@ def build_simulation(args):
     start = max(0., sim.events[-1].t if sim.events else 0.)
     # Failure times first: station keeping of each satellite ends at its failure.
     schedule_failures(sim, args.failure_rate, seed=args.seed, start_s=start)
-    sim.enable_drag(replace(drag_cfg, reentry_altitude_km=sim.config.reentry_altitude_km), t=start)
+    # A scenario with a refitted A/M is only valid with the atmosphere it was refitted to.
+    sim.enable_drag(replace(drag_cfg, reentry_altitude_km=sim.config.reentry_altitude_km,
+                            **getattr(sim, 'drag_options', {})), t=start)
     return sim, cfg, duration, start
 
 

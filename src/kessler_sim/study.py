@@ -85,11 +85,15 @@ def study_paths(args):
     return SCENARIO, args.out or Path('results/nine')
 
 
-def prepare(case, seed, fast=False, scenario=SCENARIO):
+def prepare(case, seed, fast=False, scenario=SCENARIO, *, drag_limits=None, max_proxy_fraction=None):
+    if drag_limits and set(drag_limits) - {'max_step_s', 'max_axis_change_km'}:
+        raise ValueError('drag_limits may only set max_step_s and max_axis_change_km')
     sim = load_scenario(scenario)
     # Disable secular extrapolation of one-day measured ndot for high, passive orbits too.
     sim.table.elements.ndot[:] = 0.
     sim.config = replace(sim.config, max_fragments=60000)
+    if max_proxy_fraction is not None:        # before the initial impact breaks up
+        sim.config = replace(sim.config, max_proxy_fraction=max_proxy_fraction)
     if case.impact:
         initial_impact(sim, altitude_km=case.impact_km, t=START, seed=seed, l_min_m=case.minimum)
     if case.blackout:
@@ -102,7 +106,8 @@ def prepare(case, seed, fast=False, scenario=SCENARIO):
     else:
         schedule_info = schedule(sim, case.missions, seed, START)
     sim.fast_forward = fast
-    sim.enable_drag(DragConfig(solar_cycle=case.solar, **getattr(sim, 'drag_options', {})), t=START)
+    sim.enable_drag(DragConfig(solar_cycle=case.solar, **getattr(sim, 'drag_options', {}),
+                               **(drag_limits or {})), t=START)
     cfg = CubeConfig(seed=seed, cube_km=float(np.cbrt(4*np.pi/3)*case.radius),
                      encounter_radius_km=case.radius if case.kernel == 'sphere' else None,
                      step_s=YEAR/case.ticks, probability='poisson', min_fragment_size_m=case.minimum,
@@ -110,12 +115,21 @@ def prepare(case, seed, fast=False, scenario=SCENARIO):
     return sim, cfg, schedule_info
 
 
-def simulate(case, seed, years, fast=False, scenario=SCENARIO):
-    sim, cfg, (new, disposed, ends, abandoned) = prepare(case, seed, fast, scenario)
-    observer = Exposure()
+def simulate(case, seed, years, fast=False, scenario=SCENARIO, *, prepared=None, year_grid=False,
+             observer=None, on_year_end=None, limits=None):
+    """One trajectory. The keyword-only options are for V4 and default to the V1-V3 path:
+    `prepared` is a checked result of prepare(), `year_grid` selects the exact annual
+    clock, `observer` additionally sees every sample, `limits` are run_batch stop limits."""
+    sim, cfg, (new, disposed, ends, abandoned) = prepared or prepare(case, seed, fast, scenario)
+    exposure = Exposure()
+    def observe(*sample, **kw):
+        exposure(*sample, **kw)
+        if observer is not None:
+            observer(*sample, **kw)
     report = run_batch(sim, cfg, years*YEAR, start_s=START, record_every_days=365.25,
-                       progress_every_days=0, observer=observer)
-    observer.finish(sim, report)
+                       progress_every_days=0, observer=observe, on_year_end=on_year_end,
+                       ticks_per_year=case.ticks if year_grid else None, **(limits or {}))
+    exposure.finish(sim, report)
     tb = sim.table
     generations = np.array([ev['generation'] for ev in report['initial_event_details']+report['events']])
     for snap in report['history']:
