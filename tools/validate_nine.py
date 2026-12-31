@@ -23,8 +23,8 @@ from kessler_sim import Simulation, BreakupConfig, load_scenario
 from kessler_sim.catalogue import datetime_to_jd
 from kessler_sim.cascade_preview import initial_impact
 from kessler_sim.drag import DragConfig, DAY, OBS_FILE
-from kessler_sim.scenario import resolve
-from kessler_sim.study import START, YEAR, DEFAULT_FULL_CATALOGUE, provenance
+from kessler_sim.scenario import resolve, study_physics
+from kessler_sim.study import START, YEAR, DEFAULT_FULL_CATALOGUE, SCENARIO, provenance, study_options, study_paths
 from kessler_sim.study_report import save_csv
 
 NAME = 'iridium_cosmos_2009'
@@ -76,7 +76,14 @@ def stats(xs):
                 min=float(a.min()), max=float(a.max()))
 
 
-def historical(directory, seeds):
+def variant_physics(scenario):
+    """Breakup overrides and drag options of a study variant; V1 keeps its original settings."""
+    breakup, options = study_physics(scenario)
+    return ({} if scenario == SCENARIO else breakup), options
+
+
+def historical(directory, seeds, scenario=SCENARIO):
+    breakup, options = variant_physics(scenario)
     source = resolve(NAME)
     spec = json.loads(source.read_text(encoding='utf-8'))
     obs, real, results, log, bins = {}, {}, [], [], []
@@ -90,6 +97,7 @@ def historical(directory, seeds):
                             y2026=real[pid].count)
         for seed in seeds:
             variant = variant_spec(spec, NAME, 'parental_remnants', seed)
+            variant.update(breakup)
             test = tmp/'test.json'
             test.write_text(json.dumps(variant),encoding='utf-8')
             sim = load_scenario(test)
@@ -101,8 +109,8 @@ def historical(directory, seeds):
                             expected_sbm=int(event.n_expected)))
             data = {pid:dict(seed=seed,parent=name,initial=surviving_population(sim,event,pid,event.t).count)
                     for pid,name,_ in PARENTS}
-            sim.enable_drag(DragConfig(stationkeeping=False,solar_cycle='observed',max_step_s=10*DAY),
-                            t=event.t)
+            sim.enable_drag(DragConfig(stationkeeping=False,solar_cycle='observed',max_step_s=10*DAY,
+                                       **options), t=event.t)
             for date in EPOCHS:
                 epoch = datetime.fromisoformat(date).replace(tzinfo=timezone.utc)
                 end = (datetime_to_jd(epoch)-sim.epoch_jd)*DAY
@@ -138,7 +146,7 @@ def historical(directory, seeds):
     output = dict(epochs=EPOCHS, n_seeds=len(seeds), case=NAME, mode='parental_remnants',
                   solar='observed, 81 days', solar_sha256=sha(OBS_FILE), max_step_days=10,
                   references=OBS, observations=obs, input_sha256=sha(source), script_sha256=sha(__file__),
-                  engine=provenance(), parents={}, event={}, mass_kg=masses,
+                  engine=provenance(scenario), scenario=scenario, parents={}, event={}, mass_kg=masses,
                   sbm_above_10cm=expected_fragment_count(sum(masses),.1))
     for pid,label,_ in PARENTS:
         output['parents'][pid]={k:stats(r[k] for r in results if r['parent']==label)
@@ -151,15 +159,16 @@ def historical(directory, seeds):
                                                encoding='utf-8')
 
 
-def matched_cloud(directory, seeds, fast):
+def matched_cloud(directory, seeds, fast, scenario=SCENARIO):
     """Re-use the exact 800 km impact, no third bodies, changing only solar forcing."""
     jd = json.loads(DEFAULT_FULL_CATALOGUE.read_text(encoding='utf-8'))['epoch_jd']
     rows = []
+    breakup, options = variant_physics(scenario)
+    settings = dict(am_model='parental', track_residual_remnants=True) | breakup
     for seed in seeds:
         reference = None
         for level in ('low','nominal','high'):
-            sim = Simulation(epoch_jd=jd, config=BreakupConfig(am_model='parental',
-                             track_residual_remnants=True, max_fragments=60000))
+            sim = Simulation(epoch_jd=jd, config=BreakupConfig(max_fragments=60000, **settings))
             ev = initial_impact(sim,t=START,seed=seed,l_min_m=.1)
             key = hashlib.sha256()
             for a in (ev.fragment_ids,ev.fragment_mass_kg,ev.fragment_dv_kms,
@@ -169,7 +178,7 @@ def matched_cloud(directory, seeds, fast):
                 raise RuntimeError('unmatched fragments')
             reference = key.hexdigest()
             sim.fast_forward = fast
-            sim.enable_drag(DragConfig(solar_cycle=level,stationkeeping=False),t=START)
+            sim.enable_drag(DragConfig(solar_cycle=level,stationkeeping=False,**options),t=START)
             sim.advance_drag(START+100*YEAR)
             tb = sim.table
             duration = (tb.t_destroyed[[tb.row(i) for i in ev.fragment_ids]]-START)/YEAR
@@ -178,7 +187,7 @@ def matched_cloud(directory, seeds, fast):
                 **{'remaining_'+str(y):np.count_nonzero(duration>y) for y in (1,10,25,50,100)}))
         print('800 km',seed,[r['remaining_100'] for r in rows[-3:]],flush=True)
     save_csv(directory/'solar_cloud.csv',rows)
-    (directory/'solar_cloud.json').write_text(json.dumps(dict(engine=provenance(),
+    (directory/'solar_cloud.json').write_text(json.dumps(dict(engine=provenance(scenario),
         script_sha256=sha(__file__), fast=fast, seeds=list(seeds), months=1200, altitude_km=800,
         masses_kg=[9000,1000],v_rel_kms=10, l_min_m=.1, interactions=False,
         summary={s:{k:stats(r[k] for r in rows if r['solar']==s)
@@ -188,16 +197,17 @@ def matched_cloud(directory, seeds, fast):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--out',type=Path,default=Path('results/nine'))
+    study_options(p)
     p.add_argument('--seeds',type=int,default=10)
     p.add_argument('--fast',action='store_true',help='accelerate solar forecast only')
     p.add_argument('--part',choices=['historical','solar','both'],default='both')
     a = p.parse_args()
     if a.seeds < 1:
         p.error('seeds must be positive')
+    scenario, a.out = study_paths(a)
     a.out.mkdir(exist_ok=True,parents=True)
     seeds = range(1,a.seeds+1)
     if a.part!='solar':
-        historical(a.out,seeds)
+        historical(a.out,seeds,scenario)
     if a.part!='historical':
-        matched_cloud(a.out,seeds,a.fast)
+        matched_cloud(a.out,seeds,a.fast,scenario)

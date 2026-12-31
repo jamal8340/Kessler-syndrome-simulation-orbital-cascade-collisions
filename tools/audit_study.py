@@ -14,8 +14,8 @@ from kessler_sim.study import provenance
 from kessler_sim.study_provenance import compatible
 
 
-def audit(paths):
-    inputs = provenance()
+def audit(paths, inputs=None):
+    inputs = inputs or provenance()
     worst_mass = worst_p = largest_energy_ratio = 0.
     total = cat = snapshots = nrun = 0
     capped = 0

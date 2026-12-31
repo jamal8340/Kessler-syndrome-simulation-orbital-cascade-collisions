@@ -8,7 +8,8 @@ import numpy as np
 
 from kessler_sim import orbits
 from kessler_sim.cascade import YEAR, DAY, sample_pairs, sphere_pairs
-from kessler_sim.study import CASES, START, prepare, provenance, simulate
+from kessler_sim.study import (CASES, SCENARIO, START, prepare, provenance, simulate,
+                               study_options, study_paths)
 from kessler_sim.study_report import NASA
 from collision_physics.fragmentation import CATASTROPHIC_EMR_JG
 
@@ -26,9 +27,9 @@ def cube_pairs(r, offset, side):
     return np.vstack(pairs).T if pairs else (np.array([],int),)*2
 
 
-def frozen(samples,seed):
+def frozen(samples,seed,scenario=SCENARIO):
     """Use the same times, no drag, EOL, launches, failures or population evolution."""
-    sim, cfg, _ = prepare(CASES['closed'],seed)
+    sim, cfg, _ = prepare(CASES['closed'],seed,scenario=scenario)
     tb = sim.table
     rows = tb.alive_rows(START)
     el = tb.elements_at(START,rows)
@@ -90,11 +91,11 @@ def frozen(samples,seed):
                     for name,v in values.items()})
 
 
-def consistency():
+def consistency(scenario=SCENARIO):
     reports, times = [], []
     for fast in [False,True]:
         t = perf_counter()
-        sim,r = simulate(CASES['closed'],1,1,fast)
+        sim,r = simulate(CASES['closed'],1,1,fast,scenario)
         times.append(perf_counter()-t)
         tb = sim.table
         rows = tb.alive_rows(r['end_s'])
@@ -115,13 +116,17 @@ def consistency():
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--samples',type=int,default=720)
-    parser.add_argument('--output',type=Path,default=Path('results/nine/benchmark.json'))
+    study_options(parser)
+    parser.add_argument('--output',type=Path)
     args=parser.parse_args()
     if args.samples<2:
         parser.error('at least two samples required')
-    check=consistency()
+    scenario, out = study_paths(args)
+    args.output = args.output or out/'benchmark.json'
+    check=consistency(scenario)
     print(check,flush=True)
-    result=dict(source=provenance(),comparison=NASA,one_year=check,frozen=frozen(args.samples,912))
+    result=dict(source=provenance(scenario),comparison=NASA,one_year=check,
+                frozen=frozen(args.samples,912,scenario))
     args.output.parent.mkdir(exist_ok=True,parents=True)
     args.output.write_text(json.dumps(result,indent=2,allow_nan=False)+'\n',encoding='utf-8')
     print(args.output)

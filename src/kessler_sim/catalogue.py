@@ -58,6 +58,7 @@ class CatalogueLoadReport:
     loaded: int = 0
     missing_tle: list[int] = field(default_factory=list)
     sgp4_failed: list[int] = field(default_factory=list)
+    am_refit: dict | None = None      # full catalogue only, see full_catalogue.refit_decay_am
 
 
 def read_tle_records(tle_dir: Path) -> dict[int, Satrec]:

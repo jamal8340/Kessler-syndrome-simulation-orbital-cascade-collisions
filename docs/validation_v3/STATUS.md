@@ -402,6 +402,10 @@ Kalibrację na TLE opisuje sekcja wyżej.
 
 Etap zamknięty: modele delta-v i A/M pozostają opcjonalne i nieprzyjęte, domyślna fizyka to NASA SBM. Test Microsat-R nie został uruchomiony. Tabele w `results/lifetime/` i dane Space-Track są tylko lokalne (nie ma ich w repozytorium).
 
+## Integracja V3 z dziewięcioma badaniami (31.12.2026)
+
+`--v3` to teraz: limit na fragment, obracająca się atmosfera, Ap, A/M katalogu przeliczone do tej atmosfery. Polecenia i tabela różnic: [V3_RUN.md](V3_RUN.md). Sprawdzone na syntetycznym katalogu i syntetycznych TLE: pełny łańcuch (34 przebiegi po 100 lat i wszystkie narzędzia), zapis i wznawianie, bilanse, Python = C++. 655 testów, 135 przypadków V1/V2 bez zmian. **Na prywatnym katalogu niczego nie uruchomiono.**
+
 ## Powtórzenie
 
 ```powershell

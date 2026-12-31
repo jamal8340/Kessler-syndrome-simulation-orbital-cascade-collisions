@@ -92,6 +92,17 @@ def _am_laws(spec: dict) -> dict | None:
             for o in spec.get("objects", []) if o.get("am_class")} or None
 
 
+def study_physics(name_or_path) -> tuple[dict, dict]:
+    """(breakup settings, drag options) a study scenario declares, without loading objects."""
+    spec = json.loads(resolve(name_or_path).read_text(encoding="utf-8"))
+    breakup = {k: spec[k] for k in ("am_model", "velocity_cap", "max_proxy_fraction",
+                                    "track_residual_remnants") if k in spec}
+    options = spec.get("drag", {})
+    if not isinstance(options, dict) or set(options) - {"corotation", "ap"}:
+        raise ValueError('drag may only set "corotation" and "ap"')
+    return breakup, dict(options)
+
+
 def load_scenario(name_or_path) -> Simulation:
     path = resolve(name_or_path)
     spec = json.loads(path.read_text(encoding="utf-8"))
@@ -119,6 +130,11 @@ def load_scenario(name_or_path) -> Simulation:
             None if hypervelocity_threshold is None else float(hypervelocity_threshold)),
     )
 
+    drag_options = study_physics(name_or_path)[1]
+    refit = spec.get("refit_catalogue_am", False)
+    if not isinstance(refit, bool) or (refit and not spec.get("full_catalogue", False)):
+        raise ValueError("refit_catalogue_am is a boolean for full-catalogue scenarios")
+
     table = ObjectTable()
     report = None
     if spec.get("full_catalogue", False):
@@ -126,7 +142,8 @@ def load_scenario(name_or_path) -> Simulation:
             raise ValueError("choose either the baseline or the full catalogue")
         from .full_catalogue import load_full_catalogue
         _, epoch_jd, report = load_full_catalogue(
-            table=table, unknown_propulsion=spec.get("unknown_propulsion", "assumed"))
+            table=table, unknown_propulsion=spec.get("unknown_propulsion", "assumed"),
+            refit_drag=drag_options if refit else None)
     elif spec.get("catalogue", False):
         _, epoch_jd, report = load_catalogue(table=table)
     else:
@@ -145,6 +162,7 @@ def load_scenario(name_or_path) -> Simulation:
     sim = Simulation(table, epoch_jd, config, name=spec.get("name", path.stem))
     sim.description = spec.get("description", "")
     sim.load_report = report
+    sim.drag_options = drag_options     # applied by whoever enables drag for this scenario
 
     for b in spec.get("breakups", []):
         params = BreakupParams(**b.get("params", {}))

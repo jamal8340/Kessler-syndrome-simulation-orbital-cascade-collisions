@@ -164,5 +164,7 @@ def test_study_v3_is_explicit_and_separate():
         study_paths(parser.parse_args(['--v3', '--out', 'results/nine_v2']))
     v2, v3 = (json.loads(resolve(n).read_text()) for n in ('catalogue_full_v2', scenario))
     assert v3.pop('velocity_cap') == 'per_fragment'
+    assert v3.pop('drag') == dict(corotation=True, ap='series')
+    assert v3.pop('refit_catalogue_am') is True
     assert {k: v for k, v in v2.items() if k not in ('name', 'description')} == \
            {k: v for k, v in v3.items() if k not in ('name', 'description')}

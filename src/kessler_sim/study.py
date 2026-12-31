@@ -14,11 +14,11 @@ from .measurements import Exposure
 from .failures import schedule_failures
 from .cascade import CubeConfig, YEAR, run_batch
 from .cascade_preview import initial_impact
-from .drag import DragConfig, SOLAR_ACTIVITY_FILE
+from .drag import DragConfig, SOLAR_ACTIVITY_FILE, AP_DENSITY_FILE
 from .ensemble import parse_seeds
 from .full_catalogue import DEFAULT_FULL_CATALOGUE
 from .missions import Missions, schedule
-from .scenario import resolve
+from .scenario import resolve, study_physics
 
 
 @dataclass(frozen=True)
@@ -65,7 +65,7 @@ def study_options(parser):
     parser.add_argument('--v2', action='store_true',
                         help='use per-parent unknown A/M and a 50 percent proxy limit')
     parser.add_argument('--v3', action='store_true',
-                        help='V2 with the breakup speed limit applied per fragment')
+                        help='V2 with per-fragment speed limit, rotating atmosphere with Ap and refitted A/M')
     parser.add_argument('--out', type=Path)
 
 
@@ -102,7 +102,7 @@ def prepare(case, seed, fast=False, scenario=SCENARIO):
     else:
         schedule_info = schedule(sim, case.missions, seed, START)
     sim.fast_forward = fast
-    sim.enable_drag(DragConfig(solar_cycle=case.solar), t=START)
+    sim.enable_drag(DragConfig(solar_cycle=case.solar, **getattr(sim, 'drag_options', {})), t=START)
     cfg = CubeConfig(seed=seed, cube_km=float(np.cbrt(4*np.pi/3)*case.radius),
                      encounter_radius_km=case.radius if case.kernel == 'sphere' else None,
                      step_s=YEAR/case.ticks, probability='poisson', min_fragment_size_m=case.minimum,
@@ -133,6 +133,9 @@ def simulate(case, seed, years, fast=False, scenario=SCENARIO):
     report.update(case=asdict(case), scenario=scenario, fast=fast,
                   effective_min_fragment_size_m=case.minimum,
                   effective_max_fragments=sim.config.max_fragments)
+    if getattr(sim, 'drag_options', None):
+        report.update(drag_options=sim.drag_options,
+                      am_refit=getattr(sim.load_report, 'am_refit', None))
     return sim, report
 
 
@@ -142,6 +145,8 @@ def provenance(scenario=SCENARIO):
              root.parent/'collision_physics/fragmentation.py', root/'fast_drag.cpp']
     files += [root/(name+'.py') for name in ('study','measurements','scenario','catalogue','missions','cascade','engine','state','orbits',
               'drag','fast_drag','breakup','full_catalogue','failures','residual_remnants','cascade_preview')]
+    if study_physics(scenario)[1].get('ap') is not None:
+        files.append(AP_DENSITY_FILE)
     # Git for Windows may check out text files with CRLF. This does not
     # change the model. The private catalogue is still hashed byte for byte.
     return {f.name: hashlib.sha256(f.read_bytes() if f == DEFAULT_FULL_CATALOGUE

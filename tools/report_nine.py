@@ -149,6 +149,11 @@ def render(out):
             [fmt(100*vals[2]/vals[1])+'% / '+fmt(b['ratio_16_26']['mean']*100)+'%',
              fmt(a['height_km_median'])+' / '+fmt(b['height_km_median']['mean']),fmt(b['height_km_ks']['mean'],2)])
     ax.set_xticks(xx,['I 2013','I 2016','XI 2026'])
+    cloud_findings=''
+    for pid,label in [('24946','Iridium 33'),('22675','Cosmos 2251')]:
+        a,b=h['observations'][pid],h['parents'][pid]
+        cloud_findings+=(f"{label}: w 2026 r. model ma {fmt(b['y2026']['mean'],0)} obiektów, katalog {fmt(a['y2026'],0)}; "
+            f"od 2016 r. w modelu pozostaje {fmt(100*b['ratio_16_26']['mean'],0)}% obiektów, w katalogu {fmt(100*a['y2026']/a['y2016'],0)}%. ")
     ax.set_ylim(bottom=0)
     add('Rekonstrukcja Iridium 33 i Cosmos 2251','Czy model odtwarza obie chmury z 10 lutego 2009 roku?',
         f"Równanie liczebności NASA SBM dla 1460 kg daje {fmt(h['sbm_above_10cm'],0)} odłamków ≥10 cm. Po ograniczeniu masy i odrzuceniu niedozwolonych orbit "
@@ -156,7 +161,7 @@ def render(out):
         "Zestawienie NASA ze stycznia 2016 obejmuje 2296 skatalogowanych do tego czasu odłamków, z czego 1505 pozostawało na orbicie.",ax,
         ['Chmura','Model na starcie','I 2013','I 2016','XI 2026','2026 / 2016','Mediana h [km]','D KS dla h'],rows,
         'W parach podano katalog / model. Wiersze TLE dotyczą wyłącznie DEB. Po uwzględnieniu obu identyfikatorów macierzystych byłoby 109 i 581 wpisów. '
-        'W obu chmurach liczba obiektów w modelu spada zbyt wolno. Niedoszacowanie liczby odłamków Cosmos i przeszacowanie liczby odłamków Iridium częściowo się znoszą. '
+        +cloud_findings+
         'Współczynnik D KS mierzy maksymalną różnicę dystrybuant wysokości średnich w 2026 roku. Zero oznacza identyczne rozkłady. Zmiany wykrywalności ograniczają porównanie.')
     avoid=['no_avoidance','avoid_50','avoid_90','avoid_99','avoid_999']
     ax=chart('Zderzenia w ciągu 100 lat przy różnych założeniach o unikaniu','Zderzenia','Redukcja intensywności dla par z co najmniej jednym sterowalnym satelitą')
@@ -273,7 +278,7 @@ def publish(out,sections,n,qa,benchmark):
     parts=[]
     heading='Dziewięć badań środowiska orbitalnego'
     intro=(f"W każdym z 17 wariantów wykonano {n} przebiegów po 100 lat. "
-           "Porównania pokazują skutki zmiany założeń. Rekonstrukcja dwóch historycznych chmur ujawnia błąd tempa zaniku, "
+           "Porównania pokazują skutki zmiany założeń. Różnice względem dwóch historycznych chmur podano w badaniu 3; "
            "dlatego dokładna liczba przyszłych zderzeń pozostaje niepewna.")
     method=(f"Wszystkie serie stulecia zaczynają się 600 s po epoce katalogu z 30 grudnia 2026 r. o 21:34:34 UTC. "
             f"Wykorzystano {fmt(qa['gp_rows'],0)} unikalnych obiektów GP. Wyniki porównujemy parami dla tych samych ziaren od 1 do {n}. "
@@ -289,6 +294,14 @@ def publish(out,sections,n,qa,benchmark):
         if len({g['fast'] for g in groups})>1:
             method += (' Użyto obu implementacji (Python i C++); zgodność sprawdzono w krótkim '
                        'teście, lecz nie gwarantuje ona identyczności stuletnich realizacji.')
+    scenario = qa.get('scenario', 'catalogue_full_remnants')
+    if scenario != 'catalogue_full_remnants':
+        label = scenario.rsplit('_', 1)[-1].upper()
+        heading += f' ({label})'
+        method += f' Wariant {label}: ustawienia w scenariuszu {scenario}.json.'
+        if label == 'V3':
+            method += (' Limit prędkości dla każdego fragmentu, atmosfera obracająca się z Ziemią, aktywność '
+                       'geomagnetyczna Ap i A/M katalogu dopasowane ponownie do tej atmosfery.')
     md=['# '+heading,intro,'## Jak czytać wyniki',method]
     for i,s in enumerate(sections,1):
         title=escape(s['title'])
@@ -323,7 +336,9 @@ def publish(out,sections,n,qa,benchmark):
             audit+=(f" Dla {name} mediana błędu bezwzględnego wyniosła {fmt(group['medae_m'],0)} m "
                     f"w modelu i {fmt(group['linear_medae_m'],0)} m przy ekstrapolacji, a średnia odpowiednio "
                     f"{fmt(group['mae_m'],0)} i {fmt(group['linear_mae_m'],0)} m.")
-        audit+=" Duże odchylenia części orbit pogarszają średnią. Test dotyczy obiektów nadal katalogowanych, nie samego procesu fragmentacji."
+        if any(group['mae_m']>group['linear_mae_m'] for group in hosts.values()):
+            audit+=" W co najmniej jednej chmurze średni błąd modelu jest większy niż przy ekstrapolacji."
+        audit+=" Test dotyczy obiektów nadal katalogowanych, nie samego procesu fragmentacji."
     src=[('NASA ODQN 17(1), s. 5 · styczeń 2013','https://www.orbitaldebris.jsc.nasa.gov/quarterly-news/pdfs/odqnv17i1.pdf'),
          ('NASA ODQN 20(1–2), s. 6 · dane ze stycznia 2016','https://www.orbitaldebris.jsc.nasa.gov/quarterly-news/pdfs/odqnv20i1-2.pdf'),
          ('CelesTrak · historyczna aktywność słoneczna','https://celestrak.org/SpaceData/SW-All.csv'),

@@ -17,7 +17,9 @@ from scipy.stats import t as student
 from audit_study import audit, paired
 from kessler_sim.measurements import EDGES, FOLLOW, band
 from kessler_sim.orbits import R_MEAN
-from kessler_sim.study import CASES, DEFAULT_FULL_CATALOGUE, YEAR, provenance, START
+from kessler_sim.scenario import study_physics
+from kessler_sim.study import (CASES, DEFAULT_FULL_CATALOGUE, SCENARIO, YEAR, provenance, START,
+                               study_options, study_paths)
 from kessler_sim.study_report import save_csv, write_report
 from kessler_sim.study_provenance import compatible
 
@@ -210,7 +212,7 @@ def study_tables(paths, frozen, seeds, out):
     return metrics, by_band
 
 
-def arc_check(frozen):
+def arc_check(frozen, options=None):
     """Compare Nov TLE drag forecasts to Dec GP elements, matching NORAD IDs.
 
     Use the end catalogue only for matching and for the final semi-major axis.
@@ -257,12 +259,18 @@ def arc_check(frozen):
         if not sample:
             raise ValueError('no matched observations')
         fits=fitted_area_to_mass(sample,start)
+        if options:       # the same refit to the variant's atmosphere as for the catalogue
+            from kessler_sim.full_catalogue import refit_decay_am
+            known=np.isfinite(fits)
+            rows_=[dict(param_source='decay_fit') for x,k in zip(sample,known) if k]
+            el_=np.array([x['elements'] for x,k in zip(sample,known) if k])
+            fits[known]=refit_decay_am(rows_,el_,fits[known],start,options)[0]
         params=[debris_parameters(x['id'],x['name'],a) for x,a in zip(sample,fits)]
         sim=Simulation(epoch_jd=start)
         el=orbits.Elements(*np.array([x['elements'] for x in sample]).T)
         sim.table.add([x['id'] for x in sample],label,'debris',[p[3] for p in params],
                       [p[0]/2 for p in params],el,0.,am_m2_per_kg=[p[2] for p in params])
-        sim.enable_drag(DragConfig(solar_cycle='nominal',stationkeeping=False))
+        sim.enable_drag(DragConfig(solar_cycle='nominal',stationkeeping=False,**(options or {})))
         sim.advance_drag(seconds)
         rows=sim.table.alive_rows(seconds)
         model=sim.table.elements_at(seconds,rows).a-el.a[rows]
@@ -285,10 +293,10 @@ def arc_check(frozen):
     return result
 
 
-def analyse(out, n=10):
+def analyse(out, n=10, scenario=SCENARIO):
     paths = sorted((out/'runs').glob('*.json.gz'))
     seeds = list(range(1,n+1))
-    sources = provenance()
+    sources = provenance(scenario)
     for file,key in [('benchmark','source'), ('historical','engine'),('solar_cloud','engine')]:
         obj=json.loads((out/(file+'.json')).read_text(encoding='utf-8'))
         if not compatible(obj[key], sources, impact=file=='solar_cloud'):
@@ -309,10 +317,11 @@ def analyse(out, n=10):
     obs = frozen['objects']
     if len({r['norad_id'] for r in obs})!=len(obs) or len(obs)!=frozen['report']['counts']['exported']:
         raise ValueError('inconsistent catalogue')
-    checks = audit(paths)
-    checks['arc_check'] = arc_check(frozen)
+    checks = audit(paths, sources)
+    checks['arc_check'] = arc_check(frozen, study_physics(scenario)[1])
+    checks['scenario'] = scenario
     metrics, shell = study_tables(paths,frozen,seeds,out)
-    write_report(paths,out)
+    write_report(paths,out,scenario)
     save_csv(out/'differences.csv',paired(out))
     base = [a for a in metrics if a['case']=='closed']
     checks.update(blackout_verified=True,seeds=seeds,number_of_cases=len(CASES),
@@ -333,9 +342,10 @@ def analyse(out, n=10):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--out',type=Path,default=Path('results/nine'))
+    study_options(p)
     p.add_argument('--seeds',type=int,default=10)
     a=p.parse_args()
     if a.seeds<2:
         p.error('at least two seeds')
-    analyse(a.out,a.seeds)
+    scenario, out = study_paths(a)
+    analyse(out,a.seeds,scenario)

@@ -1,6 +1,6 @@
 {
     "name": "catalogue_full_v3",
-    "description": "V2 with the velocity limit applied per fragment (V3). Full local catalogue, experimental per-parent unknown fallback, 50% proxy cap and tracked structural residual proxies. Baseline catalogue_full remains unchanged.",
+    "description": "V3 for the nine studies: V2 with the velocity limit applied per fragment, a co-rotating atmosphere with geomagnetic Ap, and catalogue A/M refitted to that atmosphere when loading (the catalogue file is not changed). Experimental delta-v and A/M laws are off.",
     "full_catalogue": true,
     "seed": 42,
     "l_min_m": 0.1,
@@ -9,5 +9,10 @@
     "am_model": "parental_v2",
     "velocity_cap": "per_fragment",
     "max_proxy_fraction": 0.5,
-    "track_residual_remnants": true
+    "track_residual_remnants": true,
+    "drag": {
+        "corotation": true,
+        "ap": "series"
+    },
+    "refit_catalogue_am": true
 }
