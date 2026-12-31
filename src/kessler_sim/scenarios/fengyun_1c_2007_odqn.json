@@ -1,0 +1,62 @@
+{
+    "name": "fengyun_1c_2007_odqn",
+    "description": "EXPERIMENTAL V3, built by tools/historical_orbits.py. Perigee, apogee and inclination are published values, not state vectors at the event. Node and anomaly are constructed (true anomaly 90 deg at the event). 25730: NASA ODQN 11(2), April 2007: 845 x 865 km, 98.6 deg before the test. ASAT test: the interceptor is not a catalogued satellite; its trajectory and mass are assumptions.",
+    "catalogue": false,
+    "epoch_utc": "2007-01-11T22:16:00Z",
+    "seed": 2007,
+    "l_min_m": 0.1,
+    "max_fragments": 5000,
+    "reentry_altitude_km": 150,
+    "objects": [
+        {
+            "id": 25730,
+            "name": "FENGYUN 1C",
+            "category": "active",
+            "mass_kg": 880.0,
+            "radius_m": 1.5,
+            "t_ref_s": 600,
+            "elements": {
+                "a_km": 7233.135,
+                "e": 0.0013825263872442586,
+                "i_deg": 98.6,
+                "raan_deg": 174.99078171,
+                "argp_deg": 59.62311625000001,
+                "mean_anomaly_deg": 89.84157419635955
+            },
+            "am_parent_type": "SC"
+        },
+        {
+            "id": 900001,
+            "name": "ASAT INTERCEPTOR",
+            "category": "rocket_body",
+            "mass_kg": 600.0,
+            "radius_m": 0.5,
+            "t_ref_s": 600,
+            "t_created_s": 324,
+            "state": {
+                "r_km": [
+                    6264.066686,
+                    -0.0,
+                    3616.560588
+                ],
+                "v_kms": [
+                    1.535055,
+                    0.069067,
+                    1.341207
+                ]
+            },
+            "am_parent_type": "RB"
+        }
+    ],
+    "breakups": [
+        {
+            "t_s": 600,
+            "id_a": 25730,
+            "id_b": 900001
+        }
+    ],
+    "am_model": "parental_v2",
+    "max_proxy_fraction": 0.5,
+    "track_residual_remnants": true,
+    "velocity_cap": "per_fragment"
+}

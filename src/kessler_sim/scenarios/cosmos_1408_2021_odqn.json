@@ -1,0 +1,62 @@
+{
+    "catalogue": false,
+    "epoch_utc": "2021-11-15T02:40:00Z",
+    "seed": 2021,
+    "l_min_m": 0.1,
+    "max_fragments": 5000,
+    "reentry_altitude_km": 150,
+    "objects": [
+        {
+            "id": 13552,
+            "name": "COSMOS 1408",
+            "category": "satellite",
+            "mass_kg": 1750.0,
+            "radius_m": 1.6,
+            "t_ref_s": 600,
+            "elements": {
+                "a_km": 6855.635,
+                "e": 0.0018233176066112036,
+                "i_deg": 82.6,
+                "raan_deg": 347.42433834165337,
+                "argp_deg": 330.0,
+                "mean_anomaly_deg": 89.79106330862658
+            },
+            "am_parent_type": "SC"
+        },
+        {
+            "id": 900002,
+            "name": "ASAT INTERCEPTOR 2021",
+            "category": "rocket_body",
+            "mass_kg": 20.0,
+            "radius_m": 0.3,
+            "t_ref_s": 600,
+            "t_created_s": 324,
+            "state": {
+                "r_km": [
+                    3512.062817328956,
+                    -1.319099277610643e-12,
+                    5887.684903328289
+                ],
+                "v_kms": [
+                    0.768435271096394,
+                    0.39999999999999974,
+                    1.288218628236299
+                ]
+            },
+            "am_parent_type": "RB"
+        }
+    ],
+    "breakups": [
+        {
+            "t_s": 600,
+            "id_a": 13552,
+            "id_b": 900002
+        }
+    ],
+    "name": "cosmos_1408_2021_odqn",
+    "description": "EXPERIMENTAL V3, built by tools/historical_orbits.py. Perigee, apogee and inclination are published values, not state vectors at the event. Node and anomaly are constructed (true anomaly 90 deg at the event). 13552: NASA ODQN 26(1), March 2022: 490 x 465 km, 82.6 deg before the test. ASAT test: the interceptor is not a catalogued satellite; its trajectory and mass are assumptions. Mass 1750 kg (ODQN, GCAT); radius from the GCAT length 3.2 m; the breakup latitude and the time of day (GCAT: 0250?) are uncertain.",
+    "am_model": "parental_v2",
+    "max_proxy_fraction": 0.5,
+    "track_residual_remnants": true,
+    "velocity_cap": "per_fragment"
+}

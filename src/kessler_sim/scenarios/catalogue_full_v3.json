@@ -1,0 +1,13 @@
+{
+    "name": "catalogue_full_v3",
+    "description": "V2 with the velocity limit applied per fragment (V3). Full local catalogue, experimental per-parent unknown fallback, 50% proxy cap and tracked structural residual proxies. Baseline catalogue_full remains unchanged.",
+    "full_catalogue": true,
+    "seed": 42,
+    "l_min_m": 0.1,
+    "max_fragments": 5000,
+    "reentry_altitude_km": 150,
+    "am_model": "parental_v2",
+    "velocity_cap": "per_fragment",
+    "max_proxy_fraction": 0.5,
+    "track_residual_remnants": true
+}

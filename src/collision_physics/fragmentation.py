@@ -7,6 +7,8 @@ CATASTROPHIC_EMR_JG = 40.0          # próg katastroficzności [J/g]
 L_MIN_DEFAULT_M = 0.10              # dolna granica generowanych fragmentów [m]
 AM_MODELS = ("legacy", "SC", "RB", "parental", "parental_v2")
 AM_PARENT_TYPES = ("unknown", "SC", "RB")
+# "common": V1/V2, one fast fragment contracts the whole cloud. "per_fragment": V3.
+VELOCITY_CAPS = ("common", "per_fragment")
 LC_AM_VALIDITY_M = 0.11             # dolna granica ważności bimodalnego A/M [m]
 
 N_COEFF = 0.1                       # N(>Lc) = 0.1 * M^0.75 * Lc^-1.71
@@ -40,12 +42,43 @@ _AM_SIG1 = ([-1.3, -0.3], [0.1, 0.3])
 _AM_MU2 = ([-0.7, -0.1], [-1.2, -2.0])
 _AM_SIG2 = ([-0.5, -0.3], [0.5, 0.3])
 
+AM_PIVOT_M = 0.15     # reference size of AMLaw.size_slope
+
+
+@dataclass(frozen=True)
+class AMLaw:
+    """EXPERIMENTAL, not validated: change of the NASA A/M distribution of one parent class.
+
+    With m(Lc) the mean of the NASA SC/RB mixture and chi = log10(A/M) sampled from it:
+    chi' = m + shift + size_slope*log10(Lc/0.15 m) + width*(chi - m).
+    Defaults leave the NASA distribution unchanged; no extra random numbers are drawn.
+    """
+    shift: float = 0.0
+    width: float = 1.0
+    size_slope: float = 0.0
+
+    def __post_init__(self):
+        if not all(np.isfinite(x) for x in (self.shift, self.width, self.size_slope)):
+            raise ValueError("A/M law parameters must be finite")
+        if not (-1 <= self.shift <= 1 and 0.25 <= self.width <= 3 and -2 <= self.size_slope <= 2):
+            raise ValueError("A/M law: shift -1..1, width 0.25-3, size_slope -2..2")
+
+    def apply(self, chi, lc_m, parent_type):
+        if self == AMLaw():
+            return chi
+        weights, mu, _ = nasa_am_components(lc_m, parent_type)
+        mean = np.sum(weights * mu, axis=-1)
+        return (mean + self.shift + self.size_slope * np.log10(lc_m / AM_PIVOT_M)
+                + self.width * (chi - mean))
+
+
 @dataclass
 class Body:
     mass_kg: float
     radius_m: float
     velocity_kms: tuple[float, float, float]
     am_type: str = "unknown"
+    am_law: AMLaw | None = None      # experimental, parental A/M modes only
 
 
 @dataclass
@@ -186,8 +219,40 @@ def sample_nasa_log_am(lc, parent_type, rng):
                       np.take_along_axis(sigma, idx, axis=-1)[..., 0])
 
 
-def sample_delta_v_kms(chi, rng):
-    mu = DV_MU_SLOPE * chi + DV_MU_OFFSET
+@dataclass(frozen=True)
+class DeltaVLaw:
+    """EXPERIMENTAL, not validated: opt-in replacement of the SBM collision delta-v mean.
+
+    mu(chi) = mu_SBM(pivot) + slope*(chi - pivot) + level_shift, mu = mean log10(dv [m/s]).
+    A fraction ``explosion_fraction`` of the fragments instead follows the published SBM
+    explosion mean 0.2*chi + 1.85. pivot=None: median chi of the event's fragments.
+    Defaults reproduce the SBM up to rounding. sigma and directions are unchanged.
+    """
+    slope: float = DV_MU_SLOPE
+    level_shift: float = 0.0
+    explosion_fraction: float = 0.0
+    pivot: float | None = None
+
+    def __post_init__(self):
+        values = [self.slope, self.level_shift, self.explosion_fraction]
+        if self.pivot is not None:
+            values.append(self.pivot)
+        if not all(np.isfinite(x) for x in values):
+            raise ValueError("delta-v law parameters must be finite")
+        if not (0 <= self.slope <= 2 and -1 <= self.level_shift <= 1
+                and 0 <= self.explosion_fraction <= 1):
+            raise ValueError("delta-v law: slope 0-2, level_shift -1..1, explosion_fraction 0-1")
+
+    def mean(self, chi, rng):
+        pivot = self.pivot if self.pivot is not None else float(np.median(chi)) if len(chi) else 0.0
+        mu = DV_MU_SLOPE * pivot + DV_MU_OFFSET + self.slope * (chi - pivot) + self.level_shift
+        if self.explosion_fraction:
+            mu = np.where(rng.random(len(chi)) < self.explosion_fraction, 0.2 * chi + 1.85, mu)
+        return mu
+
+
+def sample_delta_v_kms(chi, rng, law=None):
+    mu = DV_MU_SLOPE * chi + DV_MU_OFFSET if law is None else law.mean(chi, rng)
     speed_kms = 10.0 ** rng.normal(mu, DV_SIGMA) / 1000.0
     d = rng.normal(size=(len(chi), 3))
     d /= np.linalg.norm(d, axis=1, keepdims=True)
@@ -222,13 +287,66 @@ def _cap_delta_v(dv, mass, cap_kms):
     return dv, True, before, after
 
 
+def limit_kicks(kicks_kms, masses_kg, centres_kms, cap_kms):
+    """Smallest mass-weighted change that puts every fragment inside the speed limit.
+
+    Minimises sum(m |k - k0|^2) subject to |centre + k| <= cap for each fragment and
+    sum(m k) = 0. The solution is k = P(k0 + shift) with one momentum multiplier
+    ``shift``; P projects a fragment's state velocity onto the sphere of radius cap.
+    ``kicks_kms`` must have zero mass-weighted sum and every centre must be feasible.
+    Kinetic energy cannot increase, because zero kicks are feasible.
+    Returns (kicks, number of fragments that were above the limit).
+    """
+    k0 = np.asarray(kicks_kms, dtype=float)
+    mass = np.asarray(masses_kg, dtype=float)
+    centres = np.broadcast_to(np.asarray(centres_kms, dtype=float), k0.shape)
+    above = int(np.count_nonzero(np.linalg.norm(centres + k0, axis=1) > cap_kms))
+    if not above:
+        return k0.copy(), 0
+    if np.any(np.linalg.norm(centres, axis=1) > cap_kms):
+        raise ValueError("cloud centre is outside the velocity limit")
+    radius = cap_kms * (1.0 - 1e-12)
+    total = float(mass.sum())
+
+    def project(shift):
+        x = centres + k0 + shift
+        speed = np.linalg.norm(x, axis=1)
+        out = speed > radius
+        x[out] *= (radius / speed[out])[:, None]
+        kicks = x - centres
+        return kicks, mass @ kicks / total, x, speed, out
+
+    shift = np.zeros(3)
+    kicks, error, x, speed, out = project(shift)
+    for _ in range(200):
+        if np.linalg.norm(error) <= 1e-13 * cap_kms:
+            break
+        # Newton step: the Jacobian of P is the identity inside the sphere.
+        unit = x[out] / radius
+        weight = mass[out] * radius / speed[out]
+        jacobian = (mass[~out].sum() * np.eye(3) + weight.sum() * np.eye(3)
+                    - (unit * weight[:, None]).T @ unit) / total
+        trial = shift - np.linalg.solve(jacobian + 1e-12 * np.eye(3), error)
+        result = project(trial)
+        if not np.linalg.norm(result[1]) < np.linalg.norm(error):
+            trial = shift - error              # always-convergent fallback step
+            result = project(trial)
+        shift = trial
+        kicks, error, x, speed, out = result
+    if np.linalg.norm(error) > 1e-10 * cap_kms:
+        raise ArithmeticError("velocity limit and momentum balance did not converge")
+    return kicks - error, above
+
+
 def simulate_collision(a: Body, b: Body, l_min_m=L_MIN_DEFAULT_M, seed=None, *,
                        hypervelocity_threshold_kms=HYPERVELOCITY_THRESHOLD_KMS,
-                       am_model="legacy") -> BreakupResult:
+                       am_model="legacy", velocity_cap="common", dv_law=None) -> BreakupResult:
     if am_model not in AM_MODELS:
         raise ValueError(f"am_model must be one of {AM_MODELS}")
     if am_model != "legacy" and (not np.isfinite(l_min_m) or l_min_m < .001):
         raise ValueError("experimental A/M requires l_min_m >= 1 mm")
+    if velocity_cap not in VELOCITY_CAPS:
+        raise ValueError(f"velocity_cap must be one of {VELOCITY_CAPS}")
     rng = np.random.default_rng(seed)
 
     target, projectile = (a, b) if a.mass_kg >= b.mass_kg else (b, a)
@@ -299,6 +417,8 @@ def simulate_collision(a: Body, b: Body, l_min_m=L_MIN_DEFAULT_M, seed=None, *,
             # or A/M law of the other parent. Also works on later generations.
             chi[sel] = (sample_log_area_to_mass(lc[sel], rng) if body.am_type == "unknown"
                         else sample_nasa_log_am(lc[sel], body.am_type, rng))
+            if body.am_law is not None and body.am_type != "unknown":
+                chi[sel] = body.am_law.apply(chi[sel], lc[sel], body.am_type)
     else:
         chi = (sample_log_area_to_mass(lc, rng) if effective.startswith("legacy")
                else sample_nasa_log_am(lc, effective, rng))
@@ -322,11 +442,20 @@ def simulate_collision(a: Body, b: Body, l_min_m=L_MIN_DEFAULT_M, seed=None, *,
         keep = order[np.cumsum(mass[order]) <= budget]
     lc, chi, mass = lc[keep], chi[keep], mass[keep]
 
-    dv = sample_delta_v_kms(chi, rng)
+    dv = (sample_delta_v_kms(chi, rng) if dv_law is None
+          else sample_delta_v_kms(chi, rng, dv_law))
     count_above_cap = (int(np.count_nonzero(np.linalg.norm(
         _mass_centre_delta_v(dv, mass), axis=1) > dv_cap_kms))
         if dv_cap_kms is not None else 0)
-    dv, cap_applied, max_before_cap, _ = _cap_delta_v(dv, mass, dv_cap_kms)
+    if velocity_cap == "per_fragment" and dv_cap_kms is not None:
+        dv = _mass_centre_delta_v(dv, mass)
+        max_before_cap = float(np.linalg.norm(dv, axis=1).max()) if len(dv) else 0.0
+        cap_applied = False
+        if max_before_cap > dv_cap_kms:
+            dv, _ = limit_kicks(dv, mass, np.zeros(3), dv_cap_kms)
+            cap_applied = True
+    else:
+        dv, cap_applied, max_before_cap, _ = _cap_delta_v(dv, mass, dv_cap_kms)
     ke_dv = 0.5 * float(np.sum(mass * (np.linalg.norm(dv, axis=1) * 1000.0) ** 2))
     mu_red = target.mass_kg * projectile.mass_kg / m_tot
     ke_cm = 0.5 * mu_red * (v_rel * 1000.0) ** 2

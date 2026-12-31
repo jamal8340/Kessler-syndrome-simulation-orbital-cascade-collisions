@@ -45,8 +45,17 @@ class BreakupConfig:
     am_model: str = "legacy"  # opt-in homogeneous or parental sensitivity mode
     track_residual_remnants: bool = False  # experimental; opt in for new comparisons
     max_proxy_fraction: float = 1.0
+    am_laws: dict | None = None  # experimental {parent id: AMLaw parameters}
+    dv_law: dict | None = None  # experimental DeltaVLaw parameters; None is the NASA SBM
+    velocity_cap: str = "common"  # "per_fragment" is the V3 velocity limit
 
     def __post_init__(self):
+        for law in (self.am_laws or {}).values():
+            fr.AMLaw(**law)
+        if self.dv_law is not None:
+            fr.DeltaVLaw(**self.dv_law)          # fail early on unknown or invalid values
+        if self.velocity_cap not in fr.VELOCITY_CAPS:
+            raise ValueError(f"velocity_cap must be one of {fr.VELOCITY_CAPS}")
         if not 0 <= self.max_proxy_fraction <= 1:
             raise ValueError("max_proxy_fraction must lie in [0,1]")
 
@@ -335,7 +344,8 @@ def _delta_v_diagnostics(kicks_kms, fragment_delta_v_kms, masses_kg, am_m2_per_k
 
 
 def _cloud_velocities(masses, kicks, owner, parent_masses, parent_velocities, v_cm, energy_cm,
-                      max_cm_delta_v_kms=None, return_cap_scale=False):
+                      max_cm_delta_v_kms=None, return_cap_scale=False,
+                      clipped=None):
     """Reconstruct two fragment clouds within the CM energy and velocity limits.
 
     Per-cloud centring makes each kick cloud's mass-weighted momentum zero. The
@@ -345,6 +355,10 @@ def _cloud_velocities(masses, kicks, owner, parent_masses, parent_velocities, v_
     Only if the centres themselves are outside the envelope (possible for an
     artificially tight cap) fall back to contracting the complete CM state.
     Both operations preserve total momentum and cannot increase CM energy.
+
+    ``clipped`` (a list) selects the V3 rule instead: only fragments above the
+    envelope are limited, cloud by cloud, and their number is appended to it. The
+    energy budget above stays a common scale in both rules.
     """
     kicks = kicks.copy()
     for side in range(2):
@@ -380,6 +394,14 @@ def _cloud_velocities(masses, kicks, owner, parent_masses, parent_velocities, v_
                 cap_scale = max_cm_delta_v_kms / max_cm_speed
                 velocity = v_cm + cap_scale * (velocity - v_cm)
                 centres = v_cm + cap_scale * (centres - v_cm)
+            elif clipped is not None:
+                for side in range(2):
+                    sel = owner == side
+                    if sel.any():
+                        kicks[sel], count = fr.limit_kicks(
+                            kicks[sel], masses[sel], centres[side] - v_cm, max_cm_delta_v_kms)
+                        clipped.append(count)
+                velocity = centres[owner] + kicks
             else:
                 # Each cloud's local kicks have zero mass-weighted sum. Scaling
                 # them by a common factor leaves both cloud momenta unchanged.
@@ -457,9 +479,15 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
         np.random.SeedSequence([config.seed, event_id]).generate_state(1)[0])
     body_a = fr.Body(m_a, float(table.radius_m[row_a]), tuple(v_a), table.am_parent_type[row_a])
     body_b = fr.Body(m_b, float(table.radius_m[row_b]), tuple(v_b), table.am_parent_type[row_b])
+    for body, row in ((body_a, row_a), (body_b, row_b)):
+        law = (config.am_laws or {}).get(int(table.ids[row]))
+        if law is not None:
+            body.am_law = fr.AMLaw(**law)
     res = fr.simulate_collision(
         body_a, body_b, l_min_m=l_min, seed=seed,
-        hypervelocity_threshold_kms=hypervelocity_threshold, am_model=config.am_model)
+        hypervelocity_threshold_kms=hypervelocity_threshold, am_model=config.am_model,
+        velocity_cap=config.velocity_cap,
+        dv_law=None if config.dv_law is None else fr.DeltaVLaw(**config.dv_law))
 
     v_cm = res.v_cm_kms
     parent_masses = np.array([m_a, m_b])
@@ -471,6 +499,7 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
     bulk_scale = None
     remaining = None
     cm_cap_scale = 1.0
+    clipped = [] if config.velocity_cap == "per_fragment" else None
     centres = None
     assignment_rejected = 0
     proxy_audit = []
@@ -500,7 +529,7 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
         velocity, centres, bulk_scale, cm_cap_scale = _cloud_velocities(
             res.mass_kg, res.velocity_kms - v_cm, owner, parent_masses,
             parent_velocities, v_cm, energy_cm, max_cm_delta_v_kms=res.dv_cap_kms,
-            return_cap_scale=True)
+            return_cap_scale=True, clipped=clipped)
         kick_vectors = velocity - centres[owner]
         origin = np.array([id_a, id_b], dtype=np.int64)[owner]
         # Wire semantics: actual velocity change relative to original parent.
@@ -616,7 +645,7 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
         "parent_relative_delta_v_direction_resultant": _direction_resultant(dv),
     })
     cap_applicable = res.dv_cap_kms is not None
-    cap_applied = bool(res.dv_cap_applied or cm_cap_scale < 1.0)
+    cap_applied = bool(res.dv_cap_applied or cm_cap_scale < 1.0 or (clipped and sum(clipped)))
     final_max_delta_v_kms = float(np.linalg.norm(relative, axis=1).max()) if len(relative) else 0.0
     final_max_parent_relative_delta_v_kms = (
         float(np.linalg.norm(dv, axis=1).max()) if res.catastrophic and len(dv) else
@@ -673,6 +702,17 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
         "final_max_cm_frame_state_speed_kms": final_max_cm_frame_state_speed_kms,
         "final_max_parent_relative_delta_v_kms": final_max_parent_relative_delta_v_kms,
     })
+    if config.am_laws:
+        delta_v_diagnostics["am_laws_experimental"] = {
+            str(k): dict(v) for k, v in config.am_laws.items()}
+    if config.dv_law is not None:
+        delta_v_diagnostics["dv_law_experimental"] = dict(config.dv_law)
+    if clipped is not None:     # V3 only, so V1/V2 reports stay unchanged
+        delta_v_diagnostics.update({
+            "velocity_cap_policy": config.velocity_cap,
+            "cloud_cm_frame_fragments_limited": int(sum(clipped)),
+            "cloud_cm_frame_cap_policy": "per_fragment_projection" if res.catastrophic else None,
+        })
     delta_v_diagnostics.update({
         "residual_remnants": {
             "enabled": config.track_residual_remnants,

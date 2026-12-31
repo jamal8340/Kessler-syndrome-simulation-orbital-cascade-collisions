@@ -21,6 +21,8 @@ def _load():
     arr = np.ctypeslib.ndpointer(np.float64, flags='C_CONTIGUOUS')
     lib.advance.argtypes = [ctypes.c_int, arr, arr, ctypes.c_double, arr, arr, ctypes.c_int]
     lib.advance.restype = ctypes.c_int
+    lib.advance_ext.argtypes = lib.advance.argtypes + [arr]
+    lib.advance_ext.restype = ctypes.c_int
     lib.neighbours.argtypes = [ctypes.c_int, arr, ctypes.c_double, ctypes.c_int,
                                np.ctypeslib.ndpointer(np.int32, flags='C_CONTIGUOUS')]
     lib.neighbours.restype = ctypes.c_int
@@ -60,12 +62,43 @@ def parameters(cfg):
     return model, len(years)
 
 
+def extension(cfg, ap_series):
+    """Argument of advance_ext, or None when no opt-in physics is selected.
+
+    ap_series: Ap on the dates of the solar table that was passed in ``model``.
+    """
+    if not cfg.corotation and cfg.ap is None:
+        return None
+    head = [drag.OMEGA_EARTH if cfg.corotation else 0.]
+    if cfg.ap is None:
+        return np.r_[head, 0.]
+    levels, table = drag.ap_density_table()
+    return np.r_[head, len(levels), levels, table.ravel(), ap_series]
+
+
+def forecast_extension(cfg):
+    if cfg.ap == "series":
+        series = drag.forecast_ap_table()[cfg.solar_cycle]
+    else:
+        series = None if cfg.ap is None else np.full(len(drag.solar_cycle_table()[0]), float(cfg.ap))
+    return extension(cfg, series)
+
+
+def run(n, segments, am, until, deaths, model, dates, ext=None):
+    """Native integrator; returns nonzero on an invalid segment."""
+    lib = _load()
+    if ext is None:
+        return lib.advance(n, segments, am, until, deaths, model, dates)
+    return lib.advance_ext(n, segments, am, until, deaths, model, dates, ext)
+
+
 def advance(sim, rows, t):
     tb = sim.table
     data = tb.orbit_history.latest[rows].copy(order='C')
     am = drag.area_to_mass(tb.am_m2_per_kg[rows], tb.radius_m[rows], tb.mass_kg[rows])
     deaths = np.full(len(rows), np.inf)
-    if _load().advance(len(rows), data, am, t, deaths, *parameters(sim.drag_config)):
+    if run(len(rows), data, am, t, deaths, *parameters(sim.drag_config),
+           forecast_extension(sim.drag_config)):
         raise ArithmeticError("invalid native drag segment")
     tb.orbit_history.latest[rows] = data
     reentered = np.isfinite(deaths)

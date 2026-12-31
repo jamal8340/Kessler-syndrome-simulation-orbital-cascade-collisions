@@ -1,0 +1,57 @@
+{
+    "name": "iridium_cosmos_2009_gcat",
+    "description": "EXPERIMENTAL V3, built by tools/historical_orbits.py. Perigee, apogee and inclination are published values, not state vectors at the event. Node and anomaly are constructed (true anomaly 90 deg at the event). 24946: GCAT satcat, orbit of 1997-10-14 (12 years before the event). 22675: GCAT satcat, orbit of 1993-07-23 (16 years before the event).",
+    "catalogue": false,
+    "epoch_utc": "2009-02-10T16:46:00Z",
+    "seed": 2009,
+    "l_min_m": 0.1,
+    "max_fragments": 5000,
+    "reentry_altitude_km": 150,
+    "objects": [
+        {
+            "id": 24946,
+            "name": "IRIDIUM 33",
+            "category": "active",
+            "mass_kg": 560.0,
+            "radius_m": 1.2,
+            "t_ref_s": 600,
+            "elements": {
+                "a_km": 7155.135,
+                "e": 0.00041927930080983797,
+                "i_deg": 86.39,
+                "raan_deg": 348.4574518534803,
+                "argp_deg": 342.86498144685544,
+                "mean_anomaly_deg": 89.9519541326605
+            },
+            "am_parent_type": "SC"
+        },
+        {
+            "id": 22675,
+            "name": "COSMOS 2251",
+            "category": "active",
+            "mass_kg": 900.0,
+            "radius_m": 1.5,
+            "t_ref_s": 600,
+            "elements": {
+                "a_km": 7171.635,
+                "e": 0.0017429777170756737,
+                "i_deg": 74.04,
+                "raan_deg": 245.10005333397277,
+                "argp_deg": 7.27360542896511,
+                "mean_anomaly_deg": 89.80026956718177
+            },
+            "am_parent_type": "SC"
+        }
+    ],
+    "breakups": [
+        {
+            "t_s": 600,
+            "id_a": 24946,
+            "id_b": 22675
+        }
+    ],
+    "am_model": "parental_v2",
+    "max_proxy_fraction": 0.5,
+    "track_residual_remnants": true,
+    "velocity_cap": "per_fragment"
+}

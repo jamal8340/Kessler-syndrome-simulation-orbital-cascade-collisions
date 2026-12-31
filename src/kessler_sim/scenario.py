@@ -9,6 +9,9 @@ A scenario is a JSON file (see ``scenarios/*.json``)::
       "seed": 42, "l_min_m": 0.1, "max_fragments": 5000, "reentry_altitude_km": 150,
       "hypervelocity_threshold_kms": 4.0,  # null disables the NASA SBM collision cap
       "track_residual_remnants": true,    # optional structural proxies (default false)
+      "velocity_cap": "per_fragment",     # V3 speed limit (default "common": V1/V2)
+      "dv_law": {"slope": 0.5},           # EXPERIMENTAL, not validated (default: NASA SBM)
+      "am_laws": {"panel": {"shift": 0.3}},  # EXPERIMENTAL A/M per object "am_class"
       "objects": [                           # extra objects, defined by mean elements
         {"id": 24946, "name": "IRIDIUM 33", "category": "active", "mass_kg": 560,
          "radius_m": 1.2, "t_ref_s": 600,
@@ -77,6 +80,18 @@ def _elements_from_spec(spec: dict) -> orbits.Elements:
     )
 
 
+def _am_laws(spec: dict) -> dict | None:
+    """{object id: law} from the parents' construction class ("am_class") and "am_laws"."""
+    laws = spec.get("am_laws")
+    if not laws:
+        return None
+    unknown = {o.get("am_class") for o in spec.get("objects", []) if o.get("am_class")} - set(laws)
+    if unknown:
+        raise ValueError(f"no am_laws entry for class {sorted(unknown)}")
+    return {int(o["id"]): laws[o["am_class"]]
+            for o in spec.get("objects", []) if o.get("am_class")} or None
+
+
 def load_scenario(name_or_path) -> Simulation:
     path = resolve(name_or_path)
     spec = json.loads(path.read_text(encoding="utf-8"))
@@ -93,6 +108,9 @@ def load_scenario(name_or_path) -> Simulation:
         track_residual_remnants=track_remnants,
         max_proxy_fraction=float(spec.get("max_proxy_fraction", 1.)),
         am_model=am_model,
+        velocity_cap=spec.get("velocity_cap", BreakupConfig.velocity_cap),
+        dv_law=spec.get("dv_law"),
+        am_laws=_am_laws(spec),
         seed=int(spec.get("seed", BreakupConfig.seed)),
         l_min_m=float(spec.get("l_min_m", BreakupConfig.l_min_m)),
         max_fragments=int(spec.get("max_fragments", BreakupConfig.max_fragments)),

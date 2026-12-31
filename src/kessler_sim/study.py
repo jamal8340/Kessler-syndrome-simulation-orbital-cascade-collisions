@@ -58,15 +58,25 @@ CASES = {
 START = 600.
 SCENARIO = 'catalogue_full_remnants'
 V2 = 'catalogue_full_v2'
+V3 = 'catalogue_full_v3'
 
 
 def study_options(parser):
     parser.add_argument('--v2', action='store_true',
                         help='use per-parent unknown A/M and a 50 percent proxy limit')
+    parser.add_argument('--v3', action='store_true',
+                        help='V2 with the breakup speed limit applied per fragment')
     parser.add_argument('--out', type=Path)
 
 
 def study_paths(args):
+    if getattr(args, 'v3', False):
+        if args.v2:
+            raise ValueError('choose --v2 or --v3, not both')
+        out = args.out or Path('results/nine_v3')
+        if out.resolve() in (Path('results/nine').resolve(), Path('results/nine_v2').resolve()):
+            raise ValueError('choose a separate --out for v3')
+        return V3, out
     if args.v2:
         out = args.out or Path('results/nine_v2')
         if out.resolve() == Path('results/nine').resolve():

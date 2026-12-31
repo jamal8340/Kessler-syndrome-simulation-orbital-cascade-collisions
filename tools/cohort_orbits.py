@@ -59,8 +59,8 @@ def read_cohorts(satcat, gcat, clouds=CLOUDS, cutoff=39000, year=2013):
     return {k: np.array(v).T for k, v in members.items()}
 
 
-def solar(repeat):
-    jd, obs = drag.observed_table()
+def solar(repeat, table=drag.observed_table):
+    jd, obs = table()
     if repeat:
         # Past-only scenario. Even the last day of the 81-day centred window
         # must precede the origin. Replay 11 Julian years with interpolation.
@@ -73,17 +73,35 @@ def solar(repeat):
     return jd, obs
 
 
-def propagate(start, axis, ecc, am, repeat, step_days=30):
-    """Same forward integrator as the study. Only a,e affect reentry times."""
-    cfg = drag.DragConfig(solar_cycle='nominal', epoch_jd=EPOCH, max_step_s=step_days*DAY)
+def native_model(repeat, step_days=30, **drag_options):
+    """Tables of the native integrator with daily historical F10.7."""
+    cfg = drag.DragConfig(solar_cycle='nominal', epoch_jd=EPOCH, max_step_s=step_days*DAY,
+                          **drag_options)
     base, n = fast_drag.parameters(cfg)
     jd, obs = solar(repeat)
+    # Replace forecast block with daily history. The guard prevents periodic wrap.
+    return cfg, jd, np.r_[base[:-2*n], drag.decimal_year(jd), obs]
+
+
+def native_extension(cfg, repeat):
+    """Opt-in physics with historical Ap (same replay rule as F10.7)."""
+    if cfg.ap == 'series':
+        series = solar(repeat, drag.observed_ap_table)[1]
+    else:
+        series = None if cfg.ap is None else np.full(len(drag.observed_table()[0]), float(cfg.ap))
+    return fast_drag.extension(cfg, series)
+
+
+def propagate(start, axis, ecc, am, repeat, step_days=30, inc_deg=None, **drag_options):
+    """Same forward integrator as the study. Only a,e affect reentry times.
+
+    inc_deg is needed with corotation=True.
+    """
+    cfg, jd, params = native_model(repeat, step_days, **drag_options)
     until = DATES[-1]
     if (np.min(start)/DAY + EPOCH < jd[0] or
             (until+cfg.max_step_s/2)/DAY + EPOCH > jd[-1]):
         raise ValueError('outside solar coverage')
-    # Replace forecast block with daily history. The guard prevents periodic wrap.
-    params = np.r_[base[:-2*n], drag.decimal_year(jd), obs]
     start, axis, ecc, am = np.broadcast_arrays(start, axis, ecc, am)
     if not (np.all(np.isfinite(start+axis+ecc+am)) and np.all(am > 0) and
             np.all((ecc >= 0) & (ecc < 1)) and np.all(axis > 0)):
@@ -91,8 +109,13 @@ def propagate(start, axis, ecc, am, repeat, step_days=30):
     rows = np.zeros((start.size, drag.WIDTH))
     rows[:, drag.START] = rows[:, drag.END] = start.ravel()
     rows[:, drag.A], rows[:, drag.E] = axis.ravel(), ecc.ravel()
+    if cfg.corotation:
+        if inc_deg is None:
+            raise ValueError('a co-rotating atmosphere needs inc_deg')
+        rows[:, drag.I] = np.radians(np.broadcast_to(inc_deg, start.shape)).ravel()
     deaths = np.full(start.size, np.inf)
-    if fast_drag._load().advance(len(rows), rows, am.ravel().copy(), until, deaths, params, len(jd)):
+    if fast_drag.run(len(rows), rows, am.ravel().copy(), until, deaths, params, len(jd),
+                     native_extension(cfg, repeat)):
         raise ArithmeticError('integration failure')
     return deaths.reshape(start.shape)
 
