@@ -61,7 +61,7 @@ uv run --frozen python tools/analyse_nine.py --v2 --seeds 10
 
 ```powershell
 uv run --frozen python -m kessler_sim.study --fast --cases closed impact --seeds 1 --years 1 --workers 1 --out results/nine_v1_check
-uv run --frozen python tools/compare_versions.py results/nine results/nine_v1_check --out results/compare_v1_check
+uv run --frozen python tools/compare_versions.py results/nine results/nine_v1_check --out results/compare_v1_check --subset
 (Import-Csv results/compare_v1_check/comparison.csv | ForEach-Object { [math]::Abs([double]$_.difference) } | Measure-Object -Maximum).Maximum
 ```
 

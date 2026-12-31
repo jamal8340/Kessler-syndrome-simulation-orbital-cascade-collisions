@@ -1,0 +1,1501 @@
+version,source,case,metric,seed,value
+V1,historical,IRIDIUM 33,initial,1,404.0
+V1,historical,IRIDIUM 33,initial,2,426.0
+V1,historical,IRIDIUM 33,initial,3,393.0
+V1,historical,IRIDIUM 33,initial,4,423.0
+V1,historical,IRIDIUM 33,initial,5,441.0
+V1,historical,IRIDIUM 33,initial,6,426.0
+V1,historical,IRIDIUM 33,initial,7,435.0
+V1,historical,IRIDIUM 33,initial,8,419.0
+V1,historical,IRIDIUM 33,initial,9,434.0
+V1,historical,IRIDIUM 33,initial,10,393.0
+V1,historical,IRIDIUM 33,y2013,1,321.0
+V1,historical,IRIDIUM 33,y2013,2,334.0
+V1,historical,IRIDIUM 33,y2013,3,334.0
+V1,historical,IRIDIUM 33,y2013,4,376.0
+V1,historical,IRIDIUM 33,y2013,5,371.0
+V1,historical,IRIDIUM 33,y2013,6,357.0
+V1,historical,IRIDIUM 33,y2013,7,363.0
+V1,historical,IRIDIUM 33,y2013,8,354.0
+V1,historical,IRIDIUM 33,y2013,9,352.0
+V1,historical,IRIDIUM 33,y2013,10,337.0
+V1,historical,IRIDIUM 33,y2016,1,279.0
+V1,historical,IRIDIUM 33,y2016,2,287.0
+V1,historical,IRIDIUM 33,y2016,3,310.0
+V1,historical,IRIDIUM 33,y2016,4,349.0
+V1,historical,IRIDIUM 33,y2016,5,343.0
+V1,historical,IRIDIUM 33,y2016,6,336.0
+V1,historical,IRIDIUM 33,y2016,7,322.0
+V1,historical,IRIDIUM 33,y2016,8,322.0
+V1,historical,IRIDIUM 33,y2016,9,311.0
+V1,historical,IRIDIUM 33,y2016,10,307.0
+V1,historical,IRIDIUM 33,y2026,1,200.0
+V1,historical,IRIDIUM 33,y2026,2,192.0
+V1,historical,IRIDIUM 33,y2026,3,259.0
+V1,historical,IRIDIUM 33,y2026,4,297.0
+V1,historical,IRIDIUM 33,y2026,5,275.0
+V1,historical,IRIDIUM 33,y2026,6,258.0
+V1,historical,IRIDIUM 33,y2026,7,225.0
+V1,historical,IRIDIUM 33,y2026,8,242.0
+V1,historical,IRIDIUM 33,y2026,9,241.0
+V1,historical,IRIDIUM 33,y2026,10,226.0
+V1,historical,IRIDIUM 33,ratio_16_26,1,0.7168458781362007
+V1,historical,IRIDIUM 33,ratio_16_26,2,0.6689895470383276
+V1,historical,IRIDIUM 33,ratio_16_26,3,0.8354838709677419
+V1,historical,IRIDIUM 33,ratio_16_26,4,0.8510028653295129
+V1,historical,IRIDIUM 33,ratio_16_26,5,0.8017492711370262
+V1,historical,IRIDIUM 33,ratio_16_26,6,0.7678571428571429
+V1,historical,IRIDIUM 33,ratio_16_26,7,0.6987577639751553
+V1,historical,IRIDIUM 33,ratio_16_26,8,0.7515527950310559
+V1,historical,IRIDIUM 33,ratio_16_26,9,0.77491961414791
+V1,historical,IRIDIUM 33,ratio_16_26,10,0.7361563517915309
+V1,historical,IRIDIUM 33,height_km_median,1,735.6261140509955
+V1,historical,IRIDIUM 33,height_km_median,2,735.0139049043228
+V1,historical,IRIDIUM 33,height_km_median,3,798.8214565604126
+V1,historical,IRIDIUM 33,height_km_median,4,827.5090889689413
+V1,historical,IRIDIUM 33,height_km_median,5,797.3543176198777
+V1,historical,IRIDIUM 33,height_km_median,6,770.6549095866651
+V1,historical,IRIDIUM 33,height_km_median,7,771.3302004832976
+V1,historical,IRIDIUM 33,height_km_median,8,769.1311820002684
+V1,historical,IRIDIUM 33,height_km_median,9,775.9174262052907
+V1,historical,IRIDIUM 33,height_km_median,10,774.5137568042294
+V1,historical,IRIDIUM 33,height_km_ks,1,0.25796296296296295
+V1,historical,IRIDIUM 33,height_km_ks,2,0.3067129629629629
+V1,historical,IRIDIUM 33,height_km_ks,3,0.5198412698412699
+V1,historical,IRIDIUM 33,height_km_ks,4,0.6515151515151515
+V1,historical,IRIDIUM 33,height_km_ks,5,0.511010101010101
+V1,historical,IRIDIUM 33,height_km_ks,6,0.3600344530577089
+V1,historical,IRIDIUM 33,height_km_ks,7,0.36
+V1,historical,IRIDIUM 33,height_km_ks,8,0.35101010101010105
+V1,historical,IRIDIUM 33,height_km_ks,9,0.43019056400799144
+V1,historical,IRIDIUM 33,height_km_ks,10,0.38520157325467064
+V1,historical,COSMOS 2251,initial,1,685.0
+V1,historical,COSMOS 2251,initial,2,663.0
+V1,historical,COSMOS 2251,initial,3,708.0
+V1,historical,COSMOS 2251,initial,4,674.0
+V1,historical,COSMOS 2251,initial,5,659.0
+V1,historical,COSMOS 2251,initial,6,684.0
+V1,historical,COSMOS 2251,initial,7,665.0
+V1,historical,COSMOS 2251,initial,8,659.0
+V1,historical,COSMOS 2251,initial,9,650.0
+V1,historical,COSMOS 2251,initial,10,692.0
+V1,historical,COSMOS 2251,y2013,1,606.0
+V1,historical,COSMOS 2251,y2013,2,583.0
+V1,historical,COSMOS 2251,y2013,3,600.0
+V1,historical,COSMOS 2251,y2013,4,599.0
+V1,historical,COSMOS 2251,y2013,5,577.0
+V1,historical,COSMOS 2251,y2013,6,601.0
+V1,historical,COSMOS 2251,y2013,7,574.0
+V1,historical,COSMOS 2251,y2013,8,561.0
+V1,historical,COSMOS 2251,y2013,9,543.0
+V1,historical,COSMOS 2251,y2013,10,578.0
+V1,historical,COSMOS 2251,y2016,1,572.0
+V1,historical,COSMOS 2251,y2016,2,528.0
+V1,historical,COSMOS 2251,y2016,3,542.0
+V1,historical,COSMOS 2251,y2016,4,531.0
+V1,historical,COSMOS 2251,y2016,5,536.0
+V1,historical,COSMOS 2251,y2016,6,545.0
+V1,historical,COSMOS 2251,y2016,7,523.0
+V1,historical,COSMOS 2251,y2016,8,501.0
+V1,historical,COSMOS 2251,y2016,9,501.0
+V1,historical,COSMOS 2251,y2016,10,508.0
+V1,historical,COSMOS 2251,y2026,1,463.0
+V1,historical,COSMOS 2251,y2026,2,385.0
+V1,historical,COSMOS 2251,y2026,3,420.0
+V1,historical,COSMOS 2251,y2026,4,396.0
+V1,historical,COSMOS 2251,y2026,5,429.0
+V1,historical,COSMOS 2251,y2026,6,430.0
+V1,historical,COSMOS 2251,y2026,7,419.0
+V1,historical,COSMOS 2251,y2026,8,385.0
+V1,historical,COSMOS 2251,y2026,9,387.0
+V1,historical,COSMOS 2251,y2026,10,396.0
+V1,historical,COSMOS 2251,ratio_16_26,1,0.8094405594405595
+V1,historical,COSMOS 2251,ratio_16_26,2,0.7291666666666666
+V1,historical,COSMOS 2251,ratio_16_26,3,0.7749077490774908
+V1,historical,COSMOS 2251,ratio_16_26,4,0.7457627118644068
+V1,historical,COSMOS 2251,ratio_16_26,5,0.8003731343283582
+V1,historical,COSMOS 2251,ratio_16_26,6,0.7889908256880734
+V1,historical,COSMOS 2251,ratio_16_26,7,0.8011472275334608
+V1,historical,COSMOS 2251,ratio_16_26,8,0.7684630738522954
+V1,historical,COSMOS 2251,ratio_16_26,9,0.7724550898203593
+V1,historical,COSMOS 2251,ratio_16_26,10,0.7795275590551181
+V1,historical,COSMOS 2251,height_km_median,1,817.0023671233612
+V1,historical,COSMOS 2251,height_km_median,2,780.6532236328253
+V1,historical,COSMOS 2251,height_km_median,3,780.9325392984831
+V1,historical,COSMOS 2251,height_km_median,4,781.8848994961554
+V1,historical,COSMOS 2251,height_km_median,5,802.0747028436749
+V1,historical,COSMOS 2251,height_km_median,6,802.893315223788
+V1,historical,COSMOS 2251,height_km_median,7,791.0443760629519
+V1,historical,COSMOS 2251,height_km_median,8,773.7633079360462
+V1,historical,COSMOS 2251,height_km_median,9,779.9212300941399
+V1,historical,COSMOS 2251,height_km_median,10,775.7278079825944
+V1,historical,COSMOS 2251,height_km_ks,1,0.43352573173456466
+V1,historical,COSMOS 2251,height_km_ks,2,0.2727496641289745
+V1,historical,COSMOS 2251,height_km_ks,3,0.25665024630541877
+V1,historical,COSMOS 2251,height_km_ks,4,0.2580459770114943
+V1,historical,COSMOS 2251,height_km_ks,5,0.3569568362671811
+V1,historical,COSMOS 2251,height_km_ks,6,0.39458700882117076
+V1,historical,COSMOS 2251,height_km_ks,7,0.32300633692700187
+V1,historical,COSMOS 2251,height_km_ks,8,0.24845499328257947
+V1,historical,COSMOS 2251,height_km_ks,9,0.2743339570524814
+V1,historical,COSMOS 2251,height_km_ks,10,0.22352838732149077
+V1,solar_cloud,low,rmst100_y,1,56.06615712924994
+V1,solar_cloud,low,rmst100_y,2,54.90891894389239
+V1,solar_cloud,low,rmst100_y,3,58.307146952334534
+V1,solar_cloud,low,rmst100_y,4,59.16942574440722
+V1,solar_cloud,low,rmst100_y,5,59.05772804463389
+V1,solar_cloud,low,rmst100_y,6,59.255934165151146
+V1,solar_cloud,low,rmst100_y,7,58.09954589174358
+V1,solar_cloud,low,rmst100_y,8,58.39464074734123
+V1,solar_cloud,low,rmst100_y,9,59.08921445675459
+V1,solar_cloud,low,rmst100_y,10,55.82313857592799
+V1,solar_cloud,low,rmst20_y,1,15.900967041797587
+V1,solar_cloud,low,rmst20_y,2,15.692573073953627
+V1,solar_cloud,low,rmst20_y,3,16.07580301179199
+V1,solar_cloud,low,rmst20_y,4,15.997021869933642
+V1,solar_cloud,low,rmst20_y,5,16.253327563903063
+V1,solar_cloud,low,rmst20_y,6,16.082694284321292
+V1,solar_cloud,low,rmst20_y,7,15.957371454649227
+V1,solar_cloud,low,rmst20_y,8,16.060024945132728
+V1,solar_cloud,low,rmst20_y,9,16.01779696084774
+V1,solar_cloud,low,rmst20_y,10,15.74163358041374
+V1,solar_cloud,low,remaining_1,1,3724.0
+V1,solar_cloud,low,remaining_1,2,3613.0
+V1,solar_cloud,low,remaining_1,3,3699.0
+V1,solar_cloud,low,remaining_1,4,3748.0
+V1,solar_cloud,low,remaining_1,5,3877.0
+V1,solar_cloud,low,remaining_1,6,3702.0
+V1,solar_cloud,low,remaining_1,7,3713.0
+V1,solar_cloud,low,remaining_1,8,3700.0
+V1,solar_cloud,low,remaining_1,9,3721.0
+V1,solar_cloud,low,remaining_1,10,3640.0
+V1,solar_cloud,low,remaining_10,1,3259.0
+V1,solar_cloud,low,remaining_10,2,3143.0
+V1,solar_cloud,low,remaining_10,3,3261.0
+V1,solar_cloud,low,remaining_10,4,3339.0
+V1,solar_cloud,low,remaining_10,5,3435.0
+V1,solar_cloud,low,remaining_10,6,3280.0
+V1,solar_cloud,low,remaining_10,7,3312.0
+V1,solar_cloud,low,remaining_10,8,3260.0
+V1,solar_cloud,low,remaining_10,9,3292.0
+V1,solar_cloud,low,remaining_10,10,3168.0
+V1,solar_cloud,low,remaining_25,1,2784.0
+V1,solar_cloud,low,remaining_25,2,2690.0
+V1,solar_cloud,low,remaining_25,3,2879.0
+V1,solar_cloud,low,remaining_25,4,2904.0
+V1,solar_cloud,low,remaining_25,5,3002.0
+V1,solar_cloud,low,remaining_25,6,2877.0
+V1,solar_cloud,low,remaining_25,7,2897.0
+V1,solar_cloud,low,remaining_25,8,2882.0
+V1,solar_cloud,low,remaining_25,9,2915.0
+V1,solar_cloud,low,remaining_25,10,2765.0
+V1,solar_cloud,low,remaining_100,1,1453.0
+V1,solar_cloud,low,remaining_100,2,1398.0
+V1,solar_cloud,low,remaining_100,3,1548.0
+V1,solar_cloud,low,remaining_100,4,1662.0
+V1,solar_cloud,low,remaining_100,5,1627.0
+V1,solar_cloud,low,remaining_100,6,1619.0
+V1,solar_cloud,low,remaining_100,7,1581.0
+V1,solar_cloud,low,remaining_100,8,1549.0
+V1,solar_cloud,low,remaining_100,9,1632.0
+V1,solar_cloud,low,remaining_100,10,1434.0
+V1,solar_cloud,nominal,rmst100_y,1,36.66538675012356
+V1,solar_cloud,nominal,rmst100_y,2,36.13191275296077
+V1,solar_cloud,nominal,rmst100_y,3,38.86337354059512
+V1,solar_cloud,nominal,rmst100_y,4,40.49958372956052
+V1,solar_cloud,nominal,rmst100_y,5,39.229117414040886
+V1,solar_cloud,nominal,rmst100_y,6,40.30704464274549
+V1,solar_cloud,nominal,rmst100_y,7,39.09587398294066
+V1,solar_cloud,nominal,rmst100_y,8,39.40760366877549
+V1,solar_cloud,nominal,rmst100_y,9,40.279265491318135
+V1,solar_cloud,nominal,rmst100_y,10,36.64454626431792
+V1,solar_cloud,nominal,rmst20_y,1,14.106277448468095
+V1,solar_cloud,nominal,rmst20_y,2,13.869546746198525
+V1,solar_cloud,nominal,rmst20_y,3,14.463719828724491
+V1,solar_cloud,nominal,rmst20_y,4,14.442638792455815
+V1,solar_cloud,nominal,rmst20_y,5,14.626887791607205
+V1,solar_cloud,nominal,rmst20_y,6,14.505888434131961
+V1,solar_cloud,nominal,rmst20_y,7,14.319174482405447
+V1,solar_cloud,nominal,rmst20_y,8,14.461438558496104
+V1,solar_cloud,nominal,rmst20_y,9,14.5002502975235
+V1,solar_cloud,nominal,rmst20_y,10,14.039791022381776
+V1,solar_cloud,nominal,remaining_1,1,3665.0
+V1,solar_cloud,nominal,remaining_1,2,3566.0
+V1,solar_cloud,nominal,remaining_1,3,3638.0
+V1,solar_cloud,nominal,remaining_1,4,3701.0
+V1,solar_cloud,nominal,remaining_1,5,3825.0
+V1,solar_cloud,nominal,remaining_1,6,3641.0
+V1,solar_cloud,nominal,remaining_1,7,3665.0
+V1,solar_cloud,nominal,remaining_1,8,3648.0
+V1,solar_cloud,nominal,remaining_1,9,3665.0
+V1,solar_cloud,nominal,remaining_1,10,3586.0
+V1,solar_cloud,nominal,remaining_10,1,2724.0
+V1,solar_cloud,nominal,remaining_10,2,2617.0
+V1,solar_cloud,nominal,remaining_10,3,2819.0
+V1,solar_cloud,nominal,remaining_10,4,2859.0
+V1,solar_cloud,nominal,remaining_10,5,2948.0
+V1,solar_cloud,nominal,remaining_10,6,2825.0
+V1,solar_cloud,nominal,remaining_10,7,2834.0
+V1,solar_cloud,nominal,remaining_10,8,2816.0
+V1,solar_cloud,nominal,remaining_10,9,2862.0
+V1,solar_cloud,nominal,remaining_10,10,2694.0
+V1,solar_cloud,nominal,remaining_25,1,2014.0
+V1,solar_cloud,nominal,remaining_25,2,1922.0
+V1,solar_cloud,nominal,remaining_25,3,2120.0
+V1,solar_cloud,nominal,remaining_25,4,2234.0
+V1,solar_cloud,nominal,remaining_25,5,2255.0
+V1,solar_cloud,nominal,remaining_25,6,2176.0
+V1,solar_cloud,nominal,remaining_25,7,2137.0
+V1,solar_cloud,nominal,remaining_25,8,2137.0
+V1,solar_cloud,nominal,remaining_25,9,2207.0
+V1,solar_cloud,nominal,remaining_25,10,1981.0
+V1,solar_cloud,nominal,remaining_100,1,635.0
+V1,solar_cloud,nominal,remaining_100,2,617.0
+V1,solar_cloud,nominal,remaining_100,3,671.0
+V1,solar_cloud,nominal,remaining_100,4,762.0
+V1,solar_cloud,nominal,remaining_100,5,679.0
+V1,solar_cloud,nominal,remaining_100,6,717.0
+V1,solar_cloud,nominal,remaining_100,7,721.0
+V1,solar_cloud,nominal,remaining_100,8,722.0
+V1,solar_cloud,nominal,remaining_100,9,763.0
+V1,solar_cloud,nominal,remaining_100,10,617.0
+V1,solar_cloud,high,rmst100_y,1,17.90068887828893
+V1,solar_cloud,high,rmst100_y,2,18.26685236304362
+V1,solar_cloud,high,rmst100_y,3,19.42479851560386
+V1,solar_cloud,high,rmst100_y,4,20.393147997012214
+V1,solar_cloud,high,rmst100_y,5,19.004805520757845
+V1,solar_cloud,high,rmst100_y,6,20.107293107013273
+V1,solar_cloud,high,rmst100_y,7,19.782300565399904
+V1,solar_cloud,high,rmst100_y,8,20.255648199391775
+V1,solar_cloud,high,rmst100_y,9,20.29187547771123
+V1,solar_cloud,high,rmst100_y,10,18.097532327890324
+V1,solar_cloud,high,rmst20_y,1,10.671846392452002
+V1,solar_cloud,high,rmst20_y,2,10.475953744073104
+V1,solar_cloud,high,rmst20_y,3,11.072752806891668
+V1,solar_cloud,high,rmst20_y,4,11.315123928935186
+V1,solar_cloud,high,rmst20_y,5,11.244354632374014
+V1,solar_cloud,high,rmst20_y,6,11.33766010357513
+V1,solar_cloud,high,rmst20_y,7,11.071827130553622
+V1,solar_cloud,high,rmst20_y,8,11.10350908318431
+V1,solar_cloud,high,rmst20_y,9,11.26599619298341
+V1,solar_cloud,high,rmst20_y,10,10.627497743686696
+V1,solar_cloud,high,remaining_1,1,3583.0
+V1,solar_cloud,high,remaining_1,2,3492.0
+V1,solar_cloud,high,remaining_1,3,3585.0
+V1,solar_cloud,high,remaining_1,4,3602.0
+V1,solar_cloud,high,remaining_1,5,3741.0
+V1,solar_cloud,high,remaining_1,6,3571.0
+V1,solar_cloud,high,remaining_1,7,3588.0
+V1,solar_cloud,high,remaining_1,8,3566.0
+V1,solar_cloud,high,remaining_1,9,3578.0
+V1,solar_cloud,high,remaining_1,10,3494.0
+V1,solar_cloud,high,remaining_10,1,1689.0
+V1,solar_cloud,high,remaining_10,2,1614.0
+V1,solar_cloud,high,remaining_10,3,1791.0
+V1,solar_cloud,high,remaining_10,4,1926.0
+V1,solar_cloud,high,remaining_10,5,1904.0
+V1,solar_cloud,high,remaining_10,6,1873.0
+V1,solar_cloud,high,remaining_10,7,1852.0
+V1,solar_cloud,high,remaining_10,8,1784.0
+V1,solar_cloud,high,remaining_10,9,1883.0
+V1,solar_cloud,high,remaining_10,10,1668.0
+V1,solar_cloud,high,remaining_25,1,861.0
+V1,solar_cloud,high,remaining_25,2,846.0
+V1,solar_cloud,high,remaining_25,3,955.0
+V1,solar_cloud,high,remaining_25,4,1053.0
+V1,solar_cloud,high,remaining_25,5,974.0
+V1,solar_cloud,high,remaining_25,6,1043.0
+V1,solar_cloud,high,remaining_25,7,994.0
+V1,solar_cloud,high,remaining_25,8,999.0
+V1,solar_cloud,high,remaining_25,9,1040.0
+V1,solar_cloud,high,remaining_25,10,871.0
+V1,solar_cloud,high,remaining_100,1,135.0
+V1,solar_cloud,high,remaining_100,2,165.0
+V1,solar_cloud,high,remaining_100,3,177.0
+V1,solar_cloud,high,remaining_100,4,176.0
+V1,solar_cloud,high,remaining_100,5,148.0
+V1,solar_cloud,high,remaining_100,6,175.0
+V1,solar_cloud,high,remaining_100,7,191.0
+V1,solar_cloud,high,remaining_100,8,203.0
+V1,solar_cloud,high,remaining_100,9,186.0
+V1,solar_cloud,high,remaining_100,10,131.0
+V1,band,300-500,events_per_100k,1,1.714138788103877
+V1,band,300-500,events_per_100k,2,3.331445514208615
+V1,band,300-500,events_per_100k,3,0.0
+V1,band,300-500,events_per_100k,4,1.7753842967258955
+V1,band,300-500,events_per_100k,5,1.6745697053594613
+V1,band,300-500,events_per_100k,6,6.59389570105475
+V1,band,300-500,events_per_100k,7,6.590962143161189
+V1,band,300-500,events_per_100k,8,6.728286557724489
+V1,band,300-500,events_per_100k,9,1.6861605562081623
+V1,band,300-500,events_per_100k,10,1.6401329601119665
+V1,band,300-500,mean_residents,1,583.3833333333333
+V1,band,300-500,mean_residents,2,600.34
+V1,band,300-500,mean_residents,3,577.7450000000003
+V1,band,300-500,mean_residents,4,563.2583333333333
+V1,band,300-500,mean_residents,5,597.168333333333
+V1,band,300-500,mean_residents,6,606.6216666666664
+V1,band,300-500,mean_residents,7,606.8916666666668
+V1,band,300-500,mean_residents,8,594.5050000000005
+V1,band,300-500,mean_residents,9,593.0633333333333
+V1,band,300-500,mean_residents,10,609.7066666666666
+V1,band,300-500,events,1,1.0
+V1,band,300-500,events,2,2.0
+V1,band,300-500,events,3,0.0
+V1,band,300-500,events,4,1.0
+V1,band,300-500,events,5,1.0
+V1,band,300-500,events,6,4.0
+V1,band,300-500,events,7,4.0
+V1,band,300-500,events,8,4.0
+V1,band,300-500,events,9,1.0
+V1,band,300-500,events,10,1.0
+V1,band,500-700,events_per_100k,1,0.6258246543622584
+V1,band,500-700,events_per_100k,2,0.5362074050242635
+V1,band,500-700,events_per_100k,3,1.1413071390663727
+V1,band,500-700,events_per_100k,4,0.0
+V1,band,500-700,events_per_100k,5,1.7529303151768707
+V1,band,500-700,events_per_100k,6,1.8320163171586654
+V1,band,500-700,events_per_100k,7,0.668452176703105
+V1,band,500-700,events_per_100k,8,1.5902675625173937
+V1,band,500-700,events_per_100k,9,2.3981941597976735
+V1,band,500-700,events_per_100k,10,1.0025339044434807
+V1,band,500-700,mean_residents,1,1597.891666666667
+V1,band,500-700,mean_residents,2,1864.9499999999998
+V1,band,500-700,mean_residents,3,1752.3766666666666
+V1,band,500-700,mean_residents,4,1315.7516666666672
+V1,band,500-700,mean_residents,5,1711.42
+V1,band,500-700,mean_residents,6,1637.5399999999995
+V1,band,500-700,mean_residents,7,1495.9933333333329
+V1,band,500-700,mean_residents,8,1886.475
+V1,band,500-700,mean_residents,9,1667.921666666666
+V1,band,500-700,mean_residents,10,1994.9450000000004
+V1,band,500-700,events,1,1.0
+V1,band,500-700,events,2,1.0
+V1,band,500-700,events,3,2.0
+V1,band,500-700,events,4,0.0
+V1,band,500-700,events,5,3.0
+V1,band,500-700,events,6,3.0
+V1,band,500-700,events,7,1.0
+V1,band,500-700,events,8,3.0
+V1,band,500-700,events,9,4.0
+V1,band,500-700,events,10,2.0
+V1,band,700-900,events_per_100k,1,2.3789759085435147
+V1,band,700-900,events_per_100k,2,3.1557870906715775
+V1,band,700-900,events_per_100k,3,2.523600926161539
+V1,band,700-900,events_per_100k,4,1.879715933151036
+V1,band,700-900,events_per_100k,5,3.37858636943115
+V1,band,700-900,events_per_100k,6,2.7992810513166537
+V1,band,700-900,events_per_100k,7,2.2581413050739503
+V1,band,700-900,events_per_100k,8,2.903488056985792
+V1,band,700-900,events_per_100k,9,2.3325365129434394
+V1,band,700-900,events_per_100k,10,3.4939400521412316
+V1,band,700-900,mean_residents,1,4623.838333333334
+V1,band,700-900,mean_residents,2,6020.684999999998
+V1,band,700-900,mean_residents,3,4755.1100000000015
+V1,band,700-900,mean_residents,4,3191.9716666666664
+V1,band,700-900,mean_residents,5,4439.726666666668
+V1,band,700-900,mean_residents,6,4286.815
+V1,band,700-900,mean_residents,7,3542.7366666666653
+V1,band,700-900,mean_residents,8,5855.026666666668
+V1,band,700-900,mean_residents,9,4287.178333333333
+V1,band,700-900,mean_residents,10,5724.196666666668
+V1,band,700-900,events,1,11.0
+V1,band,700-900,events,2,19.0
+V1,band,700-900,events,3,12.0
+V1,band,700-900,events,4,6.0
+V1,band,700-900,events,5,15.0
+V1,band,700-900,events,6,12.0
+V1,band,700-900,events,7,8.0
+V1,band,700-900,events,8,17.0
+V1,band,700-900,events,9,10.0
+V1,band,700-900,events,10,20.0
+V1,band,900-1100,events_per_100k,1,3.139323161926287
+V1,band,900-1100,events_per_100k,2,1.4649610613349895
+V1,band,900-1100,events_per_100k,3,1.5898324912741384
+V1,band,900-1100,events_per_100k,4,2.0421777783828676
+V1,band,900-1100,events_per_100k,5,1.8523034937531067
+V1,band,900-1100,events_per_100k,6,1.1793866796137114
+V1,band,900-1100,events_per_100k,7,1.3151789922075645
+V1,band,900-1100,events_per_100k,8,2.192051932841792
+V1,band,900-1100,events_per_100k,9,3.0792364520011186
+V1,band,900-1100,events_per_100k,10,3.877777030101814
+V1,band,900-1100,mean_residents,1,3822.480000000002
+V1,band,900-1100,mean_residents,2,3413.0600000000004
+V1,band,900-1100,mean_residents,3,2515.988333333333
+V1,band,900-1100,mean_residents,4,1958.6933333333332
+V1,band,900-1100,mean_residents,5,2699.3416666666662
+V1,band,900-1100,mean_residents,6,2543.6950000000006
+V1,band,900-1100,mean_residents,7,2281.058333333333
+V1,band,900-1100,mean_residents,8,3193.3549999999996
+V1,band,900-1100,mean_residents,9,3897.07
+V1,band,900-1100,mean_residents,10,4383.955000000001
+V1,band,900-1100,events,1,12.0
+V1,band,900-1100,events,2,5.0
+V1,band,900-1100,events,3,4.0
+V1,band,900-1100,events,4,4.0
+V1,band,900-1100,events,5,5.0
+V1,band,900-1100,events,6,3.0
+V1,band,900-1100,events,7,3.0
+V1,band,900-1100,events,8,7.0
+V1,band,900-1100,events,9,12.0
+V1,band,900-1100,events,10,17.0
+V1,band,1100-1300,events_per_100k,1,0.7107118489879461
+V1,band,1100-1300,events_per_100k,2,0.5097632404629671
+V1,band,1100-1300,events_per_100k,3,0.0
+V1,band,1100-1300,events_per_100k,4,0.0
+V1,band,1100-1300,events_per_100k,5,0.8007398836524947
+V1,band,1100-1300,events_per_100k,6,0.0
+V1,band,1100-1300,events_per_100k,7,0.7603223259780595
+V1,band,1100-1300,events_per_100k,8,0.0
+V1,band,1100-1300,events_per_100k,9,0.0
+V1,band,1100-1300,events_per_100k,10,0.5704392667573662
+V1,band,1100-1300,mean_residents,1,1407.0400000000002
+V1,band,1100-1300,mean_residents,2,1961.6949999999997
+V1,band,1100-1300,mean_residents,3,1242.3433333333332
+V1,band,1100-1300,mean_residents,4,1005.8316666666667
+V1,band,1100-1300,mean_residents,5,1248.8450000000003
+V1,band,1100-1300,mean_residents,6,1285.39
+V1,band,1100-1300,mean_residents,7,1315.2316666666668
+V1,band,1100-1300,mean_residents,8,1363.785
+V1,band,1100-1300,mean_residents,9,1347.748333333334
+V1,band,1100-1300,mean_residents,10,1753.0350000000008
+V1,band,1100-1300,events,1,1.0
+V1,band,1100-1300,events,2,1.0
+V1,band,1100-1300,events,3,0.0
+V1,band,1100-1300,events,4,0.0
+V1,band,1100-1300,events,5,1.0
+V1,band,1100-1300,events,6,0.0
+V1,band,1100-1300,events,7,1.0
+V1,band,1100-1300,events,8,0.0
+V1,band,1100-1300,events,9,0.0
+V1,band,1100-1300,events,10,1.0
+V1,band,1300-2000,events_per_100k,1,0.8843218577833585
+V1,band,1300-2000,events_per_100k,2,0.3744353047560148
+V1,band,1300-2000,events_per_100k,3,0.8677711947690753
+V1,band,1300-2000,events_per_100k,4,0.502530660651933
+V1,band,1300-2000,events_per_100k,5,0.8489018393580604
+V1,band,1300-2000,events_per_100k,6,1.3917973264733188
+V1,band,1300-2000,events_per_100k,7,3.487898314023941
+V1,band,1300-2000,events_per_100k,8,0.818943808170602
+V1,band,1300-2000,events_per_100k,9,0.0
+V1,band,1300-2000,events_per_100k,10,0.7882089200289801
+V1,band,1300-2000,mean_residents,1,2261.620000000001
+V1,band,1300-2000,mean_residents,2,2670.6883333333335
+V1,band,1300-2000,mean_residents,3,2304.755
+V1,band,1300-2000,mean_residents,4,1989.9283333333335
+V1,band,1300-2000,mean_residents,5,2355.985
+V1,band,1300-2000,mean_residents,6,2873.981666666667
+V1,band,1300-2000,mean_residents,7,3153.7616666666663
+V1,band,1300-2000,mean_residents,8,2442.170000000001
+V1,band,1300-2000,mean_residents,9,2231.0766666666664
+V1,band,1300-2000,mean_residents,10,2537.398333333332
+V1,band,1300-2000,events,1,2.0
+V1,band,1300-2000,events,2,1.0
+V1,band,1300-2000,events,3,2.0
+V1,band,1300-2000,events,4,1.0
+V1,band,1300-2000,events,5,2.0
+V1,band,1300-2000,events,6,4.0
+V1,band,1300-2000,events,7,11.0
+V1,band,1300-2000,events,8,2.0
+V1,band,1300-2000,events,9,0.0
+V1,band,1300-2000,events,10,2.0
+V2,historical,IRIDIUM 33,initial,1,420.0
+V2,historical,IRIDIUM 33,initial,2,432.0
+V2,historical,IRIDIUM 33,initial,3,384.0
+V2,historical,IRIDIUM 33,initial,4,417.0
+V2,historical,IRIDIUM 33,initial,5,424.0
+V2,historical,IRIDIUM 33,initial,6,427.0
+V2,historical,IRIDIUM 33,initial,7,422.0
+V2,historical,IRIDIUM 33,initial,8,435.0
+V2,historical,IRIDIUM 33,initial,9,445.0
+V2,historical,IRIDIUM 33,initial,10,400.0
+V2,historical,IRIDIUM 33,y2013,1,364.0
+V2,historical,IRIDIUM 33,y2013,2,368.0
+V2,historical,IRIDIUM 33,y2013,3,333.0
+V2,historical,IRIDIUM 33,y2013,4,353.0
+V2,historical,IRIDIUM 33,y2013,5,365.0
+V2,historical,IRIDIUM 33,y2013,6,383.0
+V2,historical,IRIDIUM 33,y2013,7,363.0
+V2,historical,IRIDIUM 33,y2013,8,367.0
+V2,historical,IRIDIUM 33,y2013,9,386.0
+V2,historical,IRIDIUM 33,y2013,10,343.0
+V2,historical,IRIDIUM 33,y2016,1,318.0
+V2,historical,IRIDIUM 33,y2016,2,329.0
+V2,historical,IRIDIUM 33,y2016,3,308.0
+V2,historical,IRIDIUM 33,y2016,4,328.0
+V2,historical,IRIDIUM 33,y2016,5,326.0
+V2,historical,IRIDIUM 33,y2016,6,359.0
+V2,historical,IRIDIUM 33,y2016,7,325.0
+V2,historical,IRIDIUM 33,y2016,8,336.0
+V2,historical,IRIDIUM 33,y2016,9,353.0
+V2,historical,IRIDIUM 33,y2016,10,304.0
+V2,historical,IRIDIUM 33,y2026,1,246.0
+V2,historical,IRIDIUM 33,y2026,2,249.0
+V2,historical,IRIDIUM 33,y2026,3,229.0
+V2,historical,IRIDIUM 33,y2026,4,255.0
+V2,historical,IRIDIUM 33,y2026,5,244.0
+V2,historical,IRIDIUM 33,y2026,6,306.0
+V2,historical,IRIDIUM 33,y2026,7,252.0
+V2,historical,IRIDIUM 33,y2026,8,263.0
+V2,historical,IRIDIUM 33,y2026,9,266.0
+V2,historical,IRIDIUM 33,y2026,10,241.0
+V2,historical,IRIDIUM 33,ratio_16_26,1,0.7735849056603774
+V2,historical,IRIDIUM 33,ratio_16_26,2,0.756838905775076
+V2,historical,IRIDIUM 33,ratio_16_26,3,0.7435064935064936
+V2,historical,IRIDIUM 33,ratio_16_26,4,0.7774390243902439
+V2,historical,IRIDIUM 33,ratio_16_26,5,0.7484662576687117
+V2,historical,IRIDIUM 33,ratio_16_26,6,0.8523676880222841
+V2,historical,IRIDIUM 33,ratio_16_26,7,0.7753846153846153
+V2,historical,IRIDIUM 33,ratio_16_26,8,0.7827380952380952
+V2,historical,IRIDIUM 33,ratio_16_26,9,0.7535410764872521
+V2,historical,IRIDIUM 33,ratio_16_26,10,0.7927631578947368
+V2,historical,IRIDIUM 33,height_km_median,1,777.17884370713
+V2,historical,IRIDIUM 33,height_km_median,2,798.5750729404585
+V2,historical,IRIDIUM 33,height_km_median,3,789.0550571540916
+V2,historical,IRIDIUM 33,height_km_median,4,788.6986961896368
+V2,historical,IRIDIUM 33,height_km_median,5,791.693824592807
+V2,historical,IRIDIUM 33,height_km_median,6,848.8195179674451
+V2,historical,IRIDIUM 33,height_km_median,7,776.9052488466939
+V2,historical,IRIDIUM 33,height_km_median,8,776.3291876059425
+V2,historical,IRIDIUM 33,height_km_median,9,771.5072809767898
+V2,historical,IRIDIUM 33,height_km_median,10,803.4384376732291
+V2,historical,IRIDIUM 33,height_km_ks,1,0.43224932249322495
+V2,historical,IRIDIUM 33,height_km_ks,2,0.5244310575635878
+V2,historical,IRIDIUM 33,height_km_ks,3,0.5129791363415818
+V2,historical,IRIDIUM 33,height_km_ks,4,0.4800653594771242
+V2,historical,IRIDIUM 33,height_km_ks,5,0.49833029751062535
+V2,historical,IRIDIUM 33,height_km_ks,6,0.6742919389978214
+V2,historical,IRIDIUM 33,height_km_ks,7,0.43253968253968256
+V2,historical,IRIDIUM 33,height_km_ks,8,0.415575271088579
+V2,historical,IRIDIUM 33,height_km_ks,9,0.3772626009468115
+V2,historical,IRIDIUM 33,height_km_ks,10,0.5562855386506839
+V2,historical,COSMOS 2251,initial,1,680.0
+V2,historical,COSMOS 2251,initial,2,669.0
+V2,historical,COSMOS 2251,initial,3,707.0
+V2,historical,COSMOS 2251,initial,4,672.0
+V2,historical,COSMOS 2251,initial,5,655.0
+V2,historical,COSMOS 2251,initial,6,689.0
+V2,historical,COSMOS 2251,initial,7,668.0
+V2,historical,COSMOS 2251,initial,8,668.0
+V2,historical,COSMOS 2251,initial,9,672.0
+V2,historical,COSMOS 2251,initial,10,686.0
+V2,historical,COSMOS 2251,y2013,1,571.0
+V2,historical,COSMOS 2251,y2013,2,574.0
+V2,historical,COSMOS 2251,y2013,3,603.0
+V2,historical,COSMOS 2251,y2013,4,562.0
+V2,historical,COSMOS 2251,y2013,5,558.0
+V2,historical,COSMOS 2251,y2013,6,609.0
+V2,historical,COSMOS 2251,y2013,7,575.0
+V2,historical,COSMOS 2251,y2013,8,558.0
+V2,historical,COSMOS 2251,y2013,9,564.0
+V2,historical,COSMOS 2251,y2013,10,578.0
+V2,historical,COSMOS 2251,y2016,1,511.0
+V2,historical,COSMOS 2251,y2016,2,516.0
+V2,historical,COSMOS 2251,y2016,3,550.0
+V2,historical,COSMOS 2251,y2016,4,508.0
+V2,historical,COSMOS 2251,y2016,5,514.0
+V2,historical,COSMOS 2251,y2016,6,558.0
+V2,historical,COSMOS 2251,y2016,7,531.0
+V2,historical,COSMOS 2251,y2016,8,486.0
+V2,historical,COSMOS 2251,y2016,9,516.0
+V2,historical,COSMOS 2251,y2016,10,536.0
+V2,historical,COSMOS 2251,y2026,1,380.0
+V2,historical,COSMOS 2251,y2026,2,403.0
+V2,historical,COSMOS 2251,y2026,3,444.0
+V2,historical,COSMOS 2251,y2026,4,377.0
+V2,historical,COSMOS 2251,y2026,5,392.0
+V2,historical,COSMOS 2251,y2026,6,452.0
+V2,historical,COSMOS 2251,y2026,7,413.0
+V2,historical,COSMOS 2251,y2026,8,377.0
+V2,historical,COSMOS 2251,y2026,9,392.0
+V2,historical,COSMOS 2251,y2026,10,408.0
+V2,historical,COSMOS 2251,ratio_16_26,1,0.7436399217221135
+V2,historical,COSMOS 2251,ratio_16_26,2,0.7810077519379846
+V2,historical,COSMOS 2251,ratio_16_26,3,0.8072727272727273
+V2,historical,COSMOS 2251,ratio_16_26,4,0.7421259842519685
+V2,historical,COSMOS 2251,ratio_16_26,5,0.7626459143968871
+V2,historical,COSMOS 2251,ratio_16_26,6,0.8100358422939068
+V2,historical,COSMOS 2251,ratio_16_26,7,0.7777777777777778
+V2,historical,COSMOS 2251,ratio_16_26,8,0.7757201646090535
+V2,historical,COSMOS 2251,ratio_16_26,9,0.7596899224806202
+V2,historical,COSMOS 2251,ratio_16_26,10,0.7611940298507462
+V2,historical,COSMOS 2251,height_km_median,1,759.6324960780973
+V2,historical,COSMOS 2251,height_km_median,2,793.4663929662611
+V2,historical,COSMOS 2251,height_km_median,3,805.8834470826876
+V2,historical,COSMOS 2251,height_km_median,4,779.8473975111515
+V2,historical,COSMOS 2251,height_km_median,5,784.7696924566196
+V2,historical,COSMOS 2251,height_km_median,6,821.5134027030783
+V2,historical,COSMOS 2251,height_km_median,7,785.5871931797828
+V2,historical,COSMOS 2251,height_km_median,8,777.8262052334576
+V2,historical,COSMOS 2251,height_km_median,9,774.7995256894615
+V2,historical,COSMOS 2251,height_km_median,10,793.1206639141803
+V2,historical,COSMOS 2251,height_km_ks,1,0.182486388384755
+V2,historical,COSMOS 2251,height_km_ks,2,0.34179430136048605
+V2,historical,COSMOS 2251,height_km_ks,3,0.3923889406648028
+V2,historical,COSMOS 2251,height_km_ks,4,0.26432360742705574
+V2,historical,COSMOS 2251,height_km_ks,5,0.26829697396199864
+V2,historical,COSMOS 2251,height_km_ks,6,0.44342386328959416
+V2,historical,COSMOS 2251,height_km_ks,7,0.26375970610336485
+V2,historical,COSMOS 2251,height_km_ks,8,0.2888594164456234
+V2,historical,COSMOS 2251,height_km_ks,9,0.2185432793807178
+V2,historical,COSMOS 2251,height_km_ks,10,0.31602434077079106
+V2,solar_cloud,low,rmst100_y,1,55.98557241571813
+V2,solar_cloud,low,rmst100_y,2,58.9202452519693
+V2,solar_cloud,low,rmst100_y,3,58.687445289984616
+V2,solar_cloud,low,rmst100_y,4,52.01526231318869
+V2,solar_cloud,low,rmst100_y,5,59.57332637589738
+V2,solar_cloud,low,rmst100_y,6,57.08632710228768
+V2,solar_cloud,low,rmst100_y,7,58.647095250008235
+V2,solar_cloud,low,rmst100_y,8,59.983490405580895
+V2,solar_cloud,low,rmst100_y,9,57.1658141573423
+V2,solar_cloud,low,rmst100_y,10,57.225200800794454
+V2,solar_cloud,low,rmst20_y,1,15.661143676623578
+V2,solar_cloud,low,rmst20_y,2,16.126878295924367
+V2,solar_cloud,low,rmst20_y,3,16.039178438888428
+V2,solar_cloud,low,rmst20_y,4,15.313288488381007
+V2,solar_cloud,low,rmst20_y,5,16.306517996153712
+V2,solar_cloud,low,rmst20_y,6,15.766088029000263
+V2,solar_cloud,low,rmst20_y,7,16.09287551269986
+V2,solar_cloud,low,rmst20_y,8,16.122612219816762
+V2,solar_cloud,low,rmst20_y,9,15.73893144702925
+V2,solar_cloud,low,rmst20_y,10,15.824322495180784
+V2,solar_cloud,low,remaining_1,1,3644.0
+V2,solar_cloud,low,remaining_1,2,3733.0
+V2,solar_cloud,low,remaining_1,3,3745.0
+V2,solar_cloud,low,remaining_1,4,3621.0
+V2,solar_cloud,low,remaining_1,5,3768.0
+V2,solar_cloud,low,remaining_1,6,3647.0
+V2,solar_cloud,low,remaining_1,7,3696.0
+V2,solar_cloud,low,remaining_1,8,3744.0
+V2,solar_cloud,low,remaining_1,9,3679.0
+V2,solar_cloud,low,remaining_1,10,3653.0
+V2,solar_cloud,low,remaining_10,1,3193.0
+V2,solar_cloud,low,remaining_10,2,3309.0
+V2,solar_cloud,low,remaining_10,3,3301.0
+V2,solar_cloud,low,remaining_10,4,3121.0
+V2,solar_cloud,low,remaining_10,5,3357.0
+V2,solar_cloud,low,remaining_10,6,3192.0
+V2,solar_cloud,low,remaining_10,7,3276.0
+V2,solar_cloud,low,remaining_10,8,3314.0
+V2,solar_cloud,low,remaining_10,9,3236.0
+V2,solar_cloud,low,remaining_10,10,3200.0
+V2,solar_cloud,low,remaining_25,1,2779.0
+V2,solar_cloud,low,remaining_25,2,2919.0
+V2,solar_cloud,low,remaining_25,3,2916.0
+V2,solar_cloud,low,remaining_25,4,2620.0
+V2,solar_cloud,low,remaining_25,5,2911.0
+V2,solar_cloud,low,remaining_25,6,2781.0
+V2,solar_cloud,low,remaining_25,7,2894.0
+V2,solar_cloud,low,remaining_25,8,2954.0
+V2,solar_cloud,low,remaining_25,9,2843.0
+V2,solar_cloud,low,remaining_25,10,2846.0
+V2,solar_cloud,low,remaining_100,1,1489.0
+V2,solar_cloud,low,remaining_100,2,1615.0
+V2,solar_cloud,low,remaining_100,3,1593.0
+V2,solar_cloud,low,remaining_100,4,1294.0
+V2,solar_cloud,low,remaining_100,5,1650.0
+V2,solar_cloud,low,remaining_100,6,1522.0
+V2,solar_cloud,low,remaining_100,7,1560.0
+V2,solar_cloud,low,remaining_100,8,1670.0
+V2,solar_cloud,low,remaining_100,9,1494.0
+V2,solar_cloud,low,remaining_100,10,1514.0
+V2,solar_cloud,nominal,rmst100_y,1,37.3848831664803
+V2,solar_cloud,nominal,rmst100_y,2,39.83433106607478
+V2,solar_cloud,nominal,rmst100_y,3,39.65946866519992
+V2,solar_cloud,nominal,rmst100_y,4,33.495943658863744
+V2,solar_cloud,nominal,rmst100_y,5,40.10665017168226
+V2,solar_cloud,nominal,rmst100_y,6,38.225171210937106
+V2,solar_cloud,nominal,rmst100_y,7,39.07638538771582
+V2,solar_cloud,nominal,rmst100_y,8,40.88413491756775
+V2,solar_cloud,nominal,rmst100_y,9,38.040823772302076
+V2,solar_cloud,nominal,rmst100_y,10,38.33485196807133
+V2,solar_cloud,nominal,rmst20_y,1,13.954109525448292
+V2,solar_cloud,nominal,rmst20_y,2,14.535895630203914
+V2,solar_cloud,nominal,rmst20_y,3,14.460466346051234
+V2,solar_cloud,nominal,rmst20_y,4,13.387268802528574
+V2,solar_cloud,nominal,rmst20_y,5,14.616350371056395
+V2,solar_cloud,nominal,rmst20_y,6,14.140616597629808
+V2,solar_cloud,nominal,rmst20_y,7,14.493690200286489
+V2,solar_cloud,nominal,rmst20_y,8,14.669783029711374
+V2,solar_cloud,nominal,rmst20_y,9,14.164427719200289
+V2,solar_cloud,nominal,rmst20_y,10,14.274610988711483
+V2,solar_cloud,nominal,remaining_1,1,3581.0
+V2,solar_cloud,nominal,remaining_1,2,3680.0
+V2,solar_cloud,nominal,remaining_1,3,3695.0
+V2,solar_cloud,nominal,remaining_1,4,3562.0
+V2,solar_cloud,nominal,remaining_1,5,3715.0
+V2,solar_cloud,nominal,remaining_1,6,3594.0
+V2,solar_cloud,nominal,remaining_1,7,3637.0
+V2,solar_cloud,nominal,remaining_1,8,3696.0
+V2,solar_cloud,nominal,remaining_1,9,3617.0
+V2,solar_cloud,nominal,remaining_1,10,3613.0
+V2,solar_cloud,nominal,remaining_10,1,2711.0
+V2,solar_cloud,nominal,remaining_10,2,2851.0
+V2,solar_cloud,nominal,remaining_10,3,2863.0
+V2,solar_cloud,nominal,remaining_10,4,2552.0
+V2,solar_cloud,nominal,remaining_10,5,2850.0
+V2,solar_cloud,nominal,remaining_10,6,2717.0
+V2,solar_cloud,nominal,remaining_10,7,2839.0
+V2,solar_cloud,nominal,remaining_10,8,2907.0
+V2,solar_cloud,nominal,remaining_10,9,2783.0
+V2,solar_cloud,nominal,remaining_10,10,2786.0
+V2,solar_cloud,nominal,remaining_25,1,2025.0
+V2,solar_cloud,nominal,remaining_25,2,2161.0
+V2,solar_cloud,nominal,remaining_25,3,2182.0
+V2,solar_cloud,nominal,remaining_25,4,1819.0
+V2,solar_cloud,nominal,remaining_25,5,2197.0
+V2,solar_cloud,nominal,remaining_25,6,2066.0
+V2,solar_cloud,nominal,remaining_25,7,2141.0
+V2,solar_cloud,nominal,remaining_25,8,2263.0
+V2,solar_cloud,nominal,remaining_25,9,2114.0
+V2,solar_cloud,nominal,remaining_25,10,2064.0
+V2,solar_cloud,nominal,remaining_100,1,656.0
+V2,solar_cloud,nominal,remaining_100,2,737.0
+V2,solar_cloud,nominal,remaining_100,3,740.0
+V2,solar_cloud,nominal,remaining_100,4,577.0
+V2,solar_cloud,nominal,remaining_100,5,709.0
+V2,solar_cloud,nominal,remaining_100,6,665.0
+V2,solar_cloud,nominal,remaining_100,7,682.0
+V2,solar_cloud,nominal,remaining_100,8,756.0
+V2,solar_cloud,nominal,remaining_100,9,677.0
+V2,solar_cloud,nominal,remaining_100,10,693.0
+V2,solar_cloud,high,rmst100_y,1,18.62143243484403
+V2,solar_cloud,high,rmst100_y,2,20.05139301313677
+V2,solar_cloud,high,rmst100_y,3,20.2665519758102
+V2,solar_cloud,high,rmst100_y,4,17.03455027966736
+V2,solar_cloud,high,rmst100_y,5,20.076867694193023
+V2,solar_cloud,high,rmst100_y,6,19.060602908216126
+V2,solar_cloud,high,rmst100_y,7,19.372044099663697
+V2,solar_cloud,high,rmst100_y,8,20.543520088886744
+V2,solar_cloud,high,rmst100_y,9,19.133182581779053
+V2,solar_cloud,high,rmst100_y,10,19.55783991234607
+V2,solar_cloud,high,rmst20_y,1,10.699342066983332
+V2,solar_cloud,high,rmst20_y,2,11.248432320939601
+V2,solar_cloud,high,rmst20_y,3,11.177129017368532
+V2,solar_cloud,high,rmst20_y,4,9.925827685918817
+V2,solar_cloud,high,rmst20_y,5,11.386402941472372
+V2,solar_cloud,high,rmst20_y,6,10.91160981609745
+V2,solar_cloud,high,rmst20_y,7,11.122430318960657
+V2,solar_cloud,high,rmst20_y,8,11.41026951331235
+V2,solar_cloud,high,rmst20_y,9,10.809614807949098
+V2,solar_cloud,high,rmst20_y,10,10.871278026135117
+V2,solar_cloud,high,remaining_1,1,3499.0
+V2,solar_cloud,high,remaining_1,2,3604.0
+V2,solar_cloud,high,remaining_1,3,3615.0
+V2,solar_cloud,high,remaining_1,4,3470.0
+V2,solar_cloud,high,remaining_1,5,3642.0
+V2,solar_cloud,high,remaining_1,6,3513.0
+V2,solar_cloud,high,remaining_1,7,3575.0
+V2,solar_cloud,high,remaining_1,8,3603.0
+V2,solar_cloud,high,remaining_1,9,3528.0
+V2,solar_cloud,high,remaining_1,10,3530.0
+V2,solar_cloud,high,remaining_10,1,1707.0
+V2,solar_cloud,high,remaining_10,2,1846.0
+V2,solar_cloud,high,remaining_10,3,1855.0
+V2,solar_cloud,high,remaining_10,4,1497.0
+V2,solar_cloud,high,remaining_10,5,1888.0
+V2,solar_cloud,high,remaining_10,6,1747.0
+V2,solar_cloud,high,remaining_10,7,1812.0
+V2,solar_cloud,high,remaining_10,8,1933.0
+V2,solar_cloud,high,remaining_10,9,1764.0
+V2,solar_cloud,high,remaining_10,10,1738.0
+V2,solar_cloud,high,remaining_25,1,924.0
+V2,solar_cloud,high,remaining_25,2,997.0
+V2,solar_cloud,high,remaining_25,3,1028.0
+V2,solar_cloud,high,remaining_25,4,767.0
+V2,solar_cloud,high,remaining_25,5,998.0
+V2,solar_cloud,high,remaining_25,6,946.0
+V2,solar_cloud,high,remaining_25,7,941.0
+V2,solar_cloud,high,remaining_25,8,1057.0
+V2,solar_cloud,high,remaining_25,9,941.0
+V2,solar_cloud,high,remaining_25,10,959.0
+V2,solar_cloud,high,remaining_100,1,153.0
+V2,solar_cloud,high,remaining_100,2,195.0
+V2,solar_cloud,high,remaining_100,3,199.0
+V2,solar_cloud,high,remaining_100,4,150.0
+V2,solar_cloud,high,remaining_100,5,181.0
+V2,solar_cloud,high,remaining_100,6,156.0
+V2,solar_cloud,high,remaining_100,7,168.0
+V2,solar_cloud,high,remaining_100,8,176.0
+V2,solar_cloud,high,remaining_100,9,175.0
+V2,solar_cloud,high,remaining_100,10,185.0
+V2,band,300-500,events_per_100k,1,3.233167992714595
+V2,band,300-500,events_per_100k,2,3.3858134416793617
+V2,band,300-500,events_per_100k,3,0.0
+V2,band,300-500,events_per_100k,4,1.7639743518129245
+V2,band,300-500,events_per_100k,5,1.6768722977901627
+V2,band,300-500,events_per_100k,6,5.085004322253676
+V2,band,300-500,events_per_100k,7,0.0
+V2,band,300-500,events_per_100k,8,5.15137899553833
+V2,band,300-500,events_per_100k,9,1.72956518731191
+V2,band,300-500,events_per_100k,10,1.7364477488401988
+V2,band,300-500,mean_residents,1,618.5883333333334
+V2,band,300-500,mean_residents,2,590.7000000000003
+V2,band,300-500,mean_residents,3,584.6450000000002
+V2,band,300-500,mean_residents,4,566.9016666666668
+V2,band,300-500,mean_residents,5,596.348333333333
+V2,band,300-500,mean_residents,6,589.9699999999998
+V2,band,300-500,mean_residents,7,554.8566666666665
+V2,band,300-500,mean_residents,8,582.3683333333337
+V2,band,300-500,mean_residents,9,578.18
+V2,band,300-500,mean_residents,10,575.8883333333329
+V2,band,300-500,events,1,2.0
+V2,band,300-500,events,2,2.0
+V2,band,300-500,events,3,0.0
+V2,band,300-500,events,4,1.0
+V2,band,300-500,events,5,1.0
+V2,band,300-500,events,6,3.0
+V2,band,300-500,events,7,0.0
+V2,band,300-500,events,8,3.0
+V2,band,300-500,events,9,1.0
+V2,band,300-500,events,10,1.0
+V2,band,500-700,events_per_100k,1,3.0025146059825087
+V2,band,500-700,events_per_100k,2,1.148312172491799
+V2,band,500-700,events_per_100k,3,2.726603470057349
+V2,band,500-700,events_per_100k,4,1.5154098236441822
+V2,band,500-700,events_per_100k,5,1.7602207708006758
+V2,band,500-700,events_per_100k,6,0.627163059259592
+V2,band,500-700,events_per_100k,7,2.2407847726225896
+V2,band,500-700,events_per_100k,8,1.7679696930706388
+V2,band,500-700,events_per_100k,9,2.6494481972160933
+V2,band,500-700,events_per_100k,10,0.0
+V2,band,500-700,mean_residents,1,1998.3250000000012
+V2,band,500-700,mean_residents,2,1741.686666666667
+V2,band,500-700,mean_residents,3,1833.7833333333338
+V2,band,500-700,mean_residents,4,1319.7749999999996
+V2,band,500-700,mean_residents,5,1704.3316666666663
+V2,band,500-700,mean_residents,6,1594.4816666666673
+V2,band,500-700,mean_residents,7,1338.8166666666666
+V2,band,500-700,mean_residents,8,1696.8616666666671
+V2,band,500-700,mean_residents,9,1509.7483333333328
+V2,band,500-700,mean_residents,10,1562.0450000000005
+V2,band,500-700,events,1,6.0
+V2,band,500-700,events,2,2.0
+V2,band,500-700,events,3,5.0
+V2,band,500-700,events,4,2.0
+V2,band,500-700,events,5,3.0
+V2,band,500-700,events,6,1.0
+V2,band,500-700,events,7,3.0
+V2,band,500-700,events,8,3.0
+V2,band,500-700,events,9,4.0
+V2,band,500-700,events,10,0.0
+V2,band,700-900,events_per_100k,1,1.5863503366587939
+V2,band,700-900,events_per_100k,2,1.4931475194198054
+V2,band,700-900,events_per_100k,3,2.503392417673693
+V2,band,700-900,events_per_100k,4,1.6081419153077425
+V2,band,700-900,events_per_100k,5,3.5958274018828553
+V2,band,700-900,events_per_100k,6,2.313746611325276
+V2,band,700-900,events_per_100k,7,0.898251105098373
+V2,band,700-900,events_per_100k,8,2.197430146137243
+V2,band,700-900,events_per_100k,9,1.3589695386977905
+V2,band,700-900,events_per_100k,10,3.148938217394822
+V2,band,700-900,mean_residents,1,3782.2666666666664
+V2,band,700-900,mean_residents,2,4688.083333333334
+V2,band,700-900,mean_residents,3,5192.953333333335
+V2,band,700-900,mean_residents,4,3109.1783333333324
+V2,band,700-900,mean_residents,5,4171.501666666666
+V2,band,700-900,mean_residents,6,3889.7949999999996
+V2,band,700-900,mean_residents,7,3339.823333333335
+V2,band,700-900,mean_residents,8,4095.6933333333336
+V2,band,700-900,mean_residents,9,3679.2583333333328
+V2,band,700-900,mean_residents,10,3810.808333333334
+V2,band,700-900,events,1,6.0
+V2,band,700-900,events,2,7.0
+V2,band,700-900,events,3,13.0
+V2,band,700-900,events,4,5.0
+V2,band,700-900,events,5,15.0
+V2,band,700-900,events,6,9.0
+V2,band,700-900,events,7,3.0
+V2,band,700-900,events,8,9.0
+V2,band,700-900,events,9,5.0
+V2,band,700-900,events,10,12.0
+V2,band,900-1100,events_per_100k,1,0.49978634133907757
+V2,band,900-1100,events_per_100k,2,2.652613708707647
+V2,band,900-1100,events_per_100k,3,2.5900664783729446
+V2,band,900-1100,events_per_100k,4,1.632151202487398
+V2,band,900-1100,events_per_100k,5,2.0582865587712855
+V2,band,900-1100,events_per_100k,6,1.2591145906198764
+V2,band,900-1100,events_per_100k,7,2.0304664725991937
+V2,band,900-1100,events_per_100k,8,2.1362601680049944
+V2,band,900-1100,events_per_100k,9,1.6065654976671333
+V2,band,900-1100,events_per_100k,10,1.8134024038160017
+V2,band,900-1100,mean_residents,1,2000.855
+V2,band,900-1100,mean_residents,2,3392.879999999999
+V2,band,900-1100,mean_residents,3,2702.6333333333337
+V2,band,900-1100,mean_residents,4,1838.0650000000003
+V2,band,900-1100,mean_residents,5,2429.205
+V2,band,900-1100,mean_residents,6,2382.626666666666
+V2,band,900-1100,mean_residents,7,2462.4883333333332
+V2,band,900-1100,mean_residents,8,2808.646666666666
+V2,band,900-1100,mean_residents,9,2489.783333333333
+V2,band,900-1100,mean_residents,10,2205.798333333335
+V2,band,900-1100,events,1,1.0
+V2,band,900-1100,events,2,9.0
+V2,band,900-1100,events,3,7.0
+V2,band,900-1100,events,4,3.0
+V2,band,900-1100,events,5,5.0
+V2,band,900-1100,events,6,3.0
+V2,band,900-1100,events,7,5.0
+V2,band,900-1100,events,8,6.0
+V2,band,900-1100,events,9,4.0
+V2,band,900-1100,events,10,4.0
+V2,band,1100-1300,events_per_100k,1,0.0
+V2,band,1100-1300,events_per_100k,2,0.6397447844806443
+V2,band,1100-1300,events_per_100k,3,0.7401102764311882
+V2,band,1100-1300,events_per_100k,4,0.0
+V2,band,1100-1300,events_per_100k,5,0.0
+V2,band,1100-1300,events_per_100k,6,0.0
+V2,band,1100-1300,events_per_100k,7,0.0
+V2,band,1100-1300,events_per_100k,8,0.0
+V2,band,1100-1300,events_per_100k,9,0.0
+V2,band,1100-1300,events_per_100k,10,0.8012082219987743
+V2,band,1100-1300,mean_residents,1,1085.0116666666665
+V2,band,1100-1300,mean_residents,2,1563.1233333333337
+V2,band,1100-1300,mean_residents,3,1351.15
+V2,band,1100-1300,mean_residents,4,978.046666666667
+V2,band,1100-1300,mean_residents,5,1231.185
+V2,band,1100-1300,mean_residents,6,1136.36
+V2,band,1100-1300,mean_residents,7,1131.3250000000005
+V2,band,1100-1300,mean_residents,8,1316.895
+V2,band,1100-1300,mean_residents,9,1114.5583333333332
+V2,band,1100-1300,mean_residents,10,1248.1149999999998
+V2,band,1100-1300,events,1,0.0
+V2,band,1100-1300,events,2,1.0
+V2,band,1100-1300,events,3,1.0
+V2,band,1100-1300,events,4,0.0
+V2,band,1100-1300,events,5,0.0
+V2,band,1100-1300,events,6,0.0
+V2,band,1100-1300,events,7,0.0
+V2,band,1100-1300,events,8,0.0
+V2,band,1100-1300,events,9,0.0
+V2,band,1100-1300,events,10,1.0
+V2,band,1300-2000,events_per_100k,1,1.330218650995706
+V2,band,1300-2000,events_per_100k,2,0.40737428938647385
+V2,band,1300-2000,events_per_100k,3,1.6648769239733954
+V2,band,1300-2000,events_per_100k,4,0.5240618637561435
+V2,band,1300-2000,events_per_100k,5,1.1271662726803078
+V2,band,1300-2000,events_per_100k,6,0.8894772616256534
+V2,band,1300-2000,events_per_100k,7,1.408735923646513
+V2,band,1300-2000,events_per_100k,8,1.9323795966479658
+V2,band,1300-2000,events_per_100k,9,0.928965132842014
+V2,band,1300-2000,events_per_100k,10,1.660796673092104
+V2,band,1300-2000,mean_residents,1,2255.268333333333
+V2,band,1300-2000,mean_residents,2,2454.745000000001
+V2,band,1300-2000,mean_residents,3,3003.225
+V2,band,1300-2000,mean_residents,4,1908.1716666666669
+V2,band,1300-2000,mean_residents,5,2661.5416666666656
+V2,band,1300-2000,mean_residents,6,2248.511666666666
+V2,band,1300-2000,mean_residents,7,2839.425
+V2,band,1300-2000,mean_residents,8,2587.483333333333
+V2,band,1300-2000,mean_residents,9,2152.9333333333334
+V2,band,1300-2000,mean_residents,10,3010.6033333333344
+V2,band,1300-2000,events,1,3.0
+V2,band,1300-2000,events,2,1.0
+V2,band,1300-2000,events,3,5.0
+V2,band,1300-2000,events,4,1.0
+V2,band,1300-2000,events,5,3.0
+V2,band,1300-2000,events,6,2.0
+V2,band,1300-2000,events,7,4.0
+V2,band,1300-2000,events,8,5.0
+V2,band,1300-2000,events,9,2.0
+V2,band,1300-2000,events,10,5.0
+V3,historical,IRIDIUM 33,initial,1,420.0
+V3,historical,IRIDIUM 33,initial,2,432.0
+V3,historical,IRIDIUM 33,initial,3,384.0
+V3,historical,IRIDIUM 33,initial,4,417.0
+V3,historical,IRIDIUM 33,initial,5,424.0
+V3,historical,IRIDIUM 33,initial,6,427.0
+V3,historical,IRIDIUM 33,initial,7,422.0
+V3,historical,IRIDIUM 33,initial,8,435.0
+V3,historical,IRIDIUM 33,initial,9,438.0
+V3,historical,IRIDIUM 33,initial,10,400.0
+V3,historical,IRIDIUM 33,y2013,1,368.0
+V3,historical,IRIDIUM 33,y2013,2,370.0
+V3,historical,IRIDIUM 33,y2013,3,333.0
+V3,historical,IRIDIUM 33,y2013,4,354.0
+V3,historical,IRIDIUM 33,y2013,5,370.0
+V3,historical,IRIDIUM 33,y2013,6,385.0
+V3,historical,IRIDIUM 33,y2013,7,365.0
+V3,historical,IRIDIUM 33,y2013,8,369.0
+V3,historical,IRIDIUM 33,y2013,9,383.0
+V3,historical,IRIDIUM 33,y2013,10,344.0
+V3,historical,IRIDIUM 33,y2016,1,325.0
+V3,historical,IRIDIUM 33,y2016,2,335.0
+V3,historical,IRIDIUM 33,y2016,3,313.0
+V3,historical,IRIDIUM 33,y2016,4,333.0
+V3,historical,IRIDIUM 33,y2016,5,334.0
+V3,historical,IRIDIUM 33,y2016,6,361.0
+V3,historical,IRIDIUM 33,y2016,7,333.0
+V3,historical,IRIDIUM 33,y2016,8,340.0
+V3,historical,IRIDIUM 33,y2016,9,352.0
+V3,historical,IRIDIUM 33,y2016,10,308.0
+V3,historical,IRIDIUM 33,y2026,1,249.0
+V3,historical,IRIDIUM 33,y2026,2,259.0
+V3,historical,IRIDIUM 33,y2026,3,237.0
+V3,historical,IRIDIUM 33,y2026,4,260.0
+V3,historical,IRIDIUM 33,y2026,5,258.0
+V3,historical,IRIDIUM 33,y2026,6,310.0
+V3,historical,IRIDIUM 33,y2026,7,262.0
+V3,historical,IRIDIUM 33,y2026,8,269.0
+V3,historical,IRIDIUM 33,y2026,9,276.0
+V3,historical,IRIDIUM 33,y2026,10,251.0
+V3,historical,IRIDIUM 33,ratio_16_26,1,0.7661538461538462
+V3,historical,IRIDIUM 33,ratio_16_26,2,0.7731343283582089
+V3,historical,IRIDIUM 33,ratio_16_26,3,0.7571884984025559
+V3,historical,IRIDIUM 33,ratio_16_26,4,0.7807807807807807
+V3,historical,IRIDIUM 33,ratio_16_26,5,0.7724550898203593
+V3,historical,IRIDIUM 33,ratio_16_26,6,0.8587257617728532
+V3,historical,IRIDIUM 33,ratio_16_26,7,0.7867867867867868
+V3,historical,IRIDIUM 33,ratio_16_26,8,0.7911764705882353
+V3,historical,IRIDIUM 33,ratio_16_26,9,0.7840909090909091
+V3,historical,IRIDIUM 33,ratio_16_26,10,0.814935064935065
+V3,historical,IRIDIUM 33,height_km_median,1,780.2270841112381
+V3,historical,IRIDIUM 33,height_km_median,2,796.9091650683258
+V3,historical,IRIDIUM 33,height_km_median,3,787.9084022154807
+V3,historical,IRIDIUM 33,height_km_median,4,786.1172445845323
+V3,historical,IRIDIUM 33,height_km_median,5,790.3784552877516
+V3,historical,IRIDIUM 33,height_km_median,6,849.0945093768896
+V3,historical,IRIDIUM 33,height_km_median,7,778.0717337785693
+V3,historical,IRIDIUM 33,height_km_median,8,778.1631636576194
+V3,historical,IRIDIUM 33,height_km_median,9,774.0459194393027
+V3,historical,IRIDIUM 33,height_km_median,10,801.3590626855644
+V3,historical,IRIDIUM 33,height_km_ks,1,0.464524765729585
+V3,historical,IRIDIUM 33,height_km_ks,2,0.5221292721292721
+V3,historical,IRIDIUM 33,height_km_ks,3,0.5101969057665261
+V3,historical,IRIDIUM 33,height_km_ks,4,0.4763532763532763
+V3,historical,IRIDIUM 33,height_km_ks,5,0.47825150732127475
+V3,historical,IRIDIUM 33,height_km_ks,6,0.6832735961768219
+V3,historical,IRIDIUM 33,height_km_ks,7,0.4271981905569692
+V3,historical,IRIDIUM 33,height_km_ks,8,0.4263733994217266
+V3,historical,IRIDIUM 33,height_km_ks,9,0.394524959742351
+V3,historical,IRIDIUM 33,height_km_ks,10,0.5477718754611185
+V3,historical,COSMOS 2251,initial,1,680.0
+V3,historical,COSMOS 2251,initial,2,669.0
+V3,historical,COSMOS 2251,initial,3,707.0
+V3,historical,COSMOS 2251,initial,4,672.0
+V3,historical,COSMOS 2251,initial,5,655.0
+V3,historical,COSMOS 2251,initial,6,689.0
+V3,historical,COSMOS 2251,initial,7,668.0
+V3,historical,COSMOS 2251,initial,8,668.0
+V3,historical,COSMOS 2251,initial,9,657.0
+V3,historical,COSMOS 2251,initial,10,686.0
+V3,historical,COSMOS 2251,y2013,1,578.0
+V3,historical,COSMOS 2251,y2013,2,580.0
+V3,historical,COSMOS 2251,y2013,3,608.0
+V3,historical,COSMOS 2251,y2013,4,566.0
+V3,historical,COSMOS 2251,y2013,5,563.0
+V3,historical,COSMOS 2251,y2013,6,615.0
+V3,historical,COSMOS 2251,y2013,7,579.0
+V3,historical,COSMOS 2251,y2013,8,564.0
+V3,historical,COSMOS 2251,y2013,9,560.0
+V3,historical,COSMOS 2251,y2013,10,581.0
+V3,historical,COSMOS 2251,y2016,1,527.0
+V3,historical,COSMOS 2251,y2016,2,529.0
+V3,historical,COSMOS 2251,y2016,3,555.0
+V3,historical,COSMOS 2251,y2016,4,521.0
+V3,historical,COSMOS 2251,y2016,5,523.0
+V3,historical,COSMOS 2251,y2016,6,563.0
+V3,historical,COSMOS 2251,y2016,7,535.0
+V3,historical,COSMOS 2251,y2016,8,501.0
+V3,historical,COSMOS 2251,y2016,9,511.0
+V3,historical,COSMOS 2251,y2016,10,543.0
+V3,historical,COSMOS 2251,y2026,1,394.0
+V3,historical,COSMOS 2251,y2026,2,412.0
+V3,historical,COSMOS 2251,y2026,3,458.0
+V3,historical,COSMOS 2251,y2026,4,392.0
+V3,historical,COSMOS 2251,y2026,5,407.0
+V3,historical,COSMOS 2251,y2026,6,471.0
+V3,historical,COSMOS 2251,y2026,7,427.0
+V3,historical,COSMOS 2251,y2026,8,391.0
+V3,historical,COSMOS 2251,y2026,9,402.0
+V3,historical,COSMOS 2251,y2026,10,423.0
+V3,historical,COSMOS 2251,ratio_16_26,1,0.7476280834914611
+V3,historical,COSMOS 2251,ratio_16_26,2,0.77882797731569
+V3,historical,COSMOS 2251,ratio_16_26,3,0.8252252252252252
+V3,historical,COSMOS 2251,ratio_16_26,4,0.7523992322456814
+V3,historical,COSMOS 2251,ratio_16_26,5,0.7782026768642447
+V3,historical,COSMOS 2251,ratio_16_26,6,0.8365896980461812
+V3,historical,COSMOS 2251,ratio_16_26,7,0.7981308411214953
+V3,historical,COSMOS 2251,ratio_16_26,8,0.780439121756487
+V3,historical,COSMOS 2251,ratio_16_26,9,0.786692759295499
+V3,historical,COSMOS 2251,ratio_16_26,10,0.7790055248618785
+V3,historical,COSMOS 2251,height_km_median,1,760.7804626812037
+V3,historical,COSMOS 2251,height_km_median,2,795.9027796630644
+V3,historical,COSMOS 2251,height_km_median,3,807.7731401223966
+V3,historical,COSMOS 2251,height_km_median,4,781.179478853516
+V3,historical,COSMOS 2251,height_km_median,5,786.576287606722
+V3,historical,COSMOS 2251,height_km_median,6,821.9791994996599
+V3,historical,COSMOS 2251,height_km_median,7,787.5562940033401
+V3,historical,COSMOS 2251,height_km_median,8,779.0900202690427
+V3,historical,COSMOS 2251,height_km_median,9,780.8889827526345
+V3,historical,COSMOS 2251,height_km_median,10,794.091032747679
+V3,historical,COSMOS 2251,height_km_ks,1,0.19441624365482235
+V3,historical,COSMOS 2251,height_km_ks,2,0.3590391697355206
+V3,historical,COSMOS 2251,height_km_ks,3,0.41018671886764035
+V3,historical,COSMOS 2251,height_km_ks,4,0.28661154116819143
+V3,historical,COSMOS 2251,height_km_ks,5,0.27731508938405486
+V3,historical,COSMOS 2251,height_km_ks,6,0.430745296141738
+V3,historical,COSMOS 2251,height_km_ks,7,0.2810102559961237
+V3,historical,COSMOS 2251,height_km_ks,8,0.29496428256460006
+V3,historical,COSMOS 2251,height_km_ks,9,0.2460971007033797
+V3,historical,COSMOS 2251,height_km_ks,10,0.3197766365044429
+V3,solar_cloud,low,rmst100_y,1,58.875694420833206
+V3,solar_cloud,low,rmst100_y,2,61.86760973029134
+V3,solar_cloud,low,rmst100_y,3,61.62003125500373
+V3,solar_cloud,low,rmst100_y,4,54.82913164786762
+V3,solar_cloud,low,rmst100_y,5,62.56417043188568
+V3,solar_cloud,low,rmst100_y,6,60.180408548218
+V3,solar_cloud,low,rmst100_y,7,61.54758671973227
+V3,solar_cloud,low,rmst100_y,8,63.037500076048225
+V3,solar_cloud,low,rmst100_y,9,60.24117597583055
+V3,solar_cloud,low,rmst100_y,10,60.2244783905277
+V3,solar_cloud,low,rmst20_y,1,15.839514059682529
+V3,solar_cloud,low,rmst20_y,2,16.308186132631143
+V3,solar_cloud,low,rmst20_y,3,16.24773677487188
+V3,solar_cloud,low,rmst20_y,4,15.492628270430888
+V3,solar_cloud,low,rmst20_y,5,16.491552291813875
+V3,solar_cloud,low,rmst20_y,6,15.996722510711395
+V3,solar_cloud,low,rmst20_y,7,16.248108225274798
+V3,solar_cloud,low,rmst20_y,8,16.29579370018326
+V3,solar_cloud,low,rmst20_y,9,15.944676395001812
+V3,solar_cloud,low,rmst20_y,10,15.990324299526081
+V3,solar_cloud,low,remaining_1,1,3600.0
+V3,solar_cloud,low,remaining_1,2,3694.0
+V3,solar_cloud,low,remaining_1,3,3719.0
+V3,solar_cloud,low,remaining_1,4,3583.0
+V3,solar_cloud,low,remaining_1,5,3720.0
+V3,solar_cloud,low,remaining_1,6,3611.0
+V3,solar_cloud,low,remaining_1,7,3656.0
+V3,solar_cloud,low,remaining_1,8,3707.0
+V3,solar_cloud,low,remaining_1,9,3644.0
+V3,solar_cloud,low,remaining_1,10,3623.0
+V3,solar_cloud,low,remaining_10,1,3204.0
+V3,solar_cloud,low,remaining_10,2,3308.0
+V3,solar_cloud,low,remaining_10,3,3318.0
+V3,solar_cloud,low,remaining_10,4,3122.0
+V3,solar_cloud,low,remaining_10,5,3358.0
+V3,solar_cloud,low,remaining_10,6,3195.0
+V3,solar_cloud,low,remaining_10,7,3280.0
+V3,solar_cloud,low,remaining_10,8,3321.0
+V3,solar_cloud,low,remaining_10,9,3248.0
+V3,solar_cloud,low,remaining_10,10,3204.0
+V3,solar_cloud,low,remaining_25,1,2827.0
+V3,solar_cloud,low,remaining_25,2,2958.0
+V3,solar_cloud,low,remaining_25,3,2969.0
+V3,solar_cloud,low,remaining_25,4,2667.0
+V3,solar_cloud,low,remaining_25,5,2970.0
+V3,solar_cloud,low,remaining_25,6,2825.0
+V3,solar_cloud,low,remaining_25,7,2951.0
+V3,solar_cloud,low,remaining_25,8,2993.0
+V3,solar_cloud,low,remaining_25,9,2886.0
+V3,solar_cloud,low,remaining_25,10,2883.0
+V3,solar_cloud,low,remaining_100,1,1643.0
+V3,solar_cloud,low,remaining_100,2,1772.0
+V3,solar_cloud,low,remaining_100,3,1770.0
+V3,solar_cloud,low,remaining_100,4,1427.0
+V3,solar_cloud,low,remaining_100,5,1807.0
+V3,solar_cloud,low,remaining_100,6,1682.0
+V3,solar_cloud,low,remaining_100,7,1736.0
+V3,solar_cloud,low,remaining_100,8,1845.0
+V3,solar_cloud,low,remaining_100,9,1678.0
+V3,solar_cloud,low,remaining_100,10,1665.0
+V3,solar_cloud,nominal,rmst100_y,1,39.78921070318735
+V3,solar_cloud,nominal,rmst100_y,2,42.54038418074587
+V3,solar_cloud,nominal,rmst100_y,3,42.15054978049555
+V3,solar_cloud,nominal,rmst100_y,4,35.52119897036726
+V3,solar_cloud,nominal,rmst100_y,5,42.83721198334193
+V3,solar_cloud,nominal,rmst100_y,6,40.9054072328629
+V3,solar_cloud,nominal,rmst100_y,7,41.57768837332824
+V3,solar_cloud,nominal,rmst100_y,8,43.65807308730206
+V3,solar_cloud,nominal,rmst100_y,9,40.52796201843894
+V3,solar_cloud,nominal,rmst100_y,10,40.82124568033921
+V3,solar_cloud,nominal,rmst20_y,1,14.154174476519696
+V3,solar_cloud,nominal,rmst20_y,2,14.735754153493358
+V3,solar_cloud,nominal,rmst20_y,3,14.68184432526497
+V3,solar_cloud,nominal,rmst20_y,4,13.574353832316598
+V3,solar_cloud,nominal,rmst20_y,5,14.846597519444046
+V3,solar_cloud,nominal,rmst20_y,6,14.373257396250889
+V3,solar_cloud,nominal,rmst20_y,7,14.692384076733592
+V3,solar_cloud,nominal,rmst20_y,8,14.861823901514986
+V3,solar_cloud,nominal,rmst20_y,9,14.379571472366766
+V3,solar_cloud,nominal,rmst20_y,10,14.476721067340433
+V3,solar_cloud,nominal,remaining_1,1,3541.0
+V3,solar_cloud,nominal,remaining_1,2,3632.0
+V3,solar_cloud,nominal,remaining_1,3,3667.0
+V3,solar_cloud,nominal,remaining_1,4,3506.0
+V3,solar_cloud,nominal,remaining_1,5,3672.0
+V3,solar_cloud,nominal,remaining_1,6,3554.0
+V3,solar_cloud,nominal,remaining_1,7,3609.0
+V3,solar_cloud,nominal,remaining_1,8,3647.0
+V3,solar_cloud,nominal,remaining_1,9,3586.0
+V3,solar_cloud,nominal,remaining_1,10,3569.0
+V3,solar_cloud,nominal,remaining_10,1,2733.0
+V3,solar_cloud,nominal,remaining_10,2,2869.0
+V3,solar_cloud,nominal,remaining_10,3,2889.0
+V3,solar_cloud,nominal,remaining_10,4,2572.0
+V3,solar_cloud,nominal,remaining_10,5,2880.0
+V3,solar_cloud,nominal,remaining_10,6,2743.0
+V3,solar_cloud,nominal,remaining_10,7,2869.0
+V3,solar_cloud,nominal,remaining_10,8,2926.0
+V3,solar_cloud,nominal,remaining_10,9,2811.0
+V3,solar_cloud,nominal,remaining_10,10,2810.0
+V3,solar_cloud,nominal,remaining_25,1,2098.0
+V3,solar_cloud,nominal,remaining_25,2,2228.0
+V3,solar_cloud,nominal,remaining_25,3,2247.0
+V3,solar_cloud,nominal,remaining_25,4,1882.0
+V3,solar_cloud,nominal,remaining_25,5,2277.0
+V3,solar_cloud,nominal,remaining_25,6,2148.0
+V3,solar_cloud,nominal,remaining_25,7,2223.0
+V3,solar_cloud,nominal,remaining_25,8,2354.0
+V3,solar_cloud,nominal,remaining_25,9,2186.0
+V3,solar_cloud,nominal,remaining_25,10,2166.0
+V3,solar_cloud,nominal,remaining_100,1,745.0
+V3,solar_cloud,nominal,remaining_100,2,825.0
+V3,solar_cloud,nominal,remaining_100,3,833.0
+V3,solar_cloud,nominal,remaining_100,4,637.0
+V3,solar_cloud,nominal,remaining_100,5,812.0
+V3,solar_cloud,nominal,remaining_100,6,761.0
+V3,solar_cloud,nominal,remaining_100,7,775.0
+V3,solar_cloud,nominal,remaining_100,8,869.0
+V3,solar_cloud,nominal,remaining_100,9,770.0
+V3,solar_cloud,nominal,remaining_100,10,778.0
+V3,solar_cloud,high,rmst100_y,1,20.0045514456605
+V3,solar_cloud,high,rmst100_y,2,21.688641917999302
+V3,solar_cloud,high,rmst100_y,3,21.82170432352559
+V3,solar_cloud,high,rmst100_y,4,18.211703037190798
+V3,solar_cloud,high,rmst100_y,5,21.706997925451038
+V3,solar_cloud,high,rmst100_y,6,20.677223665820343
+V3,solar_cloud,high,rmst100_y,7,20.813469554457058
+V3,solar_cloud,high,rmst100_y,8,22.261957966988337
+V3,solar_cloud,high,rmst100_y,9,20.640026014611646
+V3,solar_cloud,high,rmst100_y,10,21.06303588598578
+V3,solar_cloud,high,rmst20_y,1,10.990701338718388
+V3,solar_cloud,high,rmst20_y,2,11.577889782710344
+V3,solar_cloud,high,rmst20_y,3,11.493494727503201
+V3,solar_cloud,high,rmst20_y,4,10.184020764596685
+V3,solar_cloud,high,rmst20_y,5,11.73674977970485
+V3,solar_cloud,high,rmst20_y,6,11.238798504079114
+V3,solar_cloud,high,rmst20_y,7,11.437147914737487
+V3,solar_cloud,high,rmst20_y,8,11.769969441220104
+V3,solar_cloud,high,rmst20_y,9,11.14950130254616
+V3,solar_cloud,high,rmst20_y,10,11.170882951092132
+V3,solar_cloud,high,remaining_1,1,3454.0
+V3,solar_cloud,high,remaining_1,2,3550.0
+V3,solar_cloud,high,remaining_1,3,3567.0
+V3,solar_cloud,high,remaining_1,4,3419.0
+V3,solar_cloud,high,remaining_1,5,3592.0
+V3,solar_cloud,high,remaining_1,6,3461.0
+V3,solar_cloud,high,remaining_1,7,3530.0
+V3,solar_cloud,high,remaining_1,8,3564.0
+V3,solar_cloud,high,remaining_1,9,3473.0
+V3,solar_cloud,high,remaining_1,10,3476.0
+V3,solar_cloud,high,remaining_10,1,1798.0
+V3,solar_cloud,high,remaining_10,2,1938.0
+V3,solar_cloud,high,remaining_10,3,1929.0
+V3,solar_cloud,high,remaining_10,4,1570.0
+V3,solar_cloud,high,remaining_10,5,1969.0
+V3,solar_cloud,high,remaining_10,6,1836.0
+V3,solar_cloud,high,remaining_10,7,1905.0
+V3,solar_cloud,high,remaining_10,8,2018.0
+V3,solar_cloud,high,remaining_10,9,1868.0
+V3,solar_cloud,high,remaining_10,10,1838.0
+V3,solar_cloud,high,remaining_25,1,1009.0
+V3,solar_cloud,high,remaining_25,2,1095.0
+V3,solar_cloud,high,remaining_25,3,1101.0
+V3,solar_cloud,high,remaining_25,4,817.0
+V3,solar_cloud,high,remaining_25,5,1101.0
+V3,solar_cloud,high,remaining_25,6,1041.0
+V3,solar_cloud,high,remaining_25,7,1040.0
+V3,solar_cloud,high,remaining_25,8,1146.0
+V3,solar_cloud,high,remaining_25,9,1032.0
+V3,solar_cloud,high,remaining_25,10,1045.0
+V3,solar_cloud,high,remaining_100,1,187.0
+V3,solar_cloud,high,remaining_100,2,232.0
+V3,solar_cloud,high,remaining_100,3,225.0
+V3,solar_cloud,high,remaining_100,4,172.0
+V3,solar_cloud,high,remaining_100,5,204.0
+V3,solar_cloud,high,remaining_100,6,195.0
+V3,solar_cloud,high,remaining_100,7,191.0
+V3,solar_cloud,high,remaining_100,8,209.0
+V3,solar_cloud,high,remaining_100,9,204.0
+V3,solar_cloud,high,remaining_100,10,219.0
+V3,band,300-500,events_per_100k,1,0.0
+V3,band,300-500,events_per_100k,2,0.0
+V3,band,300-500,events_per_100k,3,0.0
+V3,band,300-500,events_per_100k,4,0.0
+V3,band,300-500,events_per_100k,5,5.050859347597334
+V3,band,300-500,events_per_100k,6,3.3473363570938433
+V3,band,300-500,events_per_100k,7,1.6624597199863675
+V3,band,300-500,events_per_100k,8,0.0
+V3,band,300-500,events_per_100k,9,3.4658541164238152
+V3,band,300-500,events_per_100k,10,1.6568864342423202
+V3,band,300-500,mean_residents,1,582.1733333333332
+V3,band,300-500,mean_residents,2,572.2383333333331
+V3,band,300-500,mean_residents,3,572.6416666666668
+V3,band,300-500,mean_residents,4,562.7349999999999
+V3,band,300-500,mean_residents,5,593.9583333333334
+V3,band,300-500,mean_residents,6,597.4899999999999
+V3,band,300-500,mean_residents,7,601.5183333333334
+V3,band,300-500,mean_residents,8,565.3449999999997
+V3,band,300-500,mean_residents,9,577.0583333333335
+V3,band,300-500,mean_residents,10,603.5416666666665
+V3,band,300-500,events,1,0.0
+V3,band,300-500,events,2,0.0
+V3,band,300-500,events,3,0.0
+V3,band,300-500,events,4,0.0
+V3,band,300-500,events,5,3.0
+V3,band,300-500,events,6,2.0
+V3,band,300-500,events,7,1.0
+V3,band,300-500,events,8,0.0
+V3,band,300-500,events,9,2.0
+V3,band,300-500,events,10,1.0
+V3,band,500-700,events_per_100k,1,1.284531140781401
+V3,band,500-700,events_per_100k,2,0.6388919058784446
+V3,band,500-700,events_per_100k,3,1.8899205288417613
+V3,band,500-700,events_per_100k,4,0.6884847483416123
+V3,band,500-700,events_per_100k,5,1.9456682938218544
+V3,band,500-700,events_per_100k,6,1.9704498208532704
+V3,band,500-700,events_per_100k,7,1.153063401191115
+V3,band,500-700,events_per_100k,8,0.6927310575578685
+V3,band,500-700,events_per_100k,9,0.0
+V3,band,500-700,events_per_100k,10,2.0219312139001038
+V3,band,500-700,mean_residents,1,1556.988333333334
+V3,band,500-700,mean_residents,2,1565.2099999999998
+V3,band,500-700,mean_residents,3,1587.368333333334
+V3,band,500-700,mean_residents,4,1452.465
+V3,band,500-700,mean_residents,5,1541.8866666666668
+V3,band,500-700,mean_residents,6,1522.495
+V3,band,500-700,mean_residents,7,1734.5099999999993
+V3,band,500-700,mean_residents,8,1443.5616666666676
+V3,band,500-700,mean_residents,9,1422.9249999999997
+V3,band,500-700,mean_residents,10,1978.306666666666
+V3,band,500-700,events,1,2.0
+V3,band,500-700,events,2,1.0
+V3,band,500-700,events,3,3.0
+V3,band,500-700,events,4,1.0
+V3,band,500-700,events,5,3.0
+V3,band,500-700,events,6,3.0
+V3,band,500-700,events,7,2.0
+V3,band,500-700,events,8,1.0
+V3,band,500-700,events,9,0.0
+V3,band,500-700,events,10,4.0
+V3,band,700-900,events_per_100k,1,1.3914056582902494
+V3,band,700-900,events_per_100k,2,2.196577406981049
+V3,band,700-900,events_per_100k,3,3.2635682851454932
+V3,band,700-900,events_per_100k,4,2.7937087372394185
+V3,band,700-900,events_per_100k,5,2.769965449297631
+V3,band,700-900,events_per_100k,6,2.186173635930128
+V3,band,700-900,events_per_100k,7,1.4596456629061865
+V3,band,700-900,events_per_100k,8,2.7165682137069886
+V3,band,700-900,events_per_100k,9,2.3185023247816026
+V3,band,700-900,events_per_100k,10,3.0993364685248714
+V3,band,700-900,mean_residents,1,3593.488333333335
+V3,band,700-900,mean_residents,2,4097.283333333333
+V3,band,700-900,mean_residents,3,3983.369999999999
+V3,band,700-900,mean_residents,4,3937.4183333333326
+V3,band,700-900,mean_residents,5,3610.153333333331
+V3,band,700-900,mean_residents,6,3659.3616666666667
+V3,band,700-900,mean_residents,7,4110.586666666668
+V3,band,700-900,mean_residents,8,3681.1149999999993
+V3,band,700-900,mean_residents,9,3450.5033333333326
+V3,band,700-900,mean_residents,10,5485.044999999999
+V3,band,700-900,events,1,5.0
+V3,band,700-900,events,2,9.0
+V3,band,700-900,events,3,13.0
+V3,band,700-900,events,4,11.0
+V3,band,700-900,events,5,10.0
+V3,band,700-900,events,6,8.0
+V3,band,700-900,events,7,6.0
+V3,band,700-900,events,8,10.0
+V3,band,700-900,events,9,8.0
+V3,band,700-900,events,10,17.0
+V3,band,900-1100,events_per_100k,1,1.347160186327223
+V3,band,900-1100,events_per_100k,2,2.418144682970038
+V3,band,900-1100,events_per_100k,3,3.45420612399344
+V3,band,900-1100,events_per_100k,4,1.563857175530588
+V3,band,900-1100,events_per_100k,5,0.5119742238044124
+V3,band,900-1100,events_per_100k,6,2.750579422653381
+V3,band,900-1100,events_per_100k,7,3.355283325716161
+V3,band,900-1100,events_per_100k,8,3.846501286538121
+V3,band,900-1100,events_per_100k,9,1.489529846454299
+V3,band,900-1100,events_per_100k,10,2.4148756339048534
+V3,band,900-1100,mean_residents,1,2226.9066666666654
+V3,band,900-1100,mean_residents,2,3721.8616666666644
+V3,band,900-1100,mean_residents,3,3184.5233333333326
+V3,band,900-1100,mean_residents,4,2557.7783333333327
+V3,band,900-1100,mean_residents,5,1953.223333333333
+V3,band,900-1100,mean_residents,6,2544.918333333332
+V3,band,900-1100,mean_residents,7,3278.411666666668
+V3,band,900-1100,mean_residents,8,2859.741666666666
+V3,band,900-1100,mean_residents,9,2014.0583333333325
+V3,band,900-1100,mean_residents,10,2898.7000000000007
+V3,band,900-1100,events,1,3.0
+V3,band,900-1100,events,2,9.0
+V3,band,900-1100,events,3,11.0
+V3,band,900-1100,events,4,4.0
+V3,band,900-1100,events,5,1.0
+V3,band,900-1100,events,6,7.0
+V3,band,900-1100,events,7,11.0
+V3,band,900-1100,events,8,11.0
+V3,band,900-1100,events,9,3.0
+V3,band,900-1100,events,10,7.0
+V3,band,1100-1300,events_per_100k,1,0.7840062720501765
+V3,band,1100-1300,events_per_100k,2,0.7321725144878637
+V3,band,1100-1300,events_per_100k,3,0.7054723490112802
+V3,band,1100-1300,events_per_100k,4,0.8820986892013475
+V3,band,1100-1300,events_per_100k,5,0.0
+V3,band,1100-1300,events_per_100k,6,0.7189374105072704
+V3,band,1100-1300,events_per_100k,7,0.9281309530899415
+V3,band,1100-1300,events_per_100k,8,1.508081431370356
+V3,band,1100-1300,events_per_100k,9,0.0
+V3,band,1100-1300,events_per_100k,10,0.7625903669584846
+V3,band,1100-1300,mean_residents,1,1275.4999999999998
+V3,band,1100-1300,mean_residents,2,1365.7983333333332
+V3,band,1100-1300,mean_residents,3,1417.4900000000007
+V3,band,1100-1300,mean_residents,4,1133.6600000000005
+V3,band,1100-1300,mean_residents,5,1028.655
+V3,band,1100-1300,mean_residents,6,1390.9416666666664
+V3,band,1100-1300,mean_residents,7,2154.868333333333
+V3,band,1100-1300,mean_residents,8,1326.188333333333
+V3,band,1100-1300,mean_residents,9,1037.3783333333333
+V3,band,1100-1300,mean_residents,10,1311.32
+V3,band,1100-1300,events,1,1.0
+V3,band,1100-1300,events,2,1.0
+V3,band,1100-1300,events,3,1.0
+V3,band,1100-1300,events,4,1.0
+V3,band,1100-1300,events,5,0.0
+V3,band,1100-1300,events,6,1.0
+V3,band,1100-1300,events,7,2.0
+V3,band,1100-1300,events,8,2.0
+V3,band,1100-1300,events,9,0.0
+V3,band,1100-1300,events,10,1.0
+V3,band,1300-2000,events_per_100k,1,0.4649324685589417
+V3,band,1300-2000,events_per_100k,2,0.0
+V3,band,1300-2000,events_per_100k,3,1.9902926791727804
+V3,band,1300-2000,events_per_100k,4,0.9601252003261226
+V3,band,1300-2000,events_per_100k,5,0.0
+V3,band,1300-2000,events_per_100k,6,0.8158331458050196
+V3,band,1300-2000,events_per_100k,7,1.608291636883488
+V3,band,1300-2000,events_per_100k,8,1.2537464381411956
+V3,band,1300-2000,events_per_100k,9,0.9561135894814755
+V3,band,1300-2000,events_per_100k,10,0.0
+V3,band,1300-2000,mean_residents,1,2150.8500000000004
+V3,band,1300-2000,mean_residents,2,2291.6549999999997
+V3,band,1300-2000,mean_residents,3,2512.1933333333345
+V3,band,1300-2000,mean_residents,4,2083.0616666666665
+V3,band,1300-2000,mean_residents,5,1955.1199999999997
+V3,band,1300-2000,mean_residents,6,2451.4816666666675
+V3,band,1300-2000,mean_residents,7,3730.666666666667
+V3,band,1300-2000,mean_residents,8,2392.828333333333
+V3,band,1300-2000,mean_residents,9,2091.801666666667
+V3,band,1300-2000,mean_residents,10,2297.15
+V3,band,1300-2000,events,1,1.0
+V3,band,1300-2000,events,2,0.0
+V3,band,1300-2000,events,3,5.0
+V3,band,1300-2000,events,4,2.0
+V3,band,1300-2000,events,5,0.0
+V3,band,1300-2000,events,6,2.0
+V3,band,1300-2000,events,7,6.0
+V3,band,1300-2000,events,8,3.0
+V3,band,1300-2000,events,9,2.0
+V3,band,1300-2000,events,10,0.0

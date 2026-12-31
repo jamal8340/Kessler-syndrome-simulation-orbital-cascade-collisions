@@ -63,7 +63,7 @@ def test_every_case_runs_saves_reports_and_balances(catalogue, tmp_path):
         assert checks['runs'] == len(cases)
         assert (out / 'summary.csv').exists() and (out / 'manifest.json').exists()
         directories.append(out)
-    rows = compare_versions.compare(directories)
+    rows = compare_versions.compare(directories, subset=True)
     assert {r['case'] for r in rows} == {'closed', 'impact'}
 
 
