@@ -1,6 +1,6 @@
 # V4 — stan po pakiecie P2
 
-01.01.2027, gałąź `feature/scientific-studies-v4`, baza `8052742` (P1 zapisane). P3 nie rozpoczęte; badań stuletnich nie uruchamiano.
+01.01.2027, gałąź `feature/scientific-studies-v4`. P1 zapisane w `8052742`, P2 w `533a17b` (zacommitowane i wypchnięte). Poprawki po P2 (niżej) są niezacommitowane. P3 nie rozpoczęte; badań stuletnich nie uruchamiano.
 
 ## P2: wykonane zmiany
 
@@ -28,7 +28,7 @@ Wszystkie nowe obserwacje są w `report['v4']`. `BreakupEvent.summary` i raporty
 Świeża kopia ujawniła dwa błędy testów, niewidoczne w drzewie roboczym:
 
 - Wyścig w `tools/v3_synthetic.py`: procesy robocze nadpisywały wspólne syntetyczne tablice atmosfery i któryś mógł czytać pusty plik. Identyczny plik nie jest już nadpisywany (w commicie P2).
-- Trzy starsze testy czytały prywatny katalog (`test_v4_arc.py`, `test_nine.py`, `test_v3_integration.py`). Teraz używają syntetycznego. Ta poprawka jest poza commitem P2; bez niej te trzy testy nie przechodzą na świeżym klonie.
+- Trzy starsze testy czytały prywatny katalog (`test_v4_arc.py`, `test_nine.py`, `test_v3_integration.py`). Teraz używają syntetycznego. Poprawka weszła do commita P2 (`533a17b`).
 
 Bez biblioteki C++ testy natywne są pomijane. Na tym komputerze buduje ją polecenie z `docs/validation_v3/STATUS.md` (z `-static`, z `mingw64/bin` na początku `PATH`).
 
@@ -78,6 +78,24 @@ Liczby zachowanych są takie jak w próbie kontrolnej §5.5; suma lat życia zga
 
 To jeden seed: sprawdzenie mechanizmów, nie estymata efektu. W roku 20 R ma więcej obiektów LEO ≥ 10 cm niż B (11 756 wobec 9 828) i więcej kolizji (5 wobec 2). Przy jednym seedzie i rozjechanych ścieżkach losowych nie wynika z tego nic o skutku ADR.
 
+## Poprawki po P2 (niezacommitowane)
+
+| Problem | Poprawka |
+|---|---|
+| `audit_v4` nie widział powtórzonego `event_id` (słownik zwijał duplikaty) | osobno liczba rekordów i komplet identyfikatorów budżetów, zdarzeń i kolizji |
+| NaN i Inf przechodziły progi, bo porównania z NaN dają fałsz | każda nieskończona lub NaN liczba w raporcie blokuje; reszty są wtedy puste |
+| brak pola kończył audyt wyjątkiem; przebieg częściowy i skrócone serie mogły przejść | `blocked`: błędny lub niekompletny raport, `completed = False`, zła liczba migawek |
+| brak kontroli zakresów | masy, energie, liczności i kroki o niedozwolonym znaku blokują |
+| `coordination_flag` dawał `material=False` dla NaN i pustych danych | `ValueError`; próg 3 zdarzeń na stulecie bez zmian |
+
+Pełny `pytest -q` w drzewie roboczym, z biblioteką C++: **776 zaliczonych, 0 niezaliczonych, 0 pominiętych** (551 s). Trajektorie, losowania i fizyka bez zmian.
+
+Skutki: `measurements.py` wchodzi do skrótu modelu, więc identyfikator modelu inny niż `5844bd9d1582`, a wznawianie dotychczasowych kampanii V4 będzie zablokowane. Wyniki `budget` 10/10 i `horizon20` powyżej pochodzą z **poprzedniej, łagodniejszej** wersji audytu i nie zostały powtórzone nową.
+
+### Tag konstelacji
+
+`state.constellation_of` zna prefiksy STARLINK, ONEWEB, IRIDIUM i FLOCK; jest używany w `PairExposure` (klasy `2_same`/`2_different`/`2_unknown`). `audit_cube_geometry` dodaje KUIPER, GUOWANG i QIANFAN tylko we własnych etykietach diagnostycznych (`phases`). Specyfikacja (§5.1) wskazuje `state.constellation_of`, więc klasyfikacji nie zmieniono. Skutek: pary KUIPER, GUOWANG i QIANFAN trafiają do `2_unknown` i **test koordynacji ich nie obejmuje**. Rozszerzenie listy wymaga decyzji i nowej wersji wykazu prefiksów.
+
 ## P2: ograniczenia i kryteria niespełnione
 
 1. Ocena koordynacji (§5.1: próg 3 zdarzeń na stulecie dla ΔP i A − B) nie jest możliwa: wymaga przebiegów stuletnich i wielu seedów (P3). Istnieje tylko `coordination_flag`.
@@ -91,7 +109,7 @@ To jeden seed: sprawdzenie mechanizmów, nie estymata efektu. W roku 20 R ma wi�
 
 ## Następny krok
 
-Commit P2, potem P3 po decyzji użytkownika.
+Decyzja o commicie poprawek po P2 i o liście prefiksów; potem P3 po decyzji użytkownika.
 
 ---
 

@@ -103,16 +103,28 @@ def test_full_run_balances(report):
      'pair classes: candidate_pairs'),
     (lambda r: r['v4']['events'].pop(), 'missing or duplicated event budget'),
     (lambda r: r['v4']['events'][0].update(l_min_m=1.), 'tracking threshold raised'),
+    # Duplicated identifier: by replacing another record and by adding one more.
+    (lambda r: r['v4']['events'][-1].update(event_id=0), 'missing or duplicated event budget'),
+    (lambda r: r['v4']['events'].append(dict(r['v4']['events'][0])), 'missing or duplicated event budget'),
+    (lambda r: r['v4']['events'][0].pop('event_id'), 'incomplete or malformed report'),
+    (lambda r: r['v4']['collisions'].pop(), 'event identifiers'),
+    (lambda r: r['v4']['events'][0].update(mass_a_kg=float('nan')), 'non-finite value'),
+    (lambda r: r['v4']['events'][0].update(cm_energy_after_j=float('inf')), 'non-finite value'),
+    (lambda r: r['history'][-1].update(alive_mass_kg=float('nan')), 'non-finite value'),
+    (lambda r: r['v4']['events'][0].update(mass_b_kg=-1.), 'invalid physical value'),
+    (lambda r: r['v4']['events'][0].update(cm_energy_before_j=-1.), 'invalid physical value'),
+    (lambda r: r['v4']['events'][0].update(mass_a_kg=None), 'incomplete or malformed report'),
+    (lambda r: r['v4'].pop('mass_ledger'), 'incomplete or malformed report'),
+    (lambda r: r.update(completed=False), 'incomplete run'),
+    (lambda r: [r['history'].pop(), r['v4']['mass_ledger'].pop(), r['v4']['missions']['years'].pop()],
+     'missing snapshot records'),
 ])
 def test_injected_damage_is_found(report, damage, reason):
     broken = copy.deepcopy(report)
     damage(broken)
-    try:
-        result = audit_v4(broken)
-    except KeyError:
-        assert reason == 'missing or duplicated event budget'
-        return
+    result = audit_v4(broken)
     assert result['status'] == 'blocked' and reason in result['blocked']
+    json.dumps(result, allow_nan=False)
 
 
 def test_records_resume_and_are_audited_for_every_arm(dense, tmp_path):

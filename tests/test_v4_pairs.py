@@ -115,6 +115,13 @@ def test_coordination_alternatives_and_missing_coverage():
     assert observe(plain, cfg, r, v)[0].report()['coordination_coverage'] == 'no_coverage'
     assert coordination_flag([[0., 0., 4.]])['material'] and coordination_flag([[0., 0., 1.]], [-4.])['material']
     assert not coordination_flag([[2., 0., -2.]], [1.])['material']
+    assert not coordination_flag([[3., -3., 0.]])['material']          # the limit itself is not above it
+    for bad in (dict(delta_p_per_seed=[[np.nan, 0., 0.]]), dict(delta_p_per_seed=[[np.inf, 0., 0.]]),
+                dict(delta_p_per_seed=[]), dict(delta_p_per_seed=[[0.]], a_minus_b_per_seed=[np.nan]),
+                dict(delta_p_per_seed=[[0.]], a_minus_b_per_seed=[-np.inf]),
+                dict(delta_p_per_seed=[[0.]], limit=np.nan)):
+        with pytest.raises(ValueError, match='finite'):
+            coordination_flag(**bad)
 
 
 def test_catastrophic_rule_is_the_one_of_the_breakup():

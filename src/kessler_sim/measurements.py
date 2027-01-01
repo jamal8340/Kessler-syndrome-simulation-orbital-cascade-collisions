@@ -220,8 +220,12 @@ def coordination_flag(delta_p_per_seed, a_minus_b_per_seed=(), limit=3.0):
     delta_p_per_seed: (seeds, q) sums of delta P for catastrophic LEO pairs over a century.
     """
     delta = np.atleast_2d(np.asarray(delta_p_per_seed, float))
+    paired = np.asarray(a_minus_b_per_seed, float)
+    # NaN compares False with the limit and would read as "not material".
+    if not delta.size or not np.isfinite(delta).all() or not np.isfinite(paired).all() or not np.isfinite(limit):
+        raise ValueError('coordination check needs finite, non-empty values')
     means = delta.mean(axis=0)
-    difference = float(np.mean(a_minus_b_per_seed)) if len(a_minus_b_per_seed) else None
+    difference = float(paired.mean()) if paired.size else None
     material = bool(np.any(np.abs(means) > limit) or (difference is not None and abs(difference) > limit))
     return dict(mean_delta_p=means.tolist(), mean_a_minus_b=difference, material=material)
 

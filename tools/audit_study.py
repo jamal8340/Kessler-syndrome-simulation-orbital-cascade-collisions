@@ -5,6 +5,8 @@ import argparse
 import csv
 import gzip
 import json
+import math
+from numbers import Real
 from pathlib import Path
 import statistics
 
@@ -65,16 +67,84 @@ def audit(paths, inputs=None):
 MASS_TOL, MOMENTUM_TOL, ENERGY_REL, ENERGY_ABS_J = 1e-8, 1e-6, 1e-8, 1e-10
 
 
+def _finite(value):
+    """True if no number anywhere inside the record is NaN or infinite."""
+    if isinstance(value, dict):
+        return all(map(_finite, value.values()))
+    if isinstance(value, (list, tuple)):
+        return all(map(_finite, value))
+    if hasattr(value, 'tolist'):
+        return _finite(value.tolist())
+    return not isinstance(value, Real) or math.isfinite(value)
+
+
+def _invalid_values(report):
+    """Signs and ranges that no physical record may break (rounding of masses allowed)."""
+    v4 = report['v4']
+    for e in v4['events']:
+        parents = e['mass_a_kg'] + e['mass_b_kg']
+        if not (e['mass_a_kg'] > 0 and e['mass_b_kg'] > 0 and e['l_min_m'] > 0):
+            return True
+        if min(e[k] for k in ('tracked_mass_kg', 'lost_mass_kg', 'untracked_mass_kg', 'survivor_mass_kg',
+                              'reentered_mass_kg', 'escaped_mass_kg', 'proxy_retained_mass_kg',
+                              'proxy_lost_mass_kg')) < -MASS_TOL * parents:
+            return True
+        if min(e[k] for k in ('cm_momentum_error_kg_kms', 'cm_energy_before_j', 'cm_energy_after_j',
+                              'n_fragments', 'survivor', 'sbm_retained', 'proxy_retained')) < 0:
+            return True
+    initial_mass = report['history'][0]['alive_mass_kg']
+    if not initial_mass > 0:
+        return True
+    if any(min(h['alive'], h['alive_mass_kg'], h['collisions']) < 0 for h in report['history']):
+        return True
+    if any(min(m[k] for k in ('launched_mass_kg', 'disposed_mass_kg', 'adr_mass_kg', 'reentry_mass_kg',
+                              'adr_removed')) < -MASS_TOL * initial_mass for m in v4['mass_ledger']):
+        return True
+    if any(not (s['dt'] > 0 and s['alive'] >= 0 and min(s['shell_objects']) >= 0
+                and min(s['participants']) >= 0) for s in v4['steps']):
+        return True
+    return any(x < 0 for y in v4['pairs']['years'] for block in y['stats'] for row in block for x in row)
+
+
 def audit_v4(report):
     """Budgets of one V4 report, recomputed from its raw records only.
 
-    Returns the worst residuals and the reasons that block a comparison.
+    Returns the worst residuals and the reasons that block a comparison. Fails closed:
+    a non-finite number, a missing field or a short record series blocks the report.
     """
-    v4, events, history = report['v4'], report['events'], report['history']
     blocked = set()
-    budgets = {e['event_id']: e for e in v4['events']}
-    if sorted(budgets) != list(range(report['initial_events'] + len(events))):
+    result = dict(events=None, snapshots=None, max_relative_event_mass_residual=None,
+                  max_momentum_error_kg_kms=None, max_population_error=None,
+                  max_relative_live_mass_residual=None)
+    try:
+        if not _finite(report):
+            blocked.add('non-finite value')
+        else:
+            result.update(_budgets_v4(report, blocked))
+    except (KeyError, TypeError, ValueError, IndexError, AttributeError, ArithmeticError):
+        blocked.add('incomplete or malformed report')
+    return dict(status='blocked' if blocked else 'pass', blocked=sorted(blocked), **result)
+
+
+def _budgets_v4(report, blocked):
+    v4, events, history = report['v4'], report['events'], report['history']
+    # Counts and identifiers separately: a repeated record must not hide behind a set.
+    first, total = report['initial_events'], report['initial_events'] + len(events)
+    if (len(v4['events']) != total
+            or sorted(e['event_id'] for e in v4['events']) != list(range(total))):
         blocked.add('missing or duplicated event budget')
+    random_ids = list(range(first, total))
+    if (sorted(e['event_id'] for e in events) != random_ids
+            or sorted(c['event_id'] for c in v4['collisions']) != random_ids):
+        blocked.add('event identifiers')
+    budgets = {e['event_id']: e for e in v4['events']}
+    years = round(report['simulated_years'])
+    if not report['completed']:
+        blocked.add('incomplete run')
+    if len(history) != years + 1 or len(report['object_years_by_year']) != years:
+        blocked.add('missing snapshot records')
+    if _invalid_values(report):
+        blocked.add('invalid physical value')
     worst_mass = worst_p = 0.
     minimum = report['effective_min_fragment_size_m']
     for e in v4['events']:
@@ -150,11 +220,13 @@ def audit_v4(report):
     if sum(y['sibling_excluded'] for y in years) != report['sibling_excluded_pairs']:
         blocked.add('pair classes: exclusions')
 
-    targets = [x['id'] for entry in v4['adr']['log'] for x in entry['targets']]
+    removed = [x for entry in v4['adr']['log'] for x in entry['targets']]
+    targets = [x['id'] for x in removed]
     if len(targets) != len(set(targets)) or len(targets) > 100:
         blocked.add('removal log')
-    return dict(status='blocked' if blocked else 'pass', blocked=sorted(blocked), events=len(budgets),
-                snapshots=len(history), max_relative_event_mass_residual=worst_mass,
+    if not all(x['mass_kg'] > 0 for x in removed):
+        blocked.add('invalid physical value')
+    return dict(events=len(budgets), snapshots=len(history), max_relative_event_mass_residual=worst_mass,
                 max_momentum_error_kg_kms=worst_p, max_population_error=worst_population,
                 max_relative_live_mass_residual=worst_ledger)
 
