@@ -61,13 +61,17 @@ class ObjectTable:
         self.maneuverable = np.empty(0, dtype=bool)  # has propulsion: can keep its orbit and avoid
         self.t_retired = np.empty(0)  # loss of control at planned end of service
         self.t_failure = np.empty(0)                 # loses control at this time (inf: never)
+        # Passive provenance labels for reporting; no physics reads them.
+        self.source_class = np.empty(0, dtype=object)   # catalogue object_class
+        self.source_kind = np.empty(0, dtype=object)    # catalogue, launch, forcing, sbm_fragment, ...
+        self.mass_source = np.empty(0, dtype=object)
         self._row_of: dict[int, int] = {}
         self.orbit_history = OrbitHistory()
         self.version = 0                          # bumped on every structural change
 
     _COLUMNS = ("ids", "names", "category", "am_parent_type", "constellation", "mass_kg", "radius_m", "am_m2_per_kg",
                 "t_ref", "t_created", "t_destroyed", "parent_event", "parent_ids", "maneuverable",
-                "t_failure", "t_retired")
+                "t_failure", "t_retired", "source_class", "source_kind", "mass_source")
 
     def __len__(self):
         return len(self.ids)
@@ -76,7 +80,8 @@ class ObjectTable:
 
     def add(self, ids, names, category, mass_kg, radius_m, elements: orbits.Elements, t_ref,
             t_created=-np.inf, parent_event=NO_EVENT, parent_ids=(), am_m2_per_kg=np.nan,
-            maneuverable=True, am_parent_type="unknown"):
+            maneuverable=True, am_parent_type="unknown", source_class="unknown",
+            source_kind="unknown", mass_source="unknown"):
         """Append objects; scalar arguments are broadcast. Returns the new rows."""
         ids = np.asarray(ids, dtype=np.int64)
         n = len(ids)
@@ -102,6 +107,8 @@ class ObjectTable:
         names = col(names, object)
         category = col(category, object)
         am_types = col(am_parent_type, object)
+        labels = {k: col(v, object) for k, v in (("source_class", source_class),
+                  ("source_kind", source_kind), ("mass_source", mass_source))}
         if any(t not in ("unknown", "SC", "RB") for t in am_types):
             raise ValueError("am_parent_type must be unknown, SC or RB")
         start = len(self.ids)
@@ -123,6 +130,8 @@ class ObjectTable:
         self.maneuverable = np.concatenate([self.maneuverable, col(maneuverable, bool)])
         self.t_retired = np.concatenate([self.t_retired, np.full(n, np.inf)])
         self.t_failure = np.concatenate([self.t_failure, np.full(n, np.inf)])
+        for name, values in labels.items():
+            setattr(self, name, np.concatenate([getattr(self, name), values]))
         rows = np.arange(start, start + n)
         self._row_of.update(zip(ids.tolist(), rows.tolist()))
         self.orbit_history.add(n)

@@ -23,10 +23,10 @@ from kessler_sim import DragConfig, Simulation, fast_drag, full_catalogue, orbit
 from kessler_sim.catalogue import datetime_to_jd, mean_elements_at
 from kessler_sim.full_catalogue import refit_decay_am
 from kessler_sim.scenario import study_physics
-from kessler_sim.study import CASES, V2, V3, simulate
-from kessler_sim.study_provenance import digest, v4_manifest
-from kessler_sim.study_v4 import (EXPECTED_SNAPSHOT_OBJECTS, campaign_manifest, catalogue_summary,
-                                  cases_v4, check_out, check_tables, input_files, simulate_v4)
+from kessler_sim.study import CASES, START, V2, V3, YEAR, simulate
+from kessler_sim.study_provenance import digest, model_sources, v4_manifest
+from kessler_sim.study_v4 import (EXPECTED_SNAPSHOT_OBJECTS, campaign_manifest, cases_v4,
+                                  catalogue_summary, check_out, check_tables, input_files, load_record, run_campaign, prepare_v4, simulate_v4)
 from kessler_sim.validation import PARENTS, TLE_DIR
 
 PIPELINE = Path(__file__).resolve().parents[1] / 'src/data_pipeline'
@@ -357,9 +357,93 @@ def preflight(out, fast, *, k=6, years=100, expected_objects=EXPECTED_SNAPSHOT_O
     return result
 
 
+def phases(samples=96, days=30., seed=912):
+    """Frozen state of the V4 base: real phases against random mean anomalies (spec 5.1)."""
+    from audit_cube_geometry import run
+    sim, _, _ = prepare_v4(cases_v4(6)['B'], 1)
+    result = run(full_catalogue.DEFAULT_FULL_CATALOGUE, samples, days, seed, phase_control=True,
+                 table=sim.table, start_s=START)
+    result['scope'] = 'V4 base state at START, frozen orbits; a phase difference is not an operator effect.'
+    return result
+
+
+def budget(out):
+    """audit_v4 of every run record under out/runs."""
+    from audit_study import audit_v4
+    rows = []
+    for path in sorted((Path(out) / 'runs').glob('**/*.json.gz')):
+        record = load_record(path)
+        meta = record['meta']
+        rows.append(dict(arm=meta['arm'], seed=meta['seed'], years=meta['years'], phase=meta['phase'],
+                         completed=record['report']['completed'], **audit_v4(record['report'])))
+    if not rows:
+        raise ValueError(f'no run records under {out}')
+    return rows
+
+
+def _twenty_year_row(record, repeat):
+    """Aggregates of one long record and of its repetition; no object identifiers."""
+    from audit_study import audit_v4
+    report, v4 = record['report'], record['report']['v4']
+    same = lambda r: digest({k: v for k, v in r.items() if k != 'elapsed_s'})
+    log = v4['adr']['log']
+    ids = [x['id'] for e in log for x in e['targets']]
+    at = {round((h['t'] - report['start_s']) / YEAR): h for h in report['history']}
+    row = dict(arm=record['meta']['arm'], seed=record['meta']['seed'], years=report['simulated_years'],
+               completed=report['completed'], deterministic=same(report) == same(repeat['report']),
+               audit=audit_v4(report), runtime=record['runtime'], collisions=len(report['events']),
+               history={str(y): {k: h[k] for k in ('alive', 'leo_10cm', 'alive_mass_kg', 'collisions')}
+                        for y, h in at.items() if y in (0, 1, 5, 10, 15, 20)})
+    if v4['forced_cloud']['retained']:
+        cloud = dict(v4['forced_cloud'])
+        # Cross-check against the independent V1-V3 cohort code.
+        cloud['cohort_life20_sum_years'] = report['cohorts'][0]['life20_sum']
+        row['forced_cloud'] = cloud
+    if log:
+        removed = float(sum(x['mass_kg'] for e in log for x in e['targets']))
+        order = [[(-x['mass_kg'], x['id']) for x in e['targets']] for e in log]
+        row['adr'] = dict(
+            assessment=v4['adr']['assessment'], programme_years=[e['year'] for e in log],
+            per_year=[len(e['targets']) for e in log], removed=len(ids), unique=len(set(ids)),
+            missing_slots=v4['adr']['missing_slots'], pool=[e['pool'] for e in log],
+            excluded_without_mass=sum(e['excluded_without_mass'] for e in log),
+            unknown_class=[e['unknown_class'] for e in log],
+            ranked_within_each_year=all(a == sorted(a) for a in order), removed_mass_kg=removed,
+            ledger_adr_mass_kg=v4['mass_ledger'][-1]['adr_mass_kg'],
+            removed_mass_share_of_initial=v4['adr']['removed_mass_share_of_initial'],
+            target_mass_sources=v4['adr']['target_mass_sources'])
+    return row
+
+
+def horizon20(out, fast, *, years=20, seed=1, workers=2, synthetic=False, pool_setup=()):
+    """Twenty-year checks of arm R and of the forced clouds (I5, I10), with B as control.
+
+    Every run is done twice, the second time in one process, under out/repeat.
+    """
+    arms = ['B', 'I5', 'I10', 'R']
+    common = dict(synthetic=synthetic, pool_setup=pool_setup)
+    first = run_campaign(arms, [seed], years, 6, fast, out, workers=workers, **common)
+    second = run_campaign(arms, [seed], years, 6, fast, out / 'repeat', workers=1, **common)
+    records = {arm: (load_record(a), load_record(b)) for arm, a, b in zip(arms, first, second)}
+    rows = [_twenty_year_row(*pair) for pair in records.values()]
+    base, removal = records['B'][0]['report'], records['R'][0]['report']
+    year_one = lambda r: digest([s for s in r['v4']['steps'] if s['year'] == 1])
+    manifests = [json.loads(p.read_text(encoding='utf-8'))
+                 for folder in (out, out / 'repeat') for p in sorted(folder.glob('manifest_*.json'))]
+    expected = set(model_sources()) | {'input:catalogue', 'input:scenario', 'input:solar_forecast',
+                                       'input:ap_density'} | ({'library:_fast_drag'} if fast else set())
+    return dict(years=years, seed=seed, backend='cpp' if fast else 'python', runs=rows,
+                r_first_year_equals_base=bool(year_one(base) == year_one(removal)
+                                              and base['history'][0] == removal['history'][0]),
+                manifests=dict(count=len(manifests),
+                               complete=all(expected == set(m['model_and_data']['files']) for m in manifests),
+                               one_model=len({m['model_and_data']['id'] for m in manifests}) == 1,
+                               model_id=manifests[0]['model_and_data']['id']))
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('step', choices=['preflight', 'arc', 'equivalence'])
+    p.add_argument('step', choices=['preflight', 'arc', 'equivalence', 'budget', 'phases', 'horizon20'])
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--fast', action='store_true')
     a = p.parse_args(argv)
@@ -368,6 +452,25 @@ def main(argv=None):
         r = preflight(out, a.fast)
         print('objects', r['catalogue']['objects'], 'decay fitted', r['catalogue']['decay_fitted'],
               'model id', r['manifest']['model_and_data']['id'][:12])
+    elif a.step == 'budget':
+        rows = budget(out)
+        write(out / 'budget.json', rows)
+        for r in rows:
+            print(r['arm'], 'seed', r['seed'], 'years', r['years'], r['status'], ', '.join(r['blocked']))
+        if any(r['status'] != 'pass' for r in rows):
+            raise SystemExit('budget check blocks the comparison')
+    elif a.step == 'phases':
+        r = phases()
+        write(out / 'phases.json', r)
+        for x in r['variants']:
+            print(x['mode'], x['cube_km'], x['active_pair_avoidance'], round(x['annualized_intensity_mean'], 4))
+    elif a.step == 'horizon20':
+        r = horizon20(out, a.fast)
+        write(out / 'horizon20.json', r)
+        print('manifests', r['manifests'], 'R year 1 = B', r['r_first_year_equals_base'])
+        for x in r['runs']:
+            print(x['arm'], x['years'], x['audit']['status'], 'deterministic', x['deterministic'],
+                  round(x['runtime']['wall_s']), 's')
     elif a.step == 'equivalence':
         rows = equivalence((1, 2), (1, 10), a.fast)
         write(out / f"equivalence_{'cpp' if a.fast else 'python'}.json", rows)

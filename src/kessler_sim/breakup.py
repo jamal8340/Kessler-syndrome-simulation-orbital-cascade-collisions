@@ -112,6 +112,10 @@ class BreakupEvent:
     assignment_untracked_count: int
     cm_momentum_error_kg_kms: float
     delta_v_diagnostics: dict = field(default_factory=dict)
+    # Mass bookkeeping for V4; not part of summary(), so V1-V3 reports are unchanged.
+    survivor_mass_kg: float = 0.0
+    reentered_mass_kg: float = 0.0
+    escaped_mass_kg: float = 0.0
 
     @property
     def n_fragments(self) -> int:
@@ -603,6 +607,9 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
             parent_event=event_id, parent_ids=(int(id_a), int(id_b)),
             am_m2_per_kg=res.am_m2_per_kg[kept],
             maneuverable=~is_proxy[kept],
+            source_class="debris",
+            source_kind=["proxy" if is_proxy[j] else "sbm_fragment" for j in kept],
+            mass_source=["proxy" if is_proxy[j] else "sbm" for j in kept],
         )
 
     if not res.catastrophic:
@@ -615,6 +622,8 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
             am_parent_type=table.am_parent_type[target_row],
             radius_m=table.radius_m[target_row], elements=s_el, t_ref=t, t_created=t,
             parent_event=event_id, parent_ids=(int(id_a), int(id_b)),
+            source_class=table.source_class[target_row], source_kind="survivor",
+            mass_source="survivor",
         )
         untracked = 0.0
 
@@ -761,4 +770,7 @@ def apply_breakup(table: ObjectTable, event_id: int, id_a: int, id_b: int, t: fl
         assignment_untracked_count=assignment_rejected,
         cm_momentum_error_kg_kms=momentum_error,
         delta_v_diagnostics=delta_v_diagnostics,
+        survivor_mass_kg=float(res.remnant_mass_kg) if survivor is not None else 0.0,
+        reentered_mass_kg=float(res.mass_kg[bound & ~perigee_ok].sum()) if n else 0.0,
+        escaped_mass_kg=float(res.mass_kg[~bound].sum()) if n else 0.0,
     )

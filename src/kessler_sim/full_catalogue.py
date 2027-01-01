@@ -88,5 +88,7 @@ def load_full_catalogue(dataset: Path | None = None, table: ObjectTable | None =
     table.add(ids=ids, names=[o["name"] for o in rows], category=categories,
               mass_kg=mass, radius_m=radius, am_m2_per_kg=am, elements=orbits.Elements(*el.T),
               t_ref=0., maneuverable=maneuverability_flags(rows, unknown_propulsion),
-              am_parent_type=[catalogue_am_parent_type(o) for o in rows])
+              am_parent_type=[catalogue_am_parent_type(o) for o in rows],
+              source_class=[str(o.get("object_class", "unknown")) for o in rows], source_kind="catalogue",
+              mass_source=[str(o.get("param_source", "unknown")) for o in rows])
     return table, epoch, CatalogueLoadReport(dataset_objects=len(rows), loaded=len(rows), am_refit=info)

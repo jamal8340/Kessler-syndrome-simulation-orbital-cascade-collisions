@@ -38,7 +38,8 @@ _ROOT = _PACKAGE.parents[1]
 _MODEL = ('study', 'study_v4', 'study_provenance', 'measurements', 'scenario', 'catalogue',
           'missions', 'cascade', 'engine', 'state', 'orbits', 'orbit_history', 'drag', 'fast_drag',
           'breakup', 'full_catalogue', 'failures', 'residual_remnants', 'cascade_preview')
-_ANALYSIS = ('tools/validate_v4.py', 'src/kessler_sim/study_report.py',
+_ANALYSIS = ('tools/validate_v4.py', 'tools/audit_study.py', 'tools/audit_cube_geometry.py',
+             'src/kessler_sim/study_report.py',
              'src/data_pipeline/object_parameters.py', 'src/data_pipeline/process_TLE_to_json.py')
 
 

@@ -10,6 +10,7 @@ from sgp4.exporter import export_tle
 
 from kessler_sim import drag, fast_drag, orbits
 from kessler_sim.full_catalogue import refit_decay_am
+from kessler_sim.study_provenance import sha_file as v4_sha
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import v3_synthetic as synthetic  # noqa: E402
@@ -165,7 +166,9 @@ def test_unaccounted_identifiers_or_another_cohort_stop_the_check():
     assert v4.score_arc(c, dict(a=bad))['status'] == 'blocked_invalid_prediction'
 
 
-def test_whole_check_writes_aggregates_and_marks_missing_files(tmp_path):
+def test_whole_check_writes_aggregates_and_marks_missing_files(tmp_path, monkeypatch):
+    # The manifest hashes the model inputs: never read the private catalogue from a test.
+    synthetic.use(monkeypatch.setattr, synthetic.catalogue(tmp_path / 'catalogue_full.json', n=3))
     lines = [x for s in (tle(11, 700., 1e-4), tle(12, 750., 1e-4)) for x in s]
     (tmp_path / 'a.tle').write_text('\n'.join(lines), encoding='utf-8')
     frozen = dict(epoch_jd=EPOCH, objects=targets([11, 12]))
@@ -176,6 +179,9 @@ def test_whole_check_writes_aggregates_and_marks_missing_files(tmp_path):
     row = local['A']['objects'][11]
     assert set(row['models']) == set(v4.PROFILES) and row['epoch_gap_days'] > 0
     assert summary['parents']['A']['models']['V3_repro']['own_survivors_reproduction']['n'] == 2
-    manifest = v4.arc_manifest(tmp_path, [(1, 'A', 'a.tle')])
-    assert 'input:tle:A' in manifest['model_and_data']['files']
+    assert 'B' not in local and summary['parents']['B']['reason'] == 'TLE file absent'
+    manifest = v4.arc_manifest(tmp_path, [(1, 'A', 'a.tle'), (2, 'B', 'none.tle')])
+    files = manifest['model_and_data']['files']
+    assert 'input:tle:A' in files and 'input:tle:B' not in files
+    assert files['input:catalogue'] == v4_sha(tmp_path / 'catalogue_full.json')
     assert '"11"' not in str(summary) and datetime.fromisoformat(summary['start_utc']).tzinfo == timezone.utc

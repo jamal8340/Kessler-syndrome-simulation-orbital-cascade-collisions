@@ -24,7 +24,7 @@ def catalogue(tmp_path, monkeypatch):
     return path
 
 
-def test_scenario_settings():
+def test_scenario_settings(catalogue):
     breakup, options = study_physics(V3)
     assert breakup['velocity_cap'] == 'per_fragment' and options == dict(corotation=True, ap='series')
     assert study_physics(V2)[1] == study_physics(SCENARIO)[1] == {}

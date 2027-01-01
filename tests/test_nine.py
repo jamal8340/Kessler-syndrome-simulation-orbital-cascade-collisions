@@ -15,6 +15,7 @@ from kessler_sim.study_report import extract, summarize
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from analyse_nine import describe, interval, shell_rows, summarize_shells
 from validate_nine import debris_only, PARENTS, TLE_DIR
+import v3_synthetic as synthetic
 
 
 def fixture():
@@ -26,7 +27,9 @@ def fixture():
     return sim
 
 
-def test_blackout_includes_geo_and_omits_subthreshold_satellites(monkeypatch):
+def test_blackout_includes_geo_and_omits_subthreshold_satellites(monkeypatch, tmp_path):
+    # The report hashes the catalogue file; the private one is absent on a fresh clone.
+    synthetic.use(monkeypatch.setattr, synthetic.catalogue(tmp_path / 'catalogue_full.json', n=3))
     monkeypatch.setattr('kessler_sim.study.load_scenario',lambda _:fixture())
     sim,r=simulate(CASES['blackout'],1,1)
     assert r['failures']['satellites']==5

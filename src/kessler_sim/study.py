@@ -116,7 +116,7 @@ def prepare(case, seed, fast=False, scenario=SCENARIO, *, drag_limits=None, max_
 
 
 def simulate(case, seed, years, fast=False, scenario=SCENARIO, *, prepared=None, year_grid=False,
-             observer=None, on_year_end=None, limits=None):
+             observer=None, on_year_end=None, limits=None, pair_observer=None):
     """One trajectory. The keyword-only options are for V4 and default to the V1-V3 path:
     `prepared` is a checked result of prepare(), `year_grid` selects the exact annual
     clock, `observer` additionally sees every sample, `limits` are run_batch stop limits."""
@@ -128,6 +128,7 @@ def simulate(case, seed, years, fast=False, scenario=SCENARIO, *, prepared=None,
             observer(*sample, **kw)
     report = run_batch(sim, cfg, years*YEAR, start_s=START, record_every_days=365.25,
                        progress_every_days=0, observer=observe, on_year_end=on_year_end,
+                       pair_observer=pair_observer,
                        ticks_per_year=case.ticks if year_grid else None, **(limits or {}))
     exposure.finish(sim, report)
     tb = sim.table

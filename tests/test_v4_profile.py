@@ -102,8 +102,6 @@ def test_invalid_profiles_are_rejected(data):
             prepare_v4(bad, 1)
     with pytest.raises(ValueError):
         cases_v4(0)
-    with pytest.raises(NotImplementedError):
-        simulate_v4(cases_v4(6)['R'], 1, 1)
     with pytest.raises(ValueError, match='closed'):
         study_v4.check_out('results/nine_v3/v4')
 

@@ -221,7 +221,8 @@ def controlled_geometry_exclusion(i, j, active, r, v, rp, ra, radii_m, margin_km
     return excluded
 
 
-def _sample_sphere(ids, r, v, radii, parents, ages, active, cfg, rng, dt, radial_ranges_km, finder=sphere_pairs):
+def _sample_sphere(ids, r, v, radii, parents, ages, active, cfg, rng, dt, radial_ranges_km, finder=sphere_pairs,
+                   observe=None):
     i, j = finder(ids, r, cfg.encounter_radius_km)
     excluded = geometry_excluded = 0
     if cfg.exclude_siblings:
@@ -242,14 +243,25 @@ def _sample_sphere(ids, r, v, radii, parents, ages, active, cfg, rng, dt, radial
         i, j = i[~skip], j[~skip]
     lam = sphere_intensity(np.linalg.norm(v[i] - v[j], axis=1), radii[i], radii[j],
                            dt, cfg.encounter_radius_km)
-    return _draw(ids, i, j, lam, active, cfg, rng, excluded, geometry_excluded)
+    return _draw(ids, i, j, lam, active, cfg, rng, excluded, geometry_excluded, observe)
 
 
-def _draw(ids, i, j, lam, active, cfg, rng, excluded, geometry_excluded=0):
-    lam *= np.where(active[i] & active[j], 1. - cfg.active_pair_avoidance, 1.)
-    lam *= np.where(active[i] ^ active[j], 1. - cfg.single_avoidance, 1.)
+def pair_weights(i, j, active, cfg):
+    """Avoidance factor of each pair: 1 - q2 for two controlled objects, 1 - q1 for one."""
+    a, b = np.broadcast_arrays(active[i], active[j])
+    return np.where(a & b, 1. - cfg.active_pair_avoidance,
+                    np.where(a ^ b, 1. - cfg.single_avoidance, 1.))
+
+
+def _draw(ids, i, j, lam, active, cfg, rng, excluded, geometry_excluded=0, observe=None):
+    """`observe(i, j, x, lam, p, hit)` receives the pairs passively; x is before avoidance."""
+    x = None if observe is None else lam.copy()
+    lam *= pair_weights(i, j, active, cfg)
     p = np.minimum(1., lam) if cfg.probability == 'linear' else -np.expm1(-lam)
-    draw = np.flatnonzero(rng.random(len(p)) < p)
+    uniform = rng.random(len(p))
+    draw = np.flatnonzero(uniform < p)
+    if observe is not None:
+        observe(i, j, x, lam, p, uniform < p)
     chosen, chosen_intensities, used = [], [], set()
     for k in rng.permutation(draw):
         a, b = int(ids[i[k]]), int(ids[j[k]])
@@ -265,7 +277,7 @@ def _draw(ids, i, j, lam, active, cfg, rng, excluded, geometry_excluded=0):
 
 def sample_pairs(ids, positions_km, velocities_kms, radii_m, parent_events, config, rng, *,
                  dt_s=None, ages_s=None, grid_offset_km=None, intact_active=None, radial_ranges_km=None, finder=sphere_pairs,
-                 dt_slack_s=0.):
+                 dt_slack_s=0., observe=None):
     """One draw per unordered eligible pair. Ages are measured at the sample time.
 
     A shared parent_event is excluded only while either sibling is younger than
@@ -292,7 +304,7 @@ def sample_pairs(ids, positions_km, velocities_kms, radii_m, parent_events, conf
     if config.encounter_radius_km is not None:
         # I-CUBE does not consume grid randomness and does not use cube_km.
         return _sample_sphere(ids, r, v, radii, parents, ages, active, config, rng,
-                              dt, radial_ranges_km, finder)
+                              dt, radial_ranges_km, finder, observe)
     if grid_offset_km is None:
         grid_offset_km = rng.uniform(0., config.cube_km, 3) if config.grid == 'random' else np.zeros(3)
     offset = np.asarray(grid_offset_km, float)
@@ -322,7 +334,7 @@ def sample_pairs(ids, positions_km, velocities_kms, radii_m, parent_events, conf
             excluded = int(skip.sum())
             i, j = i[~skip], j[~skip]
         lam = collision_intensity(np.linalg.norm(v[j]-v[i], axis=1), radii[i], radii[j], dt, config.cube_km)
-        return _draw(ids, i, j, lam, active, config, rng, excluded)
+        return _draw(ids, i, j, lam, active, config, rng, excluded, observe=observe)
     hits = []
     count = saturated = excluded = 0
     expected = intensity = 0.
@@ -341,16 +353,16 @@ def sample_pairs(ids, positions_km, velocities_kms, radii_m, parent_events, conf
             if not len(j):
                 continue
             lam = collision_intensity(np.linalg.norm(v[j]-v[i], axis=1), radii[i], radii[j], dt, config.cube_km)
-            if config.active_pair_avoidance and active[i]:
-                lam = lam * np.where(active[j], 1.-config.active_pair_avoidance, 1.)
-            if config.single_avoidance:
-                lam = lam * np.where(active[i] ^ active[j], 1.-config.single_avoidance, 1.)
+            x = lam
+            lam = lam * pair_weights(i, j, active, config)
             p = np.minimum(1., lam) if config.probability == 'linear' else -np.expm1(-lam)
             count += len(j)
             expected += float(p.sum())
             intensity += float(lam.sum())
             saturated += int(np.count_nonzero(lam >= 1.))
             mask = rng.random(len(j)) < p
+            if observe is not None:
+                observe(np.full(len(j), i), j, x, lam, p, mask)
             for other, pair_lam in zip(j[mask], lam[mask]):
                 hits.append((int(ids[i]), int(ids[other]), float(pair_lam)))
     chosen, chosen_intensities, used = [], [], set()
@@ -375,6 +387,7 @@ class CascadeSampler:
         streams = np.random.SeedSequence(config.seed).spawn(4)
         self.time_rng, self.grid_rng, self.rng, self.breakup_rng = [np.random.default_rng(s) for s in streams]
         self.observer = None
+        self.pair_observer = None
         self.last_sample_time = None
         if sim.drag_time is not None:
             sim.advance_drag(start)
@@ -422,10 +435,15 @@ class CascadeSampler:
         finder = sphere_pairs
         if sim.fast_forward:
             from .fast_drag import sphere_pairs as finder
+        watch = self.pair_observer
+        if watch is not None:
+            watch.begin(sim, rows, at, dt, year, r, v, cfg)
         sample = sample_pairs(tb.ids[rows], r, v, tb.radius_m[rows], tb.parent_event[rows], cfg, self.rng,
                               dt_s=dt, ages_s=at-tb.t_created[rows], grid_offset_km=offset,
                               intact_active=tb.controlled(at, rows), radial_ranges_km=radial_ranges, finder=finder,
-                              dt_slack_s=slack)
+                              dt_slack_s=slack, observe=None if watch is None else watch.pairs)
+        if watch is not None:
+            watch.end(sim, sample)
         events = []
         for a, b in sample.pairs:
             seed = int(self.breakup_rng.integers(0, 2**32, dtype=np.uint64))
@@ -439,7 +457,7 @@ class CascadeSampler:
 
 def run_batch(sim, cfg, duration, *, start_s=0., max_objects=100_000, max_catalogue=250_000,
               progress_every_days=30., record_every_days=30., progress=None, observer=None,
-              ticks_per_year=None, on_year_end=None):
+              ticks_per_year=None, on_year_end=None, pair_observer=None):
     """Run and return JSON-compatible statistics; limits are checked after each tick.
 
     This is a report, not a serialized simulation/replay. Limit stops preserve
@@ -471,6 +489,7 @@ def run_batch(sim, cfg, duration, *, start_s=0., max_objects=100_000, max_catalo
             raise ValueError('the V4 clock runs whole years only')
     sampler = CascadeSampler(sim, cfg, start_s=start_s)
     sampler.observer = observer
+    sampler.pair_observer = pair_observer
     initial_events = len(sim.events)
     began = perf_counter()
     count = saturated = ticks = drawn = excluded = conflicts = geometry_excluded = 0

@@ -77,13 +77,18 @@ def summarise(rows):
         'per_sample_annualized':a.tolist()}
 
 
-def run(dataset,samples=720,days=30.,seed=912,phase_control=False,unknown_propulsion='assumed'):
+def run(dataset,samples=720,days=30.,seed=912,phase_control=False,unknown_propulsion='assumed',
+        table=None,start_s=0.):
+    """`table` and `start_s` replace the loaded catalogue by an already prepared state."""
     if samples<2 or not np.isfinite(days) or days<=0: raise ValueError('invalid sampling')
-    tb,epoch,_=load_full_catalogue(dataset,unknown_propulsion=unknown_propulsion)
-    rows=tb.alive_rows(0.)
-    rows=rows[orbits.perigee_radius(tb.elements_at(0.,rows))>orbits.R_MEAN+150.]
+    if table is None:
+        tb,epoch,_=load_full_catalogue(dataset,unknown_propulsion=unknown_propulsion)
+    else:
+        tb,epoch=table,json.loads(Path(dataset).read_text(encoding='utf-8'))['epoch_jd']
+    rows=tb.alive_rows(start_s)
+    rows=rows[orbits.perigee_radius(tb.elements_at(start_s,rows))>orbits.R_MEAN+150.]
     rng=np.random.default_rng(seed)
-    times=(np.arange(samples)+rng.random(samples))*days*DAY/samples
+    times=start_s+(np.arange(samples)+rng.random(samples))*days*DAY/samples
     offsets=rng.random((samples,3))
     phase_rng=np.random.default_rng(np.random.SeedSequence([seed,112]))
     radius=tb.radius_m[rows]; names=tb.constellation[rows].copy()
@@ -91,7 +96,7 @@ def run(dataset,samples=720,days=30.,seed=912,phase_control=False,unknown_propul
     for prefix in ('KUIPER','GUOWANG','QIANFAN'):
         mask=np.array([str(s).upper().startswith(prefix) for s in tb.names[rows]])&(tb.category[rows]=='active')
         names[mask]=prefix
-    el0=tb.elements_at(0.,rows); rp=orbits.perigee_radius(el0); ra=orbits.apogee_radius(el0)
+    el0=tb.elements_at(start_s,rows); rp=orbits.perigee_radius(el0); ra=orbits.apogee_radius(el0)
     modes=('time','random_phase') if phase_control else ('time',)
     store={(mode,w,av):[] for mode in modes for w in WIDTHS for av in AVOID}
     for t,offset in zip(times,offsets):
@@ -108,7 +113,7 @@ def run(dataset,samples=720,days=30.,seed=912,phase_control=False,unknown_propul
                     store[mode,w,av].append(aggregate_sample(lam,cc,masks,av))
     return dict(scope=__doc__,catalogue_sha256=hashlib.sha256(Path(dataset).read_bytes()).hexdigest(),
         source_sha256={f:hashlib.sha256((ROOT/f).read_bytes()).hexdigest() for f in ('src/kessler_sim/cascade.py','src/kessler_sim/orbits.py','src/kessler_sim/full_catalogue.py','src/kessler_sim/state.py')},
-        numpy_version=np.__version__,epoch_jd=epoch,objects=len(rows),controlled=int(tb.controlled(0.,rows).sum()),samples=samples,days=days,seed=seed,unknown_propulsion=unknown_propulsion,
+        numpy_version=np.__version__,epoch_jd=epoch,objects=len(rows),controlled=int(tb.controlled(start_s,rows).sum()),samples=samples,days=days,seed=seed,unknown_propulsion=unknown_propulsion,
         limitations=['All rates are frozen population quadrature estimates, not observed collision frequencies.','Breakdown masks overlap except the three controlled/passive classes.','Radial gaps use fixed mean ellipses, not true orbit separation; do not use them to exclude real collisions.','Random phase destroys actual coordination and is sensitivity only.','Step sensitivity holds sampled geometry fixed; no event draws or time evolution.'],
         variants=[dict(mode=mode,cube_km=w,active_pair_avoidance=av,**summarise(rs)) for (mode,w,av),rs in store.items()])
 

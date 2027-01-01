@@ -61,6 +61,104 @@ def audit(paths, inputs=None):
                 cutoff_increased=capped)
 
 
+# Specification 5.5: zero population error and these relative tolerances.
+MASS_TOL, MOMENTUM_TOL, ENERGY_REL, ENERGY_ABS_J = 1e-8, 1e-6, 1e-8, 1e-10
+
+
+def audit_v4(report):
+    """Budgets of one V4 report, recomputed from its raw records only.
+
+    Returns the worst residuals and the reasons that block a comparison.
+    """
+    v4, events, history = report['v4'], report['events'], report['history']
+    blocked = set()
+    budgets = {e['event_id']: e for e in v4['events']}
+    if sorted(budgets) != list(range(report['initial_events'] + len(events))):
+        blocked.add('missing or duplicated event budget')
+    worst_mass = worst_p = 0.
+    minimum = report['effective_min_fragment_size_m']
+    for e in v4['events']:
+        parents = e['mass_a_kg'] + e['mass_b_kg']
+        parts = [e[k] for k in ('tracked_mass_kg', 'lost_mass_kg', 'untracked_mass_kg', 'survivor_mass_kg')]
+        residual = abs(parents - sum(parts)) / parents
+        worst_mass = max(worst_mass, residual)
+        worst_p = max(worst_p, e['cm_momentum_error_kg_kms'])
+        if residual > MASS_TOL:
+            blocked.add('mass balance')
+        if min(parts) < -MASS_TOL * parents:
+            blocked.add('negative mass')
+        if abs(e['lost_mass_kg'] - e['reentered_mass_kg'] - e['escaped_mass_kg']) > MASS_TOL * parents:
+            blocked.add('loss breakdown')
+        if e['cm_momentum_error_kg_kms'] > MOMENTUM_TOL:
+            blocked.add('momentum')
+        if e['cm_energy_after_j'] > e['cm_energy_before_j'] * (1 + ENERGY_REL) + ENERGY_ABS_J:
+            blocked.add('energy gained')
+        if e['velocity_cap_violation']:
+            blocked.add('velocity limit')
+        if e['l_min_m'] > minimum + 1e-12:
+            blocked.add('tracking threshold raised')
+        if 'fragment_cap_reached' in e['proxy_statuses']:
+            blocked.add('fragment slots exhausted')
+        if e['sbm_retained'] + e['proxy_retained'] != e['n_fragments']:
+            blocked.add('product counts')
+
+    initial, ledger, missions = history[0], v4['mass_ledger'], v4['missions']['years']
+    worst_population = 0
+    worst_ledger = 0.
+    for h, masses, mission in zip(history, ledger, missions):
+        done = events[:h['collisions']]
+        removed = masses['adr_removed']
+        alive = (initial['alive'] + h['launched']
+                 + sum(e['n_fragments'] + int(e['survivor_id'] is not None) - 2 for e in done)
+                 - h['disposed'] - removed - (h['drag_reentries'] - initial['drag_reentries']))
+        worst_population = max(worst_population, abs(alive - h['alive']))
+        losses = sum(budgets[e['event_id']]['lost_mass_kg'] + budgets[e['event_id']]['untracked_mass_kg']
+                     for e in done)
+        mass = (initial['alive_mass_kg'] + masses['launched_mass_kg'] - masses['disposed_mass_kg']
+                - masses['adr_mass_kg'] - masses['reentry_mass_kg'] - losses)
+        worst_ledger = max(worst_ledger, abs(mass - h['alive_mass_kg']) / initial['alive_mass_kg'])
+        if mission['pmd'] + mission['passive_at_eol'] != mission['eligible'] or mission['due'] != (
+                mission['eligible'] + mission['failed_before_eol'] + mission['lost_before_eol']):
+            blocked.add('mission categories')
+    if len(ledger) != len(history) or len(missions) != len(history):
+        blocked.add('missing snapshot records')
+    if worst_population:
+        blocked.add('population balance')
+    if worst_ledger > MASS_TOL:
+        blocked.add('live mass balance')
+
+    # Every step is recorded once; participants and pair classes agree with the collisions.
+    steps = v4['steps']
+    if len(steps) != report['ticks'] or [s['step'] for s in steps] != list(range(1, report['ticks'] + 1)):
+        blocked.add('step records')
+    if sum(sum(s['participants']) for s in steps) != 2 * len(events):
+        blocked.add('participant count')
+    exposure = [sum(row) for row in report['object_years_by_year']]
+    for year, total in enumerate(exposure, 1):
+        control = sum(sum(s['shell_objects']) * s['dt'] for s in steps if s['year'] == year) / (365.25 * 86400)
+        if abs(control - total) > 1e-10 * max(total, 1.):
+            blocked.add('exposure')
+    years = v4['pairs']['years']
+    for column, key in ((0, 'candidate_pairs'), (7, 'drawn_collisions'), (8, 'conflict_rejections'),
+                        (9, 'secondary_collisions'), (6, 'saturated_pairs')):
+        if round(sum(row[column] for y in years for row in y['stats'][0])) != report[key]:
+            blocked.add(f'pair classes: {key}')
+    for column, key in ((2, 'expected_intensity'), (3, 'expected_collisions')):
+        total = sum(row[column] for y in years for row in y['stats'][0])
+        if abs(total - report[key]) > 1e-10 * abs(report[key]) + 1e-12:
+            blocked.add(f'pair classes: {key}')
+    if sum(y['sibling_excluded'] for y in years) != report['sibling_excluded_pairs']:
+        blocked.add('pair classes: exclusions')
+
+    targets = [x['id'] for entry in v4['adr']['log'] for x in entry['targets']]
+    if len(targets) != len(set(targets)) or len(targets) > 100:
+        blocked.add('removal log')
+    return dict(status='blocked' if blocked else 'pass', blocked=sorted(blocked), events=len(budgets),
+                snapshots=len(history), max_relative_event_mass_residual=worst_mass,
+                max_momentum_error_kg_kms=worst_p, max_population_error=worst_population,
+                max_relative_live_mass_residual=worst_ledger)
+
+
 def paired(directory):
     with (directory/'paired_vs_closed.csv').open(encoding='utf-8') as f:
         rows = list(csv.DictReader(f))

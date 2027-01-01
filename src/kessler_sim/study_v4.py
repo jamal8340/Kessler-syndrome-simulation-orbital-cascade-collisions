@@ -24,6 +24,8 @@ import numpy as np
 from . import drag, fast_drag, full_catalogue, study
 from .cascade import YEAR
 from .ensemble import parse_seeds
+from .measurements import PairExposure, finalize_v4
+from .missions import apply_adr
 from .scenario import resolve
 from .study import CASES, START, V3, Case
 from .study_provenance import digest, v4_manifest
@@ -128,15 +130,20 @@ def prepare_v4(v4case, seed, fast=False, drag_profile='90d'):
 
 
 def simulate_v4(v4case, seed, years, fast=False, drag_profile='90d', *, observer=None, limits=None):
-    if v4case.adr_per_year:
-        raise NotImplementedError(f'arm {v4case.key} needs active debris removal (package P2)')
     prepared = prepare_v4(v4case, seed, fast, drag_profile)
+
+    def remove(sim, year, t):
+        if v4case.adr_first_year <= year <= v4case.adr_last_year:
+            apply_adr(sim, t, v4case.adr_per_year, year=year)
+
+    pairs = PairExposure()
     sim, report = study.simulate(v4case.case, seed, years, fast, V3, prepared=prepared, year_grid=True,
-                                 observer=observer, limits={**LIMITS, **(limits or {})})
+                                 observer=observer, on_year_end=remove if v4case.adr_per_year else None,
+                                 pair_observer=pairs, limits={**LIMITS, **(limits or {})})
     report['v4'] = dict(arm=v4case.key, drag_profile=drag_profile,
                         max_proxy_fraction=v4case.max_proxy_fraction,
                         changes_from_base=changes_from_base(v4case, cases_v4(v4case.case.ticks)['B']),
-                        rng=RNG_STREAMS)
+                        rng=RNG_STREAMS, **finalize_v4(sim, report, pairs))
     return sim, report
 
 
@@ -327,8 +334,6 @@ def run_campaign(arms, seeds, years, k, fast, out, *, drag_profile='90d', phase=
     unknown = set(arms) - set(cases_v4(k))
     if unknown:
         raise ValueError(f'unknown arms {sorted(unknown)}')
-    if 'R' in arms:
-        raise NotImplementedError('arm R needs active debris removal (package P2)')
     # Inputs over their full range, before any trajectory.
     catalogue_summary(expected_objects=None if synthetic else EXPECTED_SNAPSHOT_OBJECTS)
     check_tables()

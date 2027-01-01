@@ -1,6 +1,103 @@
-# V4 — stan po pakiecie P1
+# V4 — stan po pakiecie P2
 
-31.12.2026, gałąź `feature/scientific-studies-v4`, baza `485bad0`. Bez commita i pusha. P2 i P3 nie rozpoczęte; kampanii zbieżności ani pełnych badań nie uruchamiano.
+01.01.2027, gałąź `feature/scientific-studies-v4`, baza `8052742` (P1 zapisane). P3 nie rozpoczęte; badań stuletnich nie uruchamiano.
+
+## P2: wykonane zmiany
+
+| § | Zmiana | Pliki |
+|---|---|---|
+| 5.1 | wspólna `pair_weights`, pasywny obserwator par (kula, CUBE, duże komórki), klasy 0/1/2 (ta sama, różne, nieznane), roczne sumy dla wszystkich i katastroficznych LEO, alternatywy `q_same`, kontrola faz na stanie V4 | `cascade.py`, `measurements.py`, `audit_cube_geometry.py`, `validate_v4.py phases` |
+| 5.2 | zapis planu misji bez nowych losowań, przyczyny zakończeń, PMD/eligible i PMD/wymagalne, czas pasywny | `missions.py`, `measurements.py` |
+| 5.3 | ADR: 5 najcięższych pasywnych korpusów rakiet w LEO rocznie (lata 1–20), rejestr; ramię R działa | `missions.py`, `study_v4.py` |
+| 5.4 | etykiety `source_class/source_kind/mass_source`, dwaj uczestnicy w powłokach, produkty SBM według klasy rodzica, potomstwo w 20 lat, RMST20 chmury | `state.py`, `full_catalogue.py`, `breakup.py`, `cascade_preview.py`, `measurements.py` |
+| test | krok `horizon20` (B, I5, I10, R po 20 lat, z powtórzeniem) | `validate_v4.py` |
+| 5.5 | masy ocalałego i strat, bilans zdarzeń, populacji i masy żywej, sumy kontrolne kroku (§9.2), blokada `audit_v4` | `breakup.py`, `measurements.py`, `audit_study.py`, `validate_v4.py budget` |
+
+Wszystkie nowe obserwacje są w `report['v4']`. `BreakupEvent.summary` i raporty V1–V3 się nie zmieniły. Nowych modeli fizycznych nie dodano.
+
+## P2: testy
+
+| Sprawdzenie | Wynik |
+|---|---|
+| Pełny `pytest -q` na świeżej kopii (bez `data/local`), z biblioteką C++ | 763 zaliczone, 0 niezaliczonych, 0 pominiętych (392 s) |
+| To samo w drzewie roboczym | 763 zaliczone, 0 niezaliczonych, 0 pominiętych (412 s) |
+| V1/V2/V3 wobec punktu odniesienia (36 raportów syntetycznych po 2 lata, Python i C++) | 36/36 identyczne |
+| Determinizm (1 i 3 procesy, wznowienie), Python wobec C++ | zgodne |
+| `git diff --check` | czysto |
+
+Świeża kopia ujawniła dwa błędy testów, niewidoczne w drzewie roboczym:
+
+- Wyścig w `tools/v3_synthetic.py`: procesy robocze nadpisywały wspólne syntetyczne tablice atmosfery i któryś mógł czytać pusty plik. Identyczny plik nie jest już nadpisywany (w commicie P2).
+- Trzy starsze testy czytały prywatny katalog (`test_v4_arc.py`, `test_nine.py`, `test_v3_integration.py`). Teraz używają syntetycznego. Ta poprawka jest poza commitem P2; bez niej te trzy testy nie przechodzą na świeżym klonie.
+
+Bez biblioteki C++ testy natywne są pomijane. Na tym komputerze buduje ją polecenie z `docs/validation_v3/STATUS.md` (z `-static`, z `mingw64/bin` na początku `PATH`).
+
+## P2: walidacja na rzeczywistym katalogu
+
+Model `5844bd9d1582`, C++, k = 6, seed 1.
+
+| Sprawdzenie | Wynik |
+|---|---|
+| preflight | 32 598 obiektów, 11 705 z dopasowanym A/M |
+| `equivalence` (ramię B wobec V3, seedy 1–2, 1 i 10 lat) | 4/4 równe; łącznie 2 kolizje |
+| 10 ramion po 2 lata, `budget` | 10/10 `pass` |
+| `phases` | 12 wariantów, diagnostyka bez kryterium zaliczenia |
+| B, I5, I10, R po 20 lat (`horizon20`, `results/v4/p2_long/`) | `pass`, powtórzenie identyczne (2 i 1 proces), manifesty kompletne i zgodne |
+
+### `phases`
+
+Zamrożony stan B na starcie (32 589 obiektów z perygeum > 150 km, 16 760 sterowanych), 96 chwil w 30 dni. Wynik to roczna intensywność Σλ dla CUBE. 12 = 2 fazy × boki 5/10/20 km × unikanie 0/0,9.
+
+| bok, unikanie | fazy rzeczywiste (SE) | losowa M (SE) | różnica / SE różnicy |
+|---|---|---|---|
+| 5 km, 0 | 233,5 (36,5) | 214,4 (34,4) | 0,38 |
+| 5 km, 0,9 | 23,9 (3,7) | 26,2 (4,5) | −0,37 |
+| 10 km, 0 | 144,5 (9,8) | 133,3 (9,6) | 0,79 |
+| 10 km, 0,9 | 15,87 (1,14) | 15,89 (1,36) | −0,01 |
+| 20 km, 0 | 88,0 (2,8) | 90,3 (3,0) | −0,53 |
+| 20 km, 0,9 | 10,46 (0,36) | 10,87 (0,41) | −0,73 |
+
+Żadna różnica całkowitej intensywności nie przekracza 1 SE. Specyfikacja (§5.1) nie podaje progu; próg 3 zdarzeń na stulecie dotyczy ΔP i A − B. Narzędzie używa CUBE, unikania tylko par sterowanych (0/0,9) i nie używa kuli 20 km, q₁ ani q₂, więc liczb nie można przenosić na V4. Bez unikania 98–99,7% intensywności to pary sterowane. Składowe z obiektami pasywnymi różnią się między trybami (przy 5 km ok. 0,6 wobec 5,3), ale bez SE klas nie da się tego ocenić.
+
+### Test 20-letni: ADR (ramię R)
+
+20 lat programu, po 5 usunięć, razem 100 różnych obiektów, 0 brakujących miejsc, 0 bez masy, 0 o nieznanej klasie; pula 974 → 774. Ranking w każdym roku malejący po masie. Usunięta masa 593 180 kg (3,4% masy początkowej), zgodna z rejestrem masy. Rok 1 przed zabiegiem identyczny z B.
+
+Źródła mas celów są mieszane (`param_source`): 46 z etykietą `gcat_mass`, reszta z modeli typu lub rodziny, w tym 20 `rocket_family_proxy`. **Wynik R jest warunkowy względem rankingu importera.**
+
+### Test 20-letni: chmury (miara 2)
+
+| | I5 (500 km) | I10 (1000 km) |
+|---|---|---|
+| zachowane produkty (z proxy) | 3582 | 4273 |
+| suma lat życia do 20 lat | 8 213 | 73 103 |
+| średnia RMST20 [lat] | 2,29 | 17,11 |
+| utracone: atmosfera / kolizja | 3536 / 1 | 886 / 0 |
+
+Liczby zachowanych są takie jak w próbie kontrolnej §5.5; suma lat życia zgadza się z niezależnym kodem kohort V1–V3.
+
+To jeden seed: sprawdzenie mechanizmów, nie estymata efektu. W roku 20 R ma więcej obiektów LEO ≥ 10 cm niż B (11 756 wobec 9 828) i więcej kolizji (5 wobec 2). Przy jednym seedzie i rozjechanych ścieżkach losowych nie wynika z tego nic o skutku ADR.
+
+## P2: ograniczenia i kryteria niespełnione
+
+1. Ocena koordynacji (§5.1: próg 3 zdarzeń na stulecie dla ΔP i A − B) nie jest możliwa: wymaga przebiegów stuletnich i wielu seedów (P3). Istnieje tylko `coordination_flag`.
+2. Pola z §5.5 są w `report['v4']`, nie w `BreakupEvent.summary`; `J_sb` liczy `PairExposure`, nie rozszerzony `Exposure`. Interpretacja dla zgodności V1–V3.
+3. Wyłączenia rodzeństwa i geometrii są roczne, bez podziału na zbiory i klasy.
+4. Duże komórki CUBE sprawdzone tylko jednostkowo; obserwator par wymaga zegara V4.
+5. Na danych rzeczywistych Python nie był porównywany z C++; zgodność backendów sprawdzona syntetycznie.
+6. Nie przeglądano pojedynczych rekordów przebiegów; wyniki 20-letnie pochodzą z agregatów `horizon20.json`.
+
+**Ocena: P2 można zamknąć** jako implementację i odbiór techniczny. Nie zamyka to żadnego pytania naukowego.
+
+## Następny krok
+
+Commit P2, potem P3 po decyzji użytkownika.
+
+---
+
+# Pakiet P1 (zamknięty)
+
+31.12.2026, baza `485bad0`, zapisany w `8052742`.
 
 ## Wykonane zmiany
 
@@ -88,4 +185,4 @@ Zmieniły się skróty plików źródłowych. Zapisanych przebiegów V1–V3 nie
 
 ## Następny krok
 
-P2 (warianty i bilanse) po decyzji użytkownika. Preflight, `equivalence` i `arc` są już wykonane.
+Wykonany: patrz sekcje P2 powyżej.
